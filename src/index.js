@@ -1,0 +1,436 @@
+// Servidor de GOT Expediciones en Cloudflare.
+// - Sirve la página (carpeta public).
+// - /auth/discord y /auth/callback: entrar con Discord (solo miembros del servidor).
+// - /api/cuenta: las mismas acciones que la edición local, aplicadas a las cuentas de todos.
+// Todas las cuentas viven en un único Durable Object ("Realm") con SQLite, que atiende
+// las acciones de una en una para que dos jugadores no se pisen.
+
+import { DurableObject } from 'cloudflare:workers';
+import * as R from './rules.js';
+import { Unb, UnbError } from './unb.js';
+
+const SESSION_COOKIE = 'sid';
+const STATE_COOKIE = 'oauth_state';
+const SESSION_DAYS = 30;
+const GOLD_TTL = 30_000;      // cada cuánto se vuelve a leer el efectivo en UnbelievaBoat
+const ARMORY_TTL = 60_000;    // cada cuánto se vuelve a leer el inventario
+const RETRY_MS = 60_000;      // reintento de lo pendiente con UnbelievaBoat
+
+const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
+  status,
+  headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
+});
+
+function cookies(request) {
+  const out = {};
+  for (const part of (request.headers.get('Cookie') || '').split(';')) {
+    const at = part.indexOf('=');
+    if (at > 0) out[part.slice(0, at).trim()] = decodeURIComponent(part.slice(at + 1).trim());
+  }
+  return out;
+}
+
+const cookie = (name, value, maxAge, path = '/') =>
+  `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+
+function randomToken(bytes = 32) {
+  const raw = crypto.getRandomValues(new Uint8Array(bytes));
+  return btoa(String.fromCharCode(...raw)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function sha256(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+const realmOf = env => env.REALM.get(env.REALM.idFromName('poniente'));
+const discordApi = env => (env.DISCORD_API || 'https://discord.com/api/v10').replace(/\/+$/, '');
+
+function back(url, outcome, headers = {}) {
+  return new Response(null, { status: 302, headers: { Location: url.origin + '/?acceso=' + outcome, 'Cache-Control': 'no-store', ...headers } });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname === '/api/cuenta') return await account(request, env, url);
+      if (url.pathname === '/auth/discord') return startLogin(request, env, url);
+      if (url.pathname === '/auth/callback') return await finishLogin(request, env, url);
+      if (url.pathname === '/api/prueba' && env.TEST_HOOKS === '1') return await testHook(request, env, url);
+      if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return new Response('No encontrado', { status: 404 });
+      return env.ASSETS.fetch(request);
+    } catch (e) {
+      console.error('Error del servidor', e?.stack || e);
+      return json({ error: 'Error del servidor. Inténtalo de nuevo en un momento.' }, 500);
+    }
+  },
+};
+
+async function account(request, env, url) {
+  if (request.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
+  // La página siempre manda esta cabecera. Otra web no puede añadirla sin permiso (CORS).
+  if (request.headers.get('X-Expediciones') !== '1') return json({ error: 'Petición no válida.' }, 403);
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== url.origin) return json({ error: 'Petición no válida.' }, 403);
+  const text = await request.text();
+  if (text.length > 200_000) return json({ error: 'Petición demasiado grande.' }, 413);
+  let input;
+  try { input = JSON.parse(text); } catch { return json({ error: 'Petición no válida.' }, 400); }
+  if (!input || typeof input !== 'object' || Array.isArray(input) || typeof input.action !== 'string') return json({ error: 'Petición no válida.' }, 400);
+  const token = cookies(request)[SESSION_COOKIE] || '';
+  const result = await realmOf(env).account(input, token);
+  const headers = result.logout ? { 'Set-Cookie': cookie(SESSION_COOKIE, '', 0) } : {};
+  return json(result.body, result.status || 200, headers);
+}
+
+function startLogin(request, env, url) {
+  if (!env.DISCORD_CLIENT_ID || !env.DISCORD_CLIENT_SECRET) return back(url, 'sin-configurar');
+  const state = randomToken(24);
+  const authorize = new URL(env.DISCORD_AUTHORIZE || 'https://discord.com/oauth2/authorize');
+  authorize.searchParams.set('response_type', 'code');
+  authorize.searchParams.set('client_id', env.DISCORD_CLIENT_ID);
+  authorize.searchParams.set('scope', 'identify guilds.members.read');
+  authorize.searchParams.set('redirect_uri', url.origin + '/auth/callback');
+  authorize.searchParams.set('state', state);
+  authorize.searchParams.set('prompt', 'none');
+  return new Response(null, {
+    status: 302,
+    headers: { Location: authorize.toString(), 'Set-Cookie': cookie(STATE_COOKIE, state, 600, '/auth'), 'Cache-Control': 'no-store' },
+  });
+}
+
+async function finishLogin(request, env, url) {
+  const clearState = { 'Set-Cookie': cookie(STATE_COOKIE, '', 0, '/auth') };
+  const state = url.searchParams.get('state');
+  const code = url.searchParams.get('code');
+  if (url.searchParams.get('error')) return back(url, 'cancelado', clearState);
+  if (!state || !code || state !== cookies(request)[STATE_COOKIE]) return back(url, 'caducado', clearState);
+  const api = discordApi(env);
+  const tokenRes = await fetch(api + '/oauth2/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: new URLSearchParams({
+      client_id: env.DISCORD_CLIENT_ID,
+      client_secret: env.DISCORD_CLIENT_SECRET,
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: url.origin + '/auth/callback',
+    }),
+  });
+  if (!tokenRes.ok) {
+    console.error('Discord rechazó el código', tokenRes.status, (await tokenRes.text()).slice(0, 300));
+    return back(url, 'error', clearState);
+  }
+  const { access_token: access } = await tokenRes.json();
+  const auth = { Authorization: 'Bearer ' + access, Accept: 'application/json' };
+  const userRes = await fetch(api + '/users/@me', { headers: auth });
+  if (!userRes.ok) return back(url, 'error', clearState);
+  const user = await userRes.json();
+  const memberRes = await fetch(api + '/users/@me/guilds/' + env.DISCORD_GUILD_ID + '/member', { headers: auth });
+  if (memberRes.status === 404) return back(url, 'no-miembro', clearState);
+  if (!memberRes.ok) return back(url, 'error', clearState);
+  const member = await memberRes.json();
+  const name = String(member.nick || user.global_name || user.username || 'Jugador').slice(0, 32);
+  const token = await realmOf(env).login({ discord: String(user.id), name, roles: Array.isArray(member.roles) ? member.roles.map(String) : [] });
+  const headers = new Headers({ Location: url.origin + '/?acceso=ok', 'Cache-Control': 'no-store' });
+  headers.append('Set-Cookie', clearState['Set-Cookie']);
+  headers.append('Set-Cookie', cookie(SESSION_COOKIE, token, SESSION_DAYS * 86400));
+  return new Response(null, { status: 302, headers });
+}
+
+// Solo para las pruebas locales (TEST_HOOKS=1): adelanta el reloj de las partidas en curso.
+async function testHook(request, env, url) {
+  const days = Number(url.searchParams.get('dias') || 0);
+  return json(await realmOf(env).testShift(days));
+}
+
+export class Realm extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.unb = env.UNB_TOKEN && env.DISCORD_GUILD_ID ? new Unb(env) : null;
+    this.rows = new Map();
+    this.goldAt = new Map();
+    this.armories = new Map();
+    this.chain = Promise.resolve();
+    ctx.blockConcurrencyWhile(async () => {
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS players (
+        id TEXT PRIMARY KEY, discord TEXT UNIQUE, hero TEXT UNIQUE, data TEXT NOT NULL)`);
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS sessions (
+        hash TEXT PRIMARY KEY, player TEXT NOT NULL, expires INTEGER NOT NULL)`);
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS outbox (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, discord TEXT NOT NULL, kind TEXT NOT NULL,
+        unit TEXT, amount INTEGER NOT NULL, reason TEXT, tries INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`);
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS settled (key TEXT PRIMARY KEY, at INTEGER NOT NULL)`);
+      for (const { data } of this.sql.exec('SELECT data FROM players')) {
+        const row = JSON.parse(data);
+        this.rows.set(row.id, row);
+      }
+    });
+  }
+
+  // Una acción a la vez: las respuestas de UnbelievaBoat no deben mezclarse entre jugadores.
+  serial(fn) {
+    const run = this.chain.then(fn, fn);
+    this.chain = run.catch(() => {});
+    return run;
+  }
+
+  // ---------- Sesiones ----------
+  async login(identity) {
+    return this.serial(async () => {
+      let row = [...this.rows.values()].find(r => r.discord === identity.discord);
+      if (!row) {
+        row = { id: crypto.randomUUID(), name: identity.name, handle: 'discord:' + identity.discord, discord: identity.discord,
+          roles: identity.roles, hero: null, revision: 0, game: R.newJourney() };
+      } else {
+        row = { ...row, name: identity.name, roles: identity.roles };
+      }
+      this.save([row]);
+      const token = randomToken();
+      const now = Date.now();
+      this.sql.exec('DELETE FROM sessions WHERE expires < ?', now);
+      this.sql.exec('INSERT INTO sessions (hash, player, expires) VALUES (?, ?, ?)', await sha256(token), row.id, now + SESSION_DAYS * 86400_000);
+      return token;
+    });
+  }
+
+  async sessionPlayer(token) {
+    if (!token) return null;
+    const hash = await sha256(token);
+    const found = [...this.sql.exec('SELECT player, expires FROM sessions WHERE hash = ?', hash)][0];
+    if (!found) return null;
+    if (found.expires < Date.now()) {
+      this.sql.exec('DELETE FROM sessions WHERE hash = ?', hash);
+      return null;
+    }
+    return this.rows.has(found.player) ? found.player : null;
+  }
+
+  // ---------- Acciones de la página ----------
+  async account(input, token) {
+    return this.serial(async () => {
+      try {
+        const result = await this.handle(input, token);
+        this.ctx.waitUntil(this.serial(() => this.flush()));
+        return result;
+      } catch (e) {
+        if (e instanceof R.PlayerError) return { status: 400, body: { error: e.message } };
+        console.error('Fallo en la acción', input?.action, e?.stack || e);
+        return { status: 500, body: { error: 'Error del servidor. Inténtalo de nuevo en un momento.' } };
+      }
+    });
+  }
+
+  async handle(input, token) {
+    let id = await this.sessionPlayer(token);
+    const action = input.action;
+    let logout = false;
+    if (action === 'logout') {
+      if (token) this.sql.exec('DELETE FROM sessions WHERE hash = ?', await sha256(token));
+      id = null;
+      logout = true;
+    } else if (action === 'register' || action === 'login') {
+      throw new R.PlayerError('Entra con tu cuenta de Discord.');
+    } else if (action === 'civic' || action === 'forge' || R.marketActions.includes(action) || R.partyActions.includes(action)) {
+      R.ensurePlayer(id, R.sessionMessage);
+      R.ensurePlayer(input.player === id, R.sessionMessage);
+      const actor = this.rows.get(id);
+      await this.syncGold(actor, true);
+      if (input.kit && typeof input.kit === 'object') await this.checkKit(this.rows.get(id), input.kit);
+      const rows = this.roster().map(r => structuredClone(r));
+      const changes = action === 'civic' ? R.civicChanges(R.world, rows, input)
+        : R.partyActions.includes(action) ? R.partyChanges(rows, input, false, R.civicRevolts(R.world, rows))
+        : (action === 'forge' ? R.forge : R.marketOrder)(rows, input);
+      this.commit(changes, action);
+    } else if (action !== 'state') {
+      R.ensurePlayer(id, R.sessionMessage);
+      await this.syncGold(this.rows.get(id), true);
+      const next = R.movePlayer(structuredClone(this.rows.get(id)), input);
+      this.commit([next], action);
+    } else if (id) {
+      await this.syncGold(this.rows.get(id), false);
+    }
+    const body = this.state(id);
+    if (id && this.unb && this.rows.get(id)?.discord) {
+      const armory = await this.armory(this.rows.get(id), false).catch(e => { console.warn(e.message); return null; });
+      if (armory) body.armory = armory.counts;
+    }
+    return { body, logout };
+  }
+
+  roster() { return [...this.rows.values()].filter(r => r.hero); }
+
+  state(id) {
+    const row = id ? this.rows.get(id) : null;
+    const roster = this.roster();
+    const player = row ? { id, name: row.name, hero: row.hero, revision: row.revision, game: row.game } : null;
+    const stock = player?.hero ? R.houseStock(player.hero, roster) : null;
+    return { ...R.partyView(player?.hero, roster), civic: R.civicView(R.world, roster, player?.hero), player,
+      taken: roster.map(v => v.hero), stock, market: R.marketFor(player?.game) };
+  }
+
+  // Guarda filas. Un héroe solo puede tenerlo una cuenta (UNIQUE en la tabla).
+  writeRows(rows) {
+    for (const row of rows) {
+      this.sql.exec(`INSERT INTO players (id, discord, hero, data) VALUES (?, ?, ?, ?)
+        ON CONFLICT(id) DO UPDATE SET discord = excluded.discord, hero = excluded.hero, data = excluded.data`,
+        row.id, row.discord || null, row.hero || null, JSON.stringify(row));
+    }
+  }
+
+  transaction(fn) {
+    try { this.ctx.storage.transactionSync(fn); }
+    catch (e) {
+      if (/UNIQUE/i.test(String(e?.message))) throw new R.PlayerError(R.usedMessage);
+      throw e;
+    }
+  }
+
+  save(rows) {
+    this.transaction(() => this.writeRows(rows));
+    for (const row of rows) this.rows.set(row.id, row);
+  }
+
+  // Aplica el resultado de una acción y deja anotado lo que hay que llevar a UnbelievaBoat.
+  commit(changes, action) {
+    const rows = changes.map(row => ({ ...(this.rows.get(row.id) || {}), ...row }));
+    const now = Date.now();
+    const pending = [];
+    const settled = [];
+    for (const row of rows) {
+      const old = this.rows.get(row.id);
+      if (!old || !row.discord || !this.unb) continue;
+      const delta = Math.trunc((row.game?.bag?.gold || 0) - (old.game?.bag?.gold || 0));
+      if (delta) pending.push([row.discord, 'cash', null, delta, 'GOT Expediciones · ' + action]);
+      const receipt = row.game?.receipt;
+      if (receipt?.raid && receipt.losses && JSON.stringify(receipt) !== JSON.stringify(old.game?.receipt)) {
+        const key = row.id + ':' + receipt.raid;
+        const done = [...this.sql.exec('SELECT key FROM settled WHERE key = ?', key)].length;
+        if (!done) {
+          settled.push(key);
+          for (const [unit, count] of Object.entries(receipt.losses)) {
+            const amount = Math.trunc(Number(count) || 0);
+            if (amount > 0) pending.push([row.discord, 'item', unit, amount, 'Bajas de ' + (receipt.destination || 'una incursión')]);
+          }
+        }
+      }
+    }
+    this.transaction(() => {
+      this.writeRows(rows);
+      for (const entry of pending) {
+        this.sql.exec('INSERT INTO outbox (discord, kind, unit, amount, reason, created) VALUES (?, ?, ?, ?, ?, ?)', ...entry, now);
+      }
+      for (const key of settled) this.sql.exec('INSERT OR IGNORE INTO settled (key, at) VALUES (?, ?)', key, now);
+    });
+    for (const row of rows) this.rows.set(row.id, row);
+    for (const [discord] of pending) this.armories.delete(discord);
+  }
+
+  // ---------- UnbelievaBoat ----------
+  pendingCash(discord) {
+    const row = [...this.sql.exec("SELECT COALESCE(SUM(amount), 0) AS total FROM outbox WHERE discord = ? AND kind = 'cash'", discord)][0];
+    return Number(row?.total || 0);
+  }
+
+  // El oro de la página es el efectivo de UnbelievaBoat más lo que aún esté por enviar.
+  async syncGold(row, force) {
+    if (!this.unb || !row?.discord) return;
+    if (!force && Date.now() - (this.goldAt.get(row.id) || 0) < GOLD_TTL) return;
+    let cash;
+    try { cash = await this.unb.cash(row.discord); }
+    catch (e) { console.warn('No se pudo leer el efectivo', e.message); return; }
+    this.goldAt.set(row.id, Date.now());
+    const gold = cash + this.pendingCash(row.discord);
+    const current = this.rows.get(row.id);
+    if ((current.game?.bag?.gold || 0) === gold) return;
+    // No cambia la revisión: el oro de Discord no invalida lo que el jugador tenga abierto.
+    const next = { ...current, game: { ...current.game, bag: { ...(current.game.bag || {}), gold } } };
+    this.save([next]);
+  }
+
+  async armory(row, fresh) {
+    const cached = this.armories.get(row.discord);
+    if (!fresh && cached && Date.now() - cached.at < ARMORY_TTL) return cached;
+    const items = await this.unb.inventory(row.discord);
+    const armory = { ...this.unb.armory(items), at: Date.now() };
+    this.armories.set(row.discord, armory);
+    return armory;
+  }
+
+  // No se puede llevar a la marcha más de lo que hay en el inventario de UnbelievaBoat.
+  async checkKit(row, kit) {
+    if (!this.unb || !row?.discord) return;
+    const wanted = {};
+    for (const group of ['troops', 'siege', 'ships']) {
+      for (const [unit, count] of Object.entries(kit[group] || {})) {
+        const n = Math.trunc(Number(count) || 0);
+        if (n > 0) wanted[unit] = (wanted[unit] || 0) + n;
+      }
+    }
+    if (!Object.keys(wanted).length) return;
+    let armory;
+    try { armory = await this.armory(row, true); }
+    catch (e) {
+      console.warn('No se pudo leer el inventario', e.message);
+      throw new R.PlayerError('No se pudo comprobar tu inventario de UnbelievaBoat. Inténtalo de nuevo en un momento.');
+    }
+    const names = Object.fromEntries(Object.values(R.armyUnits).flat().map(unit => [unit.id, unit.name]));
+    for (const [unit, n] of Object.entries(wanted)) {
+      const have = armory.counts[unit] || 0;
+      if (n > have) {
+        throw new R.PlayerError('En UnbelievaBoat tienes ' + have + ' de ' + (names[unit] || unit) + '. No puedes llevar ' + n + '.');
+      }
+    }
+  }
+
+  // Envía a UnbelievaBoat el oro ganado o gastado y las bajas. Lo que falle se reintenta solo.
+  async flush() {
+    if (!this.unb) return;
+    const entries = [...this.sql.exec('SELECT * FROM outbox ORDER BY id LIMIT 40')];
+    for (const entry of entries) {
+      try {
+        if (entry.kind === 'cash') {
+          await this.unb.addCash(entry.discord, entry.amount, entry.reason);
+        } else {
+          const armory = await this.armory({ discord: entry.discord }, true);
+          const have = armory.counts[entry.unit] || 0;
+          const take = Math.min(have, entry.amount);
+          if (take > 0 && armory.ids[entry.unit]) await this.unb.removeItem(entry.discord, armory.ids[entry.unit], take);
+          if (take < entry.amount) console.warn('Bajas sin descontar del todo', entry.discord, entry.unit, entry.amount - take);
+          this.armories.delete(entry.discord);
+        }
+        this.sql.exec('DELETE FROM outbox WHERE id = ?', entry.id);
+      } catch (e) {
+        if (e instanceof UnbError && !e.temporary) {
+          console.error('UnbelievaBoat rechazó un movimiento; se descarta', JSON.stringify(entry), e.message);
+          this.sql.exec('DELETE FROM outbox WHERE id = ?', entry.id);
+          continue;
+        }
+        console.warn('UnbelievaBoat no disponible; se reintentará', e.message);
+        this.sql.exec('UPDATE outbox SET tries = tries + 1 WHERE id = ?', entry.id);
+        await this.ctx.storage.setAlarm(Date.now() + RETRY_MS);
+        return;
+      }
+    }
+    if ([...this.sql.exec('SELECT id FROM outbox LIMIT 1')].length) await this.ctx.storage.setAlarm(Date.now() + 1000);
+  }
+
+  async alarm() {
+    await this.serial(() => this.flush());
+  }
+
+  // Solo pruebas locales.
+  async testShift(days) {
+    return this.serial(async () => {
+      const changed = [];
+      for (const row of this.rows.values()) {
+        if (!row.game?.raid) continue;
+        changed.push({ ...row, game: { ...row.game, raid: { ...row.game.raid, date: row.game.raid.date - days * 86400_000 } } });
+      }
+      this.save(changed);
+      return { moved: changed.length };
+    });
+  }
+}

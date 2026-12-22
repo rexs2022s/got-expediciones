@@ -1,0 +1,25 @@
+// Configuración del Worker de GOT Expediciones.
+// Las claves secretas (DISCORD_CLIENT_SECRET y UNB_TOKEN) NO van aquí:
+// se ponen en Cloudflare → Workers & Pages → got-expediciones → Settings → Variables and Secrets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "got-expediciones",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "REALM", "class_name": "Realm" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Realm"] }
+  ],
+  "vars": {
+    "DISCORD_CLIENT_ID": "1584721016012148810",
+    "DISCORD_GUILD_ID": "1577878947142836296"
+  },
+  "observability": { "enabled": true }
+}
