@@ -10,7 +10,7 @@ export const unitItems = {
   arqueros: ['Arqueros'],
   infanteria: ['Infantería'],
   caballeria: ['Caballería'],
-  suministros: ['Suministros'],
+  suministros: ['Suministros', 'Suministros para tropas'],
   barril: ['Barril de fuego valyrio'],
   catapulta: ['Catapulta'],
   escorpion: ['Escorpión'],
