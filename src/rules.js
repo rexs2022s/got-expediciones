@@ -81,7 +81,10 @@ const missionPower = {muro:1400, norte:1200, valle:1400, rios:1000, oeste:1200, 
   dorne:1200, paramo:1600, valyria:1800, dothraki:1200, 'mil-islas':1400, tembloroso:1600, ocaso:1000, angosto:1000, verano:1000,
   ...settings.missionPower};
 const powerScale = {facil:1/2, media:1/1.5, normal:1, dificil:1.5, mortal:2};
-const missionNeed = (target,difficulty) => Math.round((missionPower[target?.id] ?? 1000)*(powerScale[difficulty] ?? powerScale.media)/10)*10;
+// Los saqueadores son bandas pequeñas: piden la mitad (500 en Normal) y la defensa dura 3 horas.
+const defensePower = settings.defensePower ?? 500;
+const defenseHours = settings.defenseHours ?? 3;
+const missionNeed = (target,difficulty) => Math.round((missionPower[target?.id] ?? (target?.defense ? defensePower : 1000))*(powerScale[difficulty] ?? powerScale.media)/10)*10;
 const powerRange = difficulty => {
   const values=Object.values(missionPower).map(base=>Math.round(base*(powerScale[difficulty] ?? 1)/10)*10);
   return [Math.min(...values),Math.max(...values)];
@@ -89,7 +92,7 @@ const powerRange = difficulty => {
 const defeatShare = .5;
 const levelAt = xp => levelXp.filter(needed => needed <= xp).length;
 const number = new Intl.NumberFormat('es-PA');
-const daysText = days => days===1 ? '1 día IRL' : days+' días IRL';
+const daysText = days => days<1 ? (Math.round(days*24)===1 ? '1 hora IRL' : Math.round(days*24)+' horas IRL') : days===1 ? '1 día IRL' : days+' días IRL';
 const isAttribute = key => typeof key === 'string' && Object.hasOwn(attributes, key);
 // Las antiguas mejoras manuales (spent) no son decisiones de ruptura.
 // Conservamos la experiencia y dejamos que el jugador elija los hitos ya ganados.
@@ -630,6 +633,7 @@ function missionTraits(target){
 }
 function raidDays(target,difficulty,kits={}){
   if(!target || bossById(target.id))return 0;
+  if(target.defense)return defenseHours/24;
   const cut=Math.max(0,...Object.entries(kits).map(([id,kit])=>kitEffects(kit?.items).days+passiveEffects(heroHouseOf(id),target).days));
   return Math.max(1,(difficulties[difficulty]||difficulties.media).days-cut);
 }
@@ -765,7 +769,7 @@ function memberPower(row,kit,target,days,ctx={}){
     army+=count*unit.power*((traits.flying && unit.flying) || (traits.boss && unit.boss) ? 2 : 1)*(1+pfx.siege/100);
   }
   // Las peleas contra jefes duran el mismo día: no piden suministros.
-  const needed=days?Math.ceil(soldiers/pfx.feed)*days:0;
+  const needed=days?Math.ceil(Math.ceil(soldiers/pfx.feed)*days):0;
   const fed=!soldiers || (kit.troops.suministros||0)>=needed;
   if(!fed)army*=.75;
   army*=1+(fx.army+pfx.army+morale)/100;
@@ -1043,6 +1047,9 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     ensurePlayer(!actor.game.raid,'Tu héroe ya está participando en otra actividad.');
     ensurePlayer(input.hero===actor.hero,'Solo tu héroe puede competir por tu cuenta.');
     ensurePlayer(asStaff || !settings.page?.paused,'El staff ha pausado los torneos.');
+    const rest=tournamentRest(actor.game);
+    ensurePlayer(asStaff || !rest,'Tu héroe descansa del último torneo. Podrá competir de nuevo en '+
+      (rest>36*36e5?Math.ceil(rest/864e5)+' días.':Math.ceil(rest/36e5)+' horas.'));
     ensurePlayer(!input.invited && !input.heroes && !input.house && !input.party && !input.army && !input.fleet && !input.ship && !input.troops,
       'Solo puede participar tu héroe, sin acompañantes, tropas ni barcos.');
     return [change(actor,{raid:tournamentEntry(actor,input),receipt:null})];
@@ -1157,6 +1164,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
   ensurePlayer(action==='finish' && !raid.waiting,'La incursión no está activa.');
   ensurePlayer(asStaff || !settings.page?.staffOnly,'Esta incursión está bajo control del staff.');
   if(raid.kind==='tournament'){
+    ensurePlayer(asStaff || Date.now()>=tournamentEnd(raid),'El torneo todavía no ha terminado.');
     ensurePlayer(typeof input.won==='boolean','Elige cómo terminó el torneo.');
     return [change(actor,resolveTournament(actor,raid,input))];
   }
@@ -1424,7 +1432,7 @@ const raiderSites=tournaments.map(({realm,name,houses})=>{
 const raiderHome=house=>raiderSites.find(p=>p.houses.includes(house));
 const tournamentById=id=>tournaments.find(t=>t.id===id);
 const heroOrigin=hero=>hero && (tournaments.find(t=>t.realm===hero.origin)||tournaments.find(t=>t.houses.includes(hero.house)));
-const tournamentRules={maxBonus:50,healing:25,...settings.tournaments};
+const tournamentRules={maxBonus:50,healing:25,hours:1,travelHours:23,restDays:5,...settings.tournaments};
 const tripLength=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const longestTrip=Math.max(...tournaments.flatMap(a=>tournaments.map(b=>tripLength(a,b))));
 function tournamentOffer(heroId,game,venue,difficulty){
@@ -1435,7 +1443,8 @@ function tournamentOffer(heroId,game,venue,difficulty){
   const multiplier=1+bonus/100;
   const xp=Math.round(raidXp(levelAt(game.xp),difficulty,true)*multiplier);
   const gold=Math.round(difficulties[difficulty].gold*multiplier);
-  return {origin:origin.realm,originName:origin.name,bonus,xp,gold,lossXp:Math.round(xp/2),
+  const hours=tournamentRules.hours+Math.round(tournamentRules.travelHours*tripLength(origin,host)/longestTrip);
+  return {origin:origin.realm,originName:origin.name,bonus,xp,gold,lossXp:Math.round(xp/2),hours,
     healing:Math.round(gold*tournamentRules.healing/100),healingRate:tournamentRules.healing};
 }
 function tournamentOutcome(offer,game,won){
@@ -1455,16 +1464,19 @@ function resolveTournament(actor,raid,input){
   const bag={...actor.game.bag,gold:(actor.game.bag?.gold||0)+outcome.gold};
   const receipt={kind:'tournament',raid:raid.id,venue:raid.venue,destination:raid.destination,won:input.won,bonus:raid.prize.bonus,
     awards:[{hero:actor.hero,...outcome}],...outcome};
-  return {raid:null,xp:actor.game.xp+outcome.xp,bag,receipt};
+  return {raid:null,xp:actor.game.xp+outcome.xp,bag,receipt,tournamentAt:Date.now()};
 }
+// Cuánto le falta a un héroe para poder ir a otro torneo (0 si ya puede).
+const tournamentRest=game=>Math.max(0,(game?.tournamentAt||0)+tournamentRules.restDays*864e5-Date.now());
+const tournamentEnd=raid=>raid.date+(raid.prize?.hours||0)*36e5;
 
 
-return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, };
+return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, }=world;
+const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={
@@ -1707,9 +1719,10 @@ function villageView(w,h,m,exact,now){
   return out;
 }
 function villagePrize(w,row,difficulty,revolt,items=[]){
-  const baseGold=w.difficulties[difficulty].gold, fx=w.kitEffects(items);
+  // Los saqueadores dan un 25 % menos que una misión del mismo nivel.
+  const baseGold=Math.round(w.difficulties[difficulty].gold*.75), fx=w.kitEffects(items);
   const gold=Math.round(baseGold*(1+fx.gold/100));
-  const gain=won=>Math.round(w.raidXp(w.levelAt(row.game.xp),difficulty,won)*(1+fx.xp/100));
+  const gain=won=>Math.round(w.raidXp(w.levelAt(row.game.xp),difficulty,won)*.75*(1+fx.xp/100));
   return {gold:revolt?Math.floor(gold/2):gold,xp:gain(true),defeatXp:gain(false),baseGold,revolt};
 }
 function startVillage(w,rows,h,m,input,now){
