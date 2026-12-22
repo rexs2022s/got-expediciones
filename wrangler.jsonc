@@ -5,7 +5,6 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "got-expediciones",
   "main": "src/index.js",
-    "workers_dev": true,
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./public",
