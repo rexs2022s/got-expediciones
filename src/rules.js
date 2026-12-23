@@ -77,14 +77,14 @@ const difficulties = {
 };
 // Poder pedido en Normal según lo valiosos que son los premios de cada misión.
 // Las demás dificultades lo multiplican: Fácil ÷2, Medio ÷1.5, Difícil ×1.5 y Mortal ×2.
-const missionPower = {muro:1400, norte:1200, valle:1400, rios:1000, oeste:1200, hierro:1000, dominio:1200, tormenta:1400,
-  dorne:1200, paramo:1600, valyria:1800, dothraki:1200, 'mil-islas':1400, tembloroso:1600, ocaso:1000, angosto:1000, verano:1000,
+const missionPower = {muro:2100, norte:1800, valle:2100, rios:1500, oeste:1800, hierro:1500, dominio:1800, tormenta:2100,
+  dorne:1800, paramo:2400, valyria:2700, dothraki:1800, 'mil-islas':2100, tembloroso:2400, ocaso:1500, angosto:1500, verano:1500,
   ...settings.missionPower};
 const powerScale = {facil:1/2, media:1/1.5, normal:1, dificil:1.5, mortal:2};
-// Los saqueadores son bandas pequeñas: piden la mitad (500 en Normal) y la defensa dura 3 horas.
-const defensePower = settings.defensePower ?? 500;
+// Los saqueadores son bandas pequeñas: piden la mitad (750 en Normal) y la defensa dura 3 horas.
+const defensePower = settings.defensePower ?? 750;
 const defenseHours = settings.defenseHours ?? 3;
-const missionNeed = (target,difficulty) => Math.round((missionPower[target?.id] ?? (target?.defense ? defensePower : 1000))*(powerScale[difficulty] ?? powerScale.media)/10)*10;
+const missionNeed = (target,difficulty) => Math.round((missionPower[target?.id] ?? (target?.defense ? defensePower : 1500))*(powerScale[difficulty] ?? powerScale.media)/10)*10;
 const powerRange = difficulty => {
   const values=Object.values(missionPower).map(base=>Math.round(base*(powerScale[difficulty] ?? 1)/10)*10);
   return [Math.min(...values),Math.max(...values)];
@@ -92,7 +92,11 @@ const powerRange = difficulty => {
 const defeatShare = .5;
 const levelAt = xp => levelXp.filter(needed => needed <= xp).length;
 const number = new Intl.NumberFormat('es-PA');
-const daysText = days => days<1 ? (Math.round(days*24)===1 ? '1 hora IRL' : Math.round(days*24)+' horas IRL') : days===1 ? '1 día IRL' : days+' días IRL';
+const hoursText = hours => {
+  const minutes=Math.round(hours*60), whole=Math.floor(minutes/60), rest=minutes%60;
+  return whole && rest ? whole+' h '+rest+' min' : whole ? (whole===1?'1 hora':whole+' horas') : rest+' min';
+};
+const daysText = days => days<1 ? hoursText(days*24)+' IRL' : days===1 ? '1 día IRL' : days+' días IRL';
 const isAttribute = key => typeof key === 'string' && Object.hasOwn(attributes, key);
 // Las antiguas mejoras manuales (spent) no son decisiones de ruptura.
 // Conservamos la experiencia y dejamos que el jugador elija los hitos ya ganados.
@@ -230,7 +234,7 @@ const shopGroups = (() => {
     add(group, 'shop-seal', 'Sello de mercader', '+' + extraGold + ' % de oro.', price.seal, 'Mínimo');
     add(group, 'scroll', 'Crónica de maestre', '+' + xp + ' % de experiencia.', price.scroll);
     add(group, 'paw', 'Cebo de caza', 'Multiplica por ' + bait + ' la probabilidad de conseguir bestias normales.', price.bait);
-    add(group, 'shop-rations', 'Raciones de viaje', 'Reduce el viaje en ' + days + (days === 1 ? ' día' : ' días') + '. La misión dura al menos 1 día.', price.travel);
+    add(group, 'shop-rations', 'Raciones de viaje', 'La ida y el regreso son un ' + 15*days + ' % más rápidos.', price.travel);
     add(group, 'shop-potion', 'Brebaje de combate', '+' + power + ' % al poder del héroe.', price.potion);
     add(group, 'banner', 'Estandarte de guerra', '+' + power + ' % al poder del ejército.', price.banner);
     add(group, 'shop-hull', 'Casco reforzado', '+' + power + ' % al poder naval en misiones con barco.', price.hull);
@@ -242,13 +246,16 @@ const shopGroups = (() => {
   add('raro', 'shop-retreat', 'Orden de retirada', 'Si el héroe o el ejército llega al 50 % de vida, se retiran automáticamente con lo conseguido.', 4000);
   add('epico', 'shop-scorpion', 'Escorpiones', '+30 % de daño. Contra grifos y dragones, +60 %.', 9500);
   add('epico', 'shop-ram', 'Espolón de hierro', '+30 % de daño en misiones con barco.', 6500);
-  add('epico', 'shop-fire', 'Fuego valyrio', 'Quita 1,000 de vida a un jefe (200 de poder pedido). Máximo 2 por pelea.', 8750);
+  add('epico', 'shop-fire', 'Fuego valyrio', 'Quita 1,000 de vida a un jefe (300 de poder pedido). Máximo 2 por pelea.', 8750);
   add('epico', 'shop-map', 'Mapa de las forjas', 'Eleva al 25 % la probabilidad de conseguir acero en Valyria.', 5000, 'Fijo');
   add('epico', 'shop-claw', 'Reclamo de bestias', 'Multiplica por 5 la probabilidad de conseguir grifos, dragones o el gusano de fuego.', 7500, 'Fijo');
   add('legendario', 'shop-map', 'Mapa de las forjas', 'Eleva al 50 % la probabilidad de conseguir acero en Valyria.', 10000, 'Fijo');
   add('legendario', 'shop-claw', 'Reclamo de bestias', 'Multiplica por 10 la probabilidad de conseguir grifos, dragones o el gusano de fuego, hasta un 75 %.', 15000, 'Fijo');
   add('legendario', 'shop-revive', 'Beso de fuego', 'Si el héroe cae, se levanta con su equipo.', 19500);
-  add('mistico', 'shop-horn', 'Cuerno ancestral', 'Garantiza una bestia a tu elección en dificultad difícil o mortal.', 20000, 'Fijo');
+  add('mistico', 'shop-horn', 'Cuerno ancestral', 'Garantiza una bestia a tu elección en dificultad difícil o mortal.', 30000, 'Fijo');
+  // Comida: sube niveles al momento. Se da desde el establo.
+  for (const [group, levels, price] of [['comun',1,1500],['raro',2,2800],['epico',5,6500],['legendario',10,12000],['mistico',25,30000]])
+    add(group, 'shop-food', 'Comida de bestia mitológica', 'Sube ' + levels + (levels === 1 ? ' nivel' : ' niveles') + ' a una bestia de tu establo, sin entrenar.', price);
 
   return groups;
 })();
@@ -512,6 +519,8 @@ const signatureBeasts={'arion-belaerys':[['Noxarys','Dragón']],'vhaella-belaery
   'samael-i-targaryen':[['Ghiraxes','Dragón'],['Ñuvir','Basilisco']],'perzyx-blackfyre':[['Zōbrie','Dragón']],
   'rylandd-reyne':[['Ventisca','Grifo']],'boros-durrandon':[['Vindskeri','Grifo'],['Skjaldbrestr','Ciervo gigante']]};
 const stableOpened=Date.UTC(2026,11,22,2);
+// La comida no pasa del último nivel que se gana con el tiempo: desde ahí solo se sube peleando.
+const feedLimit=kind=>Math.max(...kind.tiers.map(([,high],i)=>kind.days[i]?high:0));
 const tierIndex=(kind,level)=>Math.max(0,kind.tiers.findIndex(([low,high])=>level>=low && level<=high));
 const topLevel=kind=>kind.tiers.at(-1)[1];
 function levelCost(kind,level){
@@ -519,7 +528,7 @@ function levelCost(kind,level){
   return Math.min(start+step*(level-low),end);
 }
 // Sube niveles por experiencia y por días de espera. Nunca baja ni pasa del máximo.
-function growBeast(entry,now=Date.now()){
+function growBeast(entry,now=Date.now(),rate=1){
   const kind=kindOf(entry.species);
   if(!kind)return entry;
   const next={...entry,stats:{...entry.stats}};
@@ -529,7 +538,7 @@ function growBeast(entry,now=Date.now()){
   for(let guard=0;next.level<topLevel(kind) && guard<400;guard++){
     const cost=levelCost(kind,next.level);
     if(next.xp>=cost){next.xp-=cost;next.level++;continue;}
-    const days=kind.days[tierIndex(kind,next.level+1)];
+    const days=kind.days[tierIndex(kind,next.level+1)]/rate;
     if(days && now-next.clock>=days*dayMs){next.clock+=days*dayMs;next.level++;continue;}
     break;
   }
@@ -537,17 +546,17 @@ function growBeast(entry,now=Date.now()){
   if(next.level>=topLevel(kind) || !kind.days[tierIndex(kind,next.level+1)])next.clock=Math.max(next.clock,now);
   return next;
 }
-function beastView(entry,now=Date.now()){
+function beastView(entry,now=Date.now(),rate=1){
   if(isRecruit(entry.species)){
     const tier=recruitTier(entry.xp||0);
     return {...entry,recruit:true,tier,power:recruitTiers[entry.species][tier-1],
       next:tier===1?recruitRules.tier2:tier===2?recruitRules.tier3:null};
   }
   const kind=kindOf(entry.species);
-  const beast=growBeast(entry,now), tier=tierIndex(kind,beast.level);
+  const beast=growBeast(entry,now,rate), tier=tierIndex(kind,beast.level);
   const spent=Object.values(beast.stats||{}).reduce((sum,value)=>sum+value,0);
   const top=beast.level>=topLevel(kind);
-  const days=top?0:kind.days[tierIndex(kind,beast.level+1)];
+  const days=top?0:kind.days[tierIndex(kind,beast.level+1)]/rate;
   return {...beast,kind,tier:tier+1,power:kind.power[tier],points:kind.points(beast.level)-spent,
     cost:top?null:levelCost(kind,beast.level),nextTime:days?beast.clock+days*dayMs:null,top};
 }
@@ -563,12 +572,19 @@ function gearValue(name){
   if(quality)return Number(quality[1]);
   return forgedPower[/^(?:Arma|Armadura) (.+)$/.exec(name)?.[1]]||0;
 }
+// Cuánto sube cada pieza el poder del héroe. El arma y la armadura se suman.
+const gearBoost={quality:[8,16,24,32,40],'pseudo valyria':50,'valyria':100,'suprema valyria':200,...settings.gearBoost};
+function gearPercent(name){
+  if(typeof name!=='string')return 0;
+  const quality=/de calidad (\d)$/.exec(name);
+  if(quality)return gearBoost.quality[Number(quality[1])-1]||0;
+  return gearBoost[/^(?:Arma|Armadura) (.+)$/.exec(name)?.[1]]||0;
+}
 const gearSlot=name=>typeof name!=='string'?null:name.startsWith('Armadura ')?'armadura':name.startsWith('Arma ')?'arma':null;
+// Todos los héroes valen 100 en el nivel 1 y suman 5 por cada nivel.
+const heroPower={base:100,level:5,...settings.heroPower};
 function heroBase(heroId,game){
-  const hero=findHero(heroId);
-  if(!hero)return 0;
-  const attrs=attributesAt(hero,progressAt(game||{}));
-  return Math.round((attrs.fuerza+attrs.destreza+attrs.constitucion)/3);
+  return findHero(heroId)?heroPower.base+heroPower.level*(levelAt(game?.xp||0)-1):0;
 }
 function houseWorn(rows,house,except=null){
   const worn={};
@@ -578,15 +594,18 @@ function houseWorn(rows,house,except=null){
 }
 // Objetos de tienda que se llevan a una misión. El efecto depende del tipo y la rareza.
 const itemKind=id=>typeof id==='string'?id.slice(id.indexOf('-')+1):'';
-const itemBoosts={comun:{gold:25,xp:25,bait:1.25,days:1,power:10},raro:{gold:50,xp:50,bait:1.5,days:2,power:20},
-  epico:{gold:125,xp:100,bait:2,days:3,power:35},legendario:{gold:250,xp:200,bait:2.5,days:4,power:50}};
+const foodLevels={comun:1,raro:2,epico:5,legendario:10,mistico:25};
+const itemBoosts={comun:{gold:25,xp:25,bait:1.25,speed:15,power:10},raro:{gold:50,xp:50,bait:1.5,speed:30,power:20},
+  epico:{gold:125,xp:100,bait:2,speed:45,power:35},legendario:{gold:250,xp:200,bait:2.5,speed:60,power:50}};
 // Solo se muestran y aceptan objetos aplicables al destino.
 function itemFits(id,target,difficulty){
   const kind=itemKind(id);
+  if(target?.ambush)return ['scroll','book','shop-rations','shop-potion','banner','helm','shop-retreat','shop-revive','shop-scorpion'].includes(kind);
   const boss=bossById(target?.id), creatures=boss||target?.defense?[]:zoneBeasts(target)||[];
   if(['shop-hull','shop-ram','shop-ship'].includes(kind))return !!target?.ship;
   if(kind==='shop-fire')return !!boss;
-  if(kind==='shop-rations')return !boss && difficulties[difficulty]?.days>1;
+  if(kind==='shop-food')return false;
+  if(kind==='shop-rations')return !boss && !target?.defense;
   if(kind==='shop-horn')return !!creatures.length && ['dificil','mortal'].includes(difficulty);
   if(kind==='shop-map')return target?.rare===steel.pseudo;
   if(kind==='shop-pick')return ['Vidriagón','Hielo eterno','Perla negra'].includes(target?.rare);
@@ -595,7 +614,7 @@ function itemFits(id,target,difficulty){
   return true;
 }
 function kitEffects(items=[]){
-  const fx={gold:0,xp:0,bait:0,rare:0,rareCap:0,days:0,hero:0,army:0,naval:0,scorpions:0,ram:0,fire:0,map:0,
+  const fx={gold:0,xp:0,bait:0,rare:0,rareCap:0,speed:0,hero:0,army:0,naval:0,scorpions:0,ram:0,fire:0,map:0,
     pick:false,ship:false,diary:false,squire:false,retreat:false,revive:false,horn:false};
   for(const id of items){
     const item=shopItem(id);
@@ -605,7 +624,7 @@ function kitEffects(items=[]){
       case 'shop-seal':fx.gold+=boost.gold;break;
       case 'scroll':fx.xp+=boost.xp;break;
       case 'paw':fx.bait=Math.max(fx.bait,boost.bait);break;
-      case 'shop-rations':fx.days=Math.max(fx.days,boost.days);break;
+      case 'shop-rations':fx.speed=Math.max(fx.speed,boost.speed);break;
       case 'shop-potion':fx.hero+=boost.power;break;
       case 'banner':fx.army+=boost.power;break;
       case 'shop-hull':fx.naval+=boost.power;break;
@@ -626,17 +645,159 @@ function kitEffects(items=[]){
   return fx;
 }
 const emptyKit=()=>({troops:{},siege:{},ships:{},mount:null,recruits:{},items:[],horn:null});
+// ===== Asaltos =====
+// Mientras un grupo regresa, otra casa puede salirle al paso. Solo hay un asalto por grupo.
+const ambushRules={robbed:.25,repelled:.5,losses:{derrota:.5,retirada:.3,caida:.6,salvado:.5},...settings.ambush};
+let roadLength=0;
+const roadHours=(a,b)=>{
+  roadLength ||= Math.max(...tournaments.flatMap(home=>missions.map(site=>tripLength(home,site))));
+  return Math.max(.25,4*tripLength(a,b)/roadLength);
+};
+const ambushTarget=prey=>({id:'saqueo',ambush:true,name:'Asalto a la Casa '+prey.house,region:missionById(prey.mission)?.region||'',beasts:[]});
+const returning=(prey,now=Date.now())=>!!prey?.trip && now>=prey.date+(prey.trip.way+prey.trip.stay)*36e5 && now<prey.date+prey.trip.total*36e5;
+// Busca el primer punto del camino al que las tropas llegan antes que el grupo. Sin ese punto, llegan tarde.
+function ambushRoute(heroId,kit,prey,now=Date.now()){
+  const base=heroOrigin(findHero(heroId)), home=heroOrigin(findHero(prey.leader)), site=missionById(prey.mission);
+  const speed=Math.min(tripRules.maxSpeed,kitEffects(kit?.items).speed+passiveEffects(heroHouseOf(heroId),ambushTarget(prey)).speed);
+  const hours=place=>roadHours(base,place)*(1-speed/100);
+  const leave=prey.date+(prey.trip.way+prey.trip.stay)*36e5, end=prey.date+prey.trip.total*36e5;
+  for(let t=now;t<end;t+=6e4){
+    const share=Math.min(1,Math.max(0,(t-leave)/(end-leave)));
+    const spot={x:site.x+(home.x-site.x)*share,y:site.y+(home.y-site.y)*share}, way=hours(spot);
+    if(now+way*36e5<=t){
+      const meet=(t-now)/36e5, ready=Math.max(meet+way,(end-now)/36e5);
+      return {late:false,way:meet,back:ready-meet,total:ready,stay:0,speed,left:(end-now)/36e5};
+    }
+  }
+  const way=hours(home);
+  return {late:true,way,back:way,total:2*way,stay:0,speed,left:Math.max(0,(end-now)/36e5)};
+}
+const preyOf=raid=>({mission:raid.mission,leader:raidLeader(raid),house:findHero(raidLeader(raid))?.house,date:raid.date,trip:raid.power?.trip});
+// El grupo asaltado pelea con lo que le quedó de la expedición.
+function guardPower(members,snapshot,outcomes,rateOf){
+  return Math.max(1,Math.round(members.reduce((sum,p)=>{
+    const part=snapshot.parts?.[p.hero];
+    if(!part)return sum;
+    const raw=part.hero+part.mount+part.army+part.naval, scale=raw?part.total/raw:1;
+    const left=(outcomes[p.hero]==='caida'?0:part.hero+part.mount)+part.army*(1-rateOf(p))+part.naval;
+    return sum+left*scale*(1+(passivesOf(heroHouseOf(p.hero)).craft.guard||0)/100);
+  },0)));
+}
+function startAmbush(rows,actor,input){
+  const victim=rows.find(p=>p.game?.raid?.id===input.raid && raidLeader(p.game.raid)===p.hero), prey=victim?.game.raid;
+  ensurePlayer(prey && !prey.kind && !prey.waiting && prey.power?.trip && Date.now()<prey.date+prey.power.trip.total*36e5,'Ese grupo ya no está en el camino de regreso.');
+  ensurePlayer(returning(preyOf(prey)),'Ese grupo todavía no ha empezado a regresar.');
+  ensurePlayer(!settings.page?.paused,'El staff ha pausado las salidas.');
+  ensurePlayer(!actor.game.raid,'Tu héroe ya está en una partida.');
+  ensurePlayer(input.hero===actor.hero,'Solo puedes enviar las tropas de tu héroe.');
+  const house=heroHouseOf(actor.hero);
+  ensurePlayer(!prey.heroes.some(id=>heroHouseOf(id)===house),'En ese grupo va gente de tu propia casa.');
+  ensurePlayer(!rows.some(p=>p.game?.raid?.kind==='ambush' && p.game.raid.target===prey.id),'Otra casa ya salió a asaltar a ese grupo.');
+  const info=preyOf(prey), target=ambushTarget(info);
+  const {kit,equipped}=readKit(actor,input,target,prey.difficulty,rows);
+  const now=Date.now(), route=ambushRoute(actor.hero,kit,info,now);
+  const part=memberPower({...actor,game:{...actor.game,equipped}},kit,target,route.total/24);
+  ensurePlayer(part.total>0,'Envía al menos algo de tropa.');
+  const {late,left,...trip}=route;
+  const raid={id:crypto.randomUUID(),kind:'ambush',date:now,target:prey.id,late,prey:{house:info.house,leader:info.leader,from:prey.destination},
+    destination:target.name,difficulty:prey.difficulty,heroes:[actor.hero],leader:actor.hero,invited:[],waiting:false,house,houses:{[actor.hero]:house},
+    kits:{[actor.hero]:kit},power:{total:part.total,parts:{[actor.hero]:part},days:trip.total/24,trip}};
+  return {raid,receipt:null,equipped,tournamentsAt:tournamentLog(actor.game)};
+}
+function settleAmbush(rows,raid,actor,revolts,now=Date.now()){
+  ensurePlayer(now>=raid.date+raid.power.days*dayMs,'Tus tropas todavía no han vuelto.');
+  let book=rows, touched=new Map();
+  const merge=changes=>{for(const row of changes)touched.set(row.id,row);book=book.map(row=>touched.get(row.id)||row);};
+  if(!raid.late && !raid.sealed){
+    // Si el grupo asaltado aún no ha visto su resultado, se resuelve ahora: ya llegó a casa.
+    const victim=book.find(p=>p.game?.raid?.id===raid.target);
+    if(victim){
+      const prey=victim.game.raid, members=prey.heroes.map(id=>book.find(p=>p.hero===id));
+      if(members.every(Boolean))merge(settleBattle(book,prey,members,{},false,revolts,now));
+    }
+  }
+  const me=book.find(p=>p.id===actor.id), kit={...emptyKit(),...me.game.raid.kits[me.hero]}, sealed=me.game.raid.sealed;
+  const fx=kitEffects(kit.items), pfx=passiveEffects(heroHouseOf(me.hero),ambushTarget({mission:null,house:raid.prey.house}));
+  const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+  const won=!!sealed?.won;
+  const outcome=!sealed?'tarde':won?'victoria':fx.retreat?'retirada':kit.captain?'derrota':
+    roll()*100<Math.max(5,fallChance(me.game.equipped)-pfx.fall)?(fx.revive?'salvado':'caida'):'derrota';
+  const edits=new Map();
+  const edit=row=>{
+    if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});
+    return edits.get(row.id);
+  };
+  const copy=edit(me), spoils=won?sealed.spoils:{gold:0,lots:[]};
+  const xp=!sealed || kit.captain?0:Math.round(raidXp(levelAt(me.game.xp),raid.difficulty,won||fx.diary)*(1+(fx.xp+pfx.xp)/100));
+  copy.game.xp=me.game.xp+xp;
+  copy.game.bag.gold+=spoils.gold;
+  for(const loot of spoils.lots)copy.game.bag=addLoot(copy.game.bag,{...loot,gold:0});
+  const house=heroHouseOf(me.hero);
+  const receipt={kind:'ambush',raid:raid.id,house,destination:raid.destination,prey:raid.prey,awards:[{hero:me.hero,house,xp,gold:spoils.gold,outcome}],
+    won,fallen:outcome==='caida',outcome,gold:spoils.gold,xp,gear:spoils.lots.flatMap(l=>l.gear||[]),beasts:spoils.lots.flatMap(l=>l.beasts||[]),
+    material:spoils.lots.find(l=>l.material)?.material||null,amount:spoils.lots.reduce((sum,l)=>sum+(l.material?l.amount||0:0),0),
+    power:raid.power.total,...(kit.captain?{captain:true}:{}),...(sealed?{need:sealed.guard,chance:sealed.chance}:{})};
+  const used=!sealed?kit.items.filter(id=>itemKind(id)==='shop-rations'):kit.items.filter(id=>{
+    const kind=itemKind(id);
+    return kind==='book'?!won:kind==='helm'?outcome==='caida':kind==='shop-retreat'?outcome==='retirada':kind==='shop-revive'?outcome==='salvado':true;
+  });
+  for(const id of used)takeFromHouse(book,edit,me.hero,'items',id,1);
+  receipt.items=used;
+  if(outcome==='caida' && !fx.squire){
+    receipt.lost=['arma','armadura'].map(slot=>me.game.equipped?.[slot]).filter(item=>item && takeFromHouse(book,edit,me.hero,'gear',item,1));
+    copy.game.equipped={};
+  }
+  const rate=outcome==='tarde'?0:won?roll()*victoryLossCap(raid.power.total,sealed.guard)*pfx.victoryLoss:
+    outcome==='derrota' && pfx.defeatLoss!=null?ambushRules.losses.derrota*pfx.defeatLoss/lossRates.derrota:ambushRules.losses[outcome]??.5;
+  const losses={};
+  for(const unit of armyUnits.troops){
+    const count=kit.troops[unit.id]||0;
+    const lost=unit.id==='suministros'?Math.min(count,raid.power.parts[me.hero].needed||0):Math.round(count*rate);
+    if(lost)losses[unit.id]=lost;
+  }
+  if(sealed && kit.siege.barril)losses.barril=kit.siege.barril;
+  receipt.losses=losses;
+  receipt.declared={...kit.troops,...kit.siege};
+  if(sealed){
+    const trained=trainedStable(stableOf(me.hero,me.game),kit,false,now,me.hero,true);
+    copy.game.stable=trained.stable;
+    receipt.beastNews=trained.news;
+  }
+  copy.game.raid=null;
+  copy.game.receipt=receipt;
+  merge([...edits.values()]);
+  return [...touched.values()];
+}
 function missionTraits(target){
   const boss=!!bossById(target?.id);
   const beasts=boss||!target?[]:zoneBeasts(target);
   return {boss,ship:!!target?.ship,flying:beasts.some(name=>flyingBeasts.includes(name)),type:target?.type||''};
 }
-function raidDays(target,difficulty,kits={}){
+// Una expedición tiene tres etapas: ida, 4 horas en el destino y regreso.
+// Para cada reino, su destino más cercano está a 30 minutos y el más lejano a 4 horas. Cuenta el reino del líder.
+const tripRules={near:.5,far:4,stay:4,restDays:3,maxSpeed:80,...settings.trips};
+function distanceShare(origin,place,places){
+  const all=places.map(p=>tripLength(origin,p)), low=Math.min(...all), high=Math.max(...all);
+  return high>low?Math.min(1,Math.max(0,(tripLength(origin,place)-low)/(high-low))):0;
+}
+function raidTrip(target,kits={},leader=Object.keys(kits)[0]){
+  if(!target || target.defense || bossById(target.id))return null;
+  const origin=heroOrigin(findHero(leader));
+  const share=origin?distanceShare(origin,target,missions):.5;
+  const speed=Math.min(tripRules.maxSpeed,Math.max(0,...Object.entries(kits).map(([id,kit])=>
+    kitEffects(kit?.items).speed+passiveEffects(heroHouseOf(id),target).speed)));
+  const usual=Math.round((tripRules.near+(tripRules.far-tripRules.near)*share)*12)/12;
+  const way=Math.max(1/12,Math.round(usual*(1-speed/100)*12)/12);
+  return {way,stay:tripRules.stay,speed,total:2*way+tripRules.stay};
+}
+function raidDays(target,difficulty,kits={},leader){
   if(!target || bossById(target.id))return 0;
   if(target.defense)return defenseHours/24;
-  const cut=Math.max(0,...Object.entries(kits).map(([id,kit])=>kitEffects(kit?.items).days+passiveEffects(heroHouseOf(id),target).days));
-  return Math.max(1,(difficulties[difficulty]||difficulties.media).days-cut);
+  return raidTrip(target,kits,leader).total/24;
 }
+// Descanso de cada expedición: 3 días desde que se vuelve de ese destino. Los demás siguen abiertos.
+const missionRest=(game,id,now=Date.now())=>Math.max(0,(game?.missionsAt?.[id]||0)+tripRules.restDays*864e5-now);
+const restText=ms=>ms>36*36e5?Math.ceil(ms/864e5)+' días':hoursText(Math.max(1/60,Math.ceil(ms/6e4)/60));
 // ===== Pasivas de reino y de casa =====
 const houseKingdom={Targaryen:'Valyria',Belaerys:'Valyria',Velaryon:'Valyria',Blackfyre:'Valyria',Reyne:'Oeste',Lannister:'Oeste',
   Serrett:'Oeste',Gardener:'Dominio',Hightower:'Dominio',Durrandon:'Tormenta',Tully:'Ríos',Hoare:'Ríos',Arryn:'Valle',Martell:'Dorne',
@@ -654,13 +815,25 @@ const kingdomPassives={
   Dominio:{name:'Graneros del reino',text:'Los suministros rinden el doble: 1 por cada 20 soldados por día.',feed:20},
   Valle:{name:'Caballeros del Valle',text:'La caballería vale 2.25 de poder en vez de 1.5.',cavalry:1.5},
   Tormenta:{name:'Tierra de tormentas',text:'+10 % de poder del ejército.',army:10},
-  'Ríos':{name:'Los ríos son caminos',text:'−1 día de viaje en misiones de Poniente.',riverDays:1},
+  'Ríos':{name:'Los ríos son caminos',text:'Viajan un 20 % más rápido en misiones de Poniente.',riverSpeed:20},
   Dorne:{name:'Nunca doblegados',text:'Si pierden, bajas del 20 % en vez del 30 %.',defeatLoss:.2},
   ...settings.kingdomPassives};
+// Segunda pasiva de cada reino. «grow» son las especies que crecen al doble de velocidad.
+const kingdomCrafts={
+  Valyria:{name:'Sangre de dragón',text:'Sus dragones crecen el doble de rápido: esperan la mitad de días y ganan el doble de XP.',grow:['Dragón','Dragón valyrio','Dragón de hielo']},
+  Norte:{name:'Manada del Norte',text:'Sus lobos huargos y mamuts crecen el doble de rápido.',grow:['Lobo huargo','Mamut']},
+  Valle:{name:'Nido de grifos',text:'Sus grifos crecen el doble de rápido.',grow:['Grifo']},
+  Tormenta:{name:'Astas del venado',text:'Sus ciervos gigantes y kirins crecen el doble de rápido.',grow:['Ciervo gigante','Kirin']},
+  Oeste:{name:'Justas de Lannisport',text:'+20 % de oro y EXP en los torneos.',tournament:20},
+  Dominio:{name:'Tierra de reclutas',text:'Sus reclutas ganan el doble de experiencia.',recruitXp:2},
+  'Ríos':{name:'Cruce de caminos',text:'Repiten una expedición tras 2 días de descanso en vez de 3.',restCut:1},
+  'Islas del Hierro':{name:'El precio del hierro',text:'+25 % de poder cuando asaltan a quien vuelve de una expedición.',ambush:25},
+  Dorne:{name:'Señores de las arenas',text:'+25 % de poder cuando los asaltan al volver de una expedición.',guard:25},
+  ...settings.kingdomCrafts};
 const housePassives={
   Targaryen:{name:'Fuego y sangre',text:'Sus dragones dan +10 % de poder como montura.',dragon:10},
   Belaerys:{name:'Guardianes de Obsidiana',text:'+15 % de poder de infantería.',infantry:15},
-  Velaryon:{name:'Señores de las mareas',text:'−1 día de viaje en misiones con barco.',seaDays:1},
+  Velaryon:{name:'Señores de las mareas',text:'Viajan un 20 % más rápido en misiones con barco.',seaSpeed:20},
   Blackfyre:{name:'Pretendientes',text:'+10 % de poder contra jefes.',boss:10},
   Lannister:{name:'Siempre paga sus deudas',text:'+10 % de oro, que se suma al del Oeste.',gold:10},
   Reyne:{name:'Minas de Castamere',text:'×1.5 de probabilidad de materiales.',material:1.5},
@@ -679,14 +852,15 @@ const housePassives={
 const heroHouseOf=id=>findHero(id)?.house||null;
 function passivesOf(house){
   const kingdom=houseKingdom[house]||null;
-  return {kingdom,realm:kingdomPassives[kingdom]||{},own:housePassives[house]||{}};
+  return {kingdom,realm:kingdomPassives[kingdom]||{},craft:kingdomCrafts[kingdom]||{},own:housePassives[house]||{}};
 }
+const growthRate=(heroId,species)=>passivesOf(heroHouseOf(heroId)).craft.grow?.includes(species)?2:1;
 // Lo que las pasivas de una casa cambian en un destino concreto.
 function passiveEffects(house,target){
-  const fx={hero:0,army:0,infantry:0,cavalry:1,recruits:0,siege:0,naval:0,dragon:0,total:0,gold:0,xp:0,days:0,feed:10,
+  const fx={hero:0,army:0,infantry:0,cavalry:1,recruits:0,siege:0,naval:0,dragon:0,total:0,gold:0,xp:0,speed:0,feed:10,
     fall:0,victoryLoss:1,defeatLoss:null,keepShip:false,native:false,steel:1,material:1,resonance:0,names:[]};
   if(!house || !target)return fx;
-  const {kingdom,realm,own}=passivesOf(house), traits=missionTraits(target), id=target.id;
+  const {kingdom,realm,craft,own}=passivesOf(house), traits=missionTraits(target), id=target.id;
   const use=(passive,active)=>{if(active)fx.names.push(passive.name);return active;};
   if((kingdomMissions[kingdom]||[]).includes(id)){fx.native=true;fx.names.push('Criaturas nativas');}
   if(use(realm,realm.steel && target.rare===steel.pseudo))fx.steel=realm.steel;
@@ -696,11 +870,12 @@ function passiveEffects(house,target){
   if(use(realm,!!realm.feed))fx.feed=realm.feed;
   if(use(realm,!!realm.cavalry))fx.cavalry=realm.cavalry;
   if(use(realm,!!realm.army))fx.army+=realm.army;
-  if(use(realm,realm.riverDays && target.region==='Poniente'))fx.days+=realm.riverDays;
+  if(use(realm,realm.riverSpeed && target.region==='Poniente'))fx.speed+=realm.riverSpeed;
   if(use(realm,realm.defeatLoss!=null))fx.defeatLoss=realm.defeatLoss;
+  if(use(craft,craft.ambush && target.ambush))fx.total+=craft.ambush;
   if(use(own,!!own.dragon))fx.dragon+=own.dragon;
   if(use(own,!!own.infantry))fx.infantry+=own.infantry;
-  if(use(own,own.seaDays && traits.ship))fx.days+=own.seaDays;
+  if(use(own,own.seaSpeed && traits.ship))fx.speed+=own.seaSpeed;
   if(use(own,own.boss && traits.boss))fx.total+=own.boss;
   if(use(own,!!own.gold))fx.gold+=own.gold;
   if(use(own,own.material && target.rare))fx.material=own.material;
@@ -737,14 +912,14 @@ function memberPower(row,kit,target,days,ctx={}){
   const captain=!!kit.captain, pfx=passiveEffects(heroHouseOf(row?.hero),target);
   const resonance=ctx.resonance ?? resonanceCount(row?.hero,[],{[row?.hero]:kit});
   const morale=moraleOf(row,kit,resonance);
-  const gear=captain?0:gearValue(equipped.arma)+gearValue(equipped.armadura);
   const base=captain?0:heroBase(row?.hero,game);
+  const gear=captain?0:Math.round(base*(gearPercent(equipped.arma)+gearPercent(equipped.armadura))/100);
   const hero=(base+gear)*(1+(fx.hero+pfx.hero)/100);
   const stable=stableOf(row?.hero,game);
   let mount=0, mountName='';
   const ride=!captain && kit.mount && stable.find(entry=>entry.id===kit.mount);
   if(ride){
-    const view=beastView(ride);
+    const view=beastView(ride,Date.now(),growthRate(row.hero,ride.species));
     mountName=ride.name;
     mount=traits.ship && view.kind.noShip ? 0 : view.power;
     if(pfx.dragon && view.kind.name==='Dragón')mount=Math.round(mount*(1+pfx.dragon/100));
@@ -789,9 +964,9 @@ function memberPower(row,kit,target,days,ctx={}){
 function powerNeed(target,difficulty,kits={}){
   const boss=bossById(target?.id);
   if(!boss)return missionNeed(target,difficulty);
-  // Un jefe pide su vida entre 5. Cada fuego valyrio le quita 1,000 de vida.
+  // Un jefe pide el 30 % de su vida. Cada fuego valyrio le quita 1,000 de vida.
   const fires=Math.min(2,Object.values(kits).reduce((sum,kit)=>sum+kitEffects(kit?.items).fire,0));
-  return Math.max(1,Math.round((boss.life-1000*fires)/5));
+  return Math.max(1,Math.round((boss.life-1000*fires)*.3));
 }
 // 50 % del poder pedido o menos: 5 %. Igualado (hasta 105 %): 50 %. 125 %: 75 %. 150 % o más: siempre gana.
 function winChance(power,need){
@@ -808,7 +983,7 @@ function victoryLossCap(power,need){
 }
 function partyPower(raid,rows){
   const target=raid.kind==='defense'?raiderHome(raid.house):raidTarget(raid.mission), kits=raid.kits||{};
-  const days=raidDays(target,raid.difficulty,kits);
+  const days=raidDays(target,raid.difficulty,kits,raidLeader(raid)), trip=raidTrip(target,kits,raidLeader(raid));
   const parts={};
   let total=0, ship=false;
   for(const id of raid.heroes){
@@ -818,7 +993,7 @@ function partyPower(raid,rows){
     ship ||= part.hasShip;
   }
   const need=powerNeed(target,raid.difficulty,kits);
-  return {total,need,chance:winChance(total,need),parts,days,ship};
+  return {total,need,chance:winChance(total,need),parts,days,ship,...(trip?{trip}:{})};
 }
 // Un héroe bien equipado cae menos al perder: 40 % sin equipo, nunca menos de 5 %.
 const fallChance=equipped=>Math.max(5,40-3*(gearValue(equipped?.arma)+gearValue(equipped?.armadura)));
@@ -883,15 +1058,17 @@ function readKit(actor,input,target,difficulty,rows){
     mount,recruits:recruitsTaken,items:[...items],horn,...(captain?{captain:true}:{})},equipped};
 }
 // Experiencia de batalla para la montura y los reclutas que fueron.
-function trainedStable(stable,kit,boss,now=Date.now()){
+// Contra otros jugadores se gana el doble que contra la página.
+function trainedStable(stable,kit,boss,now=Date.now(),heroId=null,duel=false){
+  const recruitRate=passivesOf(heroHouseOf(heroId)).craft.recruitXp||1;
   const next=stable.map(entry=>({...entry}));
   const news=[];
   if(kit.mount){
     const index=next.findIndex(entry=>entry.id===kit.mount);
     if(index>=0){
-      const kind=kindOf(next[index].species), before=growBeast(next[index],now);
-      const gain=boss?kind.boss:kind.battle;
-      const after=growBeast({...before,xp:before.xp+gain},now);
+      const kind=kindOf(next[index].species), rate=growthRate(heroId,next[index].species), before=growBeast(next[index],now,rate);
+      const gain=(boss?kind.boss:kind.battle*(duel?2:1))*rate;
+      const after=growBeast({...before,xp:before.xp+gain},now,rate);
       next[index]=after;
       news.push({name:after.name,species:after.species,xp:gain,level:after.level,rose:after.level>before.level});
     }
@@ -899,7 +1076,7 @@ function trainedStable(stable,kit,boss,now=Date.now()){
   for(const [id,count] of Object.entries(kit.recruits||{})){
     const index=next.findIndex(entry=>entry.id===id);
     if(index<0)continue;
-    const group=next[index], gain=boss?recruitRules.boss:recruitRules.battle;
+    const group=next[index], gain=(boss?recruitRules.boss:recruitRules.battle*(duel?2:1))*recruitRate;
     const xp=Math.min(recruitRules.cap,(group.xp||0)+gain);
     const moved=Math.min(count,group.count);
     if(moved>=group.count)next[index]={...group,xp};
@@ -950,15 +1127,28 @@ const staleMessage = 'Tu cuenta cambió en otra pestaña o dispositivo. Revisa l
 
 // Una partida en espera se guarda en los participantes que ya han aceptado.
 // Las invitaciones se leen desde la partida del creador y no reservan al invitado.
-const partyActions=['startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','depart','finish','equip','trainBeast','adoptBeast','releaseBeast'];
+const partyActions=['startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','ambush'];
 const raidLeader=raid=>raid?.leader||raid?.heroes?.[0];
 const raidHouse=(raid,id)=>raid?.houses?.[id] || (id===raidLeader(raid) && raid?.house) || findHero(id)?.house;
+// Lo que todos pueden ver de una partida ajena: quién la dirige, a dónde va y cuándo vuelve.
+// Nunca su poder, sus tropas ni si lo acompañan otras casas.
+function realmView(hero,rows){
+  return rows.filter(p=>p.game?.raid && raidLeader(p.game.raid)===p.hero && !p.game.raid.heroes.includes(hero)).map(({game:{raid}})=>({
+    id:raid.id,kind:raid.kind||(bossById(raid.mission)?'boss':'raid'),mission:raid.mission||null,destination:raid.destination,
+    difficulty:raid.difficulty,date:raid.date,waiting:!!raid.waiting,paused:!!raid.paused,
+    heroes:[{id:raidLeader(raid),house:heroHouseOf(raidLeader(raid))}],
+    ...(raid.kind==='ambush'?{target:raid.target,prey:raid.prey}:{}),
+    trip:raid.power?.trip||null,
+    end:raid.waiting?null:raid.kind==='tournament'?tournamentEnd(raid):raid.power?raid.date+(raid.power.days||0)*dayMs:null
+  })).sort((a,b)=>(a.end??Infinity)-(b.end??Infinity)||a.date-b.date);
+}
 function partyView(hero,rows){
-  if(!hero)return {roster:[],invites:[]};
+  const realm=realmView(hero,rows);
+  if(!hero)return {roster:[],invites:[],marches:realm};
   const roster=rows.filter(p=>findHero(p.hero)).map(p=>({hero:p.hero,level:levelAt(p.game.xp),busy:!!p.game.raid}));
   const invites=rows.filter(p=>p.game.raid?.waiting && raidLeader(p.game.raid)===p.hero && p.game.raid.invited.includes(hero))
     .map(p=>p.game.raid);
-  return {roster,invites};
+  return {roster,invites,marches:realm};
 }
 function raidPlan(member,input,asStaff){
   const mission=raidTarget(input.mission);
@@ -990,12 +1180,34 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     const stable=[...stableOf(actor.hero,actor.game)];
     const index=stable.findIndex(entry=>entry.id===input.beast && !isRecruit(entry.species));
     ensurePlayer(index>=0,'Esa bestia no está en tu establo.');
-    const grown=growBeast(stable[index]), kind=kindOf(grown.species);
+    const grown=growBeast(stable[index],Date.now(),growthRate(actor.hero,stable[index].species)), kind=kindOf(grown.species);
     ensurePlayer(kind.stats.includes(input.stat),'Elige una estadística de la lista.');
     const spent=Object.values(grown.stats||{}).reduce((sum,value)=>sum+value,0);
     ensurePlayer(kind.points(grown.level)-spent>=1,'Tu bestia no tiene puntos libres.');
     stable[index]={...grown,stats:{...grown.stats,[input.stat]:(grown.stats?.[input.stat]||0)+1}};
     return [change(actor,{stable})];
+  }
+  if(action==='feedBeast'){
+    const stable=[...stableOf(actor.hero,actor.game)];
+    const index=stable.findIndex(entry=>entry.id===input.beast && !isRecruit(entry.species));
+    ensurePlayer(index>=0,'Esa bestia no está en tu establo.');
+    const food=itemKind(input.item)==='shop-food' && shopItem(input.item);
+    ensurePlayer(food,'Elige una comida del inventario.');
+    const stock=houseStock(actor.hero,rows);
+    ensurePlayer((stock.items?.[food.id]||0)-(stock.reserved?.[food.id]||0)>=1,'La casa no tiene esa comida.');
+    const grown=growBeast(stable[index],Date.now(),growthRate(actor.hero,stable[index].species)), kind=kindOf(grown.species), limit=feedLimit(kind);
+    ensurePlayer(grown.level<limit,grown.level>=topLevel(kind)?'Tu bestia ya está en su nivel máximo.':'Desde el nivel '+limit+' tu bestia solo sube peleando.');
+    const level=Math.min(limit,grown.level+foodLevels[food.rarity]);
+    stable[index]={...grown,level,xp:level>=topLevel(kind)?0:Math.min(grown.xp,levelCost(kind,level)-1),clock:Date.now()};
+    const edits=new Map();
+    const edit=row=>{
+      if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});
+      return edits.get(row.id);
+    };
+    const copy=edit(actor);
+    ensurePlayer(takeFromHouse(rows,edit,actor.hero,'items',food.id,1),'La casa no tiene esa comida.');
+    copy.game.stable=stable;
+    return [...edits.values()];
   }
   if(action==='adoptBeast'){
     ensurePlayer(!actor.game.raid,'Espera a que vuelva tu héroe para cambiar su establo.');
@@ -1047,12 +1259,11 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     ensurePlayer(!actor.game.raid,'Tu héroe ya está participando en otra actividad.');
     ensurePlayer(input.hero===actor.hero,'Solo tu héroe puede competir por tu cuenta.');
     ensurePlayer(asStaff || !settings.page?.paused,'El staff ha pausado los torneos.');
-    const rest=tournamentRest(actor.game);
-    ensurePlayer(asStaff || !rest,'Tu héroe descansa del último torneo. Podrá competir de nuevo en '+
-      (rest>36*36e5?Math.ceil(rest/864e5)+' días.':Math.ceil(rest/36e5)+' horas.'));
+    const rest=tournamentRest(actor.game,input.venue);
+    ensurePlayer(asStaff || !rest,'Tu héroe ya compitió en esta sede. Podrá volver en '+restText(rest)+'. Las demás sedes están abiertas.');
     ensurePlayer(!input.invited && !input.heroes && !input.house && !input.party && !input.army && !input.fleet && !input.ship && !input.troops,
       'Solo puede participar tu héroe, sin acompañantes, tropas ni barcos.');
-    return [change(actor,{raid:tournamentEntry(actor,input),receipt:null})];
+    return [change(actor,{raid:tournamentEntry(actor,input),receipt:null,tournamentsAt:tournamentLog(actor.game)})];
   }
   if(action==='start'){
     const boss=bossById(input.mission);
@@ -1066,8 +1277,11 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
       const target=byHero(id);
       ensurePlayer(target && findHero(id),'Invita a un héroe vinculado a un jugador.');
       ensurePlayer(!target.game.raid,'Uno de los héroes ya está en una partida.');
+      ensurePlayer(asStaff || boss || !missionRest(target.game,input.mission),findHero(id).name+' todavía descansa de esta expedición.');
     }
     const plan=raidPlan(member,input,asStaff), target=raidTarget(plan.mission);
+    const rest=boss?0:missionRest(actor.game,plan.mission);
+    ensurePlayer(asStaff || !rest,'Tu héroe descansa de esta expedición. Podrá repetirla en '+restText(rest)+'. Las demás están abiertas.');
     const {kit,equipped}=readKit(actor,input,target,plan.difficulty,rows);
     const raid={id:crypto.randomUUID(),date:Date.now(),leader:actor.hero,heroes:[actor.hero],invited:[...invited],
       waiting:invited.length>0,...plan};
@@ -1080,8 +1294,9 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
       raid.power=power;
       ensurePlayer(!target.ship || power.ship,'Esta misión necesita mínimo 1 barco.');
     }
-    return [change(actor,{raid,receipt:null,equipped})];
+    return [change(actor,{raid,receipt:null,equipped,tournamentsAt:tournamentLog(actor.game)})];
   }
+  if(action==='ambush')return [change(actor,startAmbush(rows,actor,input))];
   const replying=action==='acceptInvite'||action==='declineInvite';
   const source=replying ? rows.find(p=>p.game.raid?.id===input.raid && raidLeader(p.game.raid)===p.hero) : actor;
   const original=source?.game.raid;
@@ -1104,6 +1319,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     if(boss)ensurePlayer(bossWindow().open,bossClosed);
     ensurePlayer(canRun && !missionById(raid.mission)?.closed,'La misión está en pausa.');
     ensurePlayer(!actor.game.raid,'Ya estás en una partida.');
+    ensurePlayer(boss || !missionRest(actor.game,raid.mission),'Tu héroe descansa de esta expedición. Podrá repetirla en '+restText(missionRest(actor.game,raid.mission))+'.');
     ensurePlayer(members.length<3 && !raid.heroes.includes(actor.hero),'La partida está llena.');
     ensurePlayer(input.difficulty===raid.difficulty && input.mission===raid.mission,
       'Los datos de la partida cambiaron. Revisa la invitación.');
@@ -1115,7 +1331,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     checkPartyKit(raid);
     raid.heroes.push(actor.hero);
     raid.preview=partyPower(raid,[...members,{...actor,game:{...actor.game,equipped}}]);
-    return [...sync(),change(actor,{raid,receipt:null,equipped})];
+    return [...sync(),change(actor,{raid,receipt:null,equipped,tournamentsAt:tournamentLog(actor.game)})];
   }
   ensurePlayer(raid.heroes.includes(actor.hero),sessionMessage);
   if(action==='leaveParty'){
@@ -1168,6 +1384,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     ensurePlayer(typeof input.won==='boolean','Elige cómo terminó el torneo.');
     return [change(actor,resolveTournament(actor,raid,input))];
   }
+  if(raid.kind==='ambush')return settleAmbush(rows,raid,actor,revolts);
   return settleBattle(rows,raid,members,input,asStaff,revolts);
 }
 function checkPartyKit(raid){
@@ -1233,6 +1450,24 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     const gold=won && defense?raid.prize.gold:revolt?Math.floor(gross/2):gross;
     return {hero:p.hero,house,xp,gold,outcome,...(revolt && gold?{revolt:true}:{})};
   });
+  const rateOf=p=>{
+    const outcome=outcomes[p.hero], pfx=passives[p.hero];
+    return outcome==='victoria'?victoryRate*pfx.victoryLoss:
+      ['derrota','retirada'].includes(outcome) && pfx.defeatLoss!=null?pfx.defeatLoss:lossRates[outcome]||.3;
+  };
+  const raider=!defense && !boss && rows.find(p=>p.game?.raid?.kind==='ambush' && p.game.raid.target===raid.id && !p.game.raid.late && !p.game.raid.sealed &&
+    now>=p.game.raid.date+p.game.raid.power.trip.way*36e5);
+  let hit=null;
+  if(raider){
+    const guard=guardPower(members,snapshot,outcomes,rateOf), force=raider.game.raid.power.total, chance=winChance(force,guard);
+    hit={won:roll()*100<chance,guard,chance,force,hero:raider.hero,house:heroHouseOf(raider.hero)};
+    hit.extra=hit.won?ambushRules.robbed:roll()*victoryLossCap(guard,force)*ambushRules.repelled;
+    hit.taken=Object.fromEntries(awards.map(a=>[a.hero,hit.won?a.gold:0]));
+    if(hit.won){
+      hit.spoils={gold:awards.reduce((sum,a)=>sum+a.gold,0),lots:[...lots.values()].map(({loot})=>({...loot,gold:0}))};
+      for(const award of awards)award.gold=0;
+    }
+  }
   // Copias de las cuentas que cambian: los miembros y los compañeros de casa a los que se les quita algo.
   const edits=new Map();
   const edit=row=>{
@@ -1240,6 +1475,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     return edits.get(row.id);
   };
   for(const member of members)edit(member);
+  if(hit)edit(raider).game.raid={...raider.game.raid,sealed:{won:hit.won,guard:hit.guard,chance:hit.chance,...(hit.spoils?{spoils:hit.spoils}:{})}};
   members.forEach((p,i)=>{
     const award=awards[i], house=award.house, kit=kits[p.hero], fx=effects[p.hero], outcome=outcomes[p.hero];
     const copy=edit(p);
@@ -1247,7 +1483,9 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
       outcome,gold:award.gold,xp:award.xp,revolt:!!award.revolt,power:snapshot.total,need:snapshot.need,chance:snapshot.chance,mine:snapshot.parts?.[p.hero]?.total??null};
     copy.game.xp=p.game.xp+award.xp;
     copy.game.bag.gold+=award.gold;
-    if(won && !defense){
+    if(hit)receipt.ambush={won:hit.won,house:hit.house,hero:hit.hero,gold:hit.taken[p.hero],empty:!won && !hit.spoils?.gold,force:hit.force,guard:hit.guard};
+    if(hit?.won)Object.assign(receipt,{gear:[],beasts:[],material:null,amount:0});
+    else if(won && !defense){
       const {keeper,loot}=lots.get(house);
       if(p===keeper){
         const contents={...loot,gold:0};
@@ -1281,8 +1519,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     }
     // Pérdidas de lo declarado, para que el staff las descuente en Discord.
     const pfx=passives[p.hero];
-    const rate=outcome==='victoria'?victoryRate*pfx.victoryLoss:
-      ['derrota','retirada'].includes(outcome) && pfx.defeatLoss!=null?pfx.defeatLoss:lossRates[outcome]||.3;
+    const first=rateOf(p), rate=hit?first+(1-first)*hit.extra:first;
     const losses={};
     for(const unit of armyUnits.troops){
       const count=kit.troops[unit.id]||0;
@@ -1297,9 +1534,14 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     }
     receipt.losses=losses;
     receipt.declared={...kit.troops,...kit.siege,...kit.ships};
-    const trained=trainedStable(stableOf(p.hero,p.game),kit,!!boss,now);
+    const trained=trainedStable(stableOf(p.hero,p.game),kit,!!boss,now,p.hero);
     copy.game.stable=trained.stable;
     receipt.beastNews=trained.news;
+    if(!boss && !defense){
+      const recent=Object.entries(p.game.missionsAt||{}).filter(([,at])=>at+tripRules.restDays*864e5>now);
+      copy.game.missionsAt={...Object.fromEntries(recent),[raid.mission]:Math.min(now,raid.date+(snapshot.days||0)*dayMs)-
+        (passivesOf(heroHouseOf(p.hero)).craft.restCut||0)*864e5};
+    }
     copy.game.raid=null;
     copy.game.receipt=receipt;
   });
@@ -1432,19 +1674,20 @@ const raiderSites=tournaments.map(({realm,name,houses})=>{
 const raiderHome=house=>raiderSites.find(p=>p.houses.includes(house));
 const tournamentById=id=>tournaments.find(t=>t.id===id);
 const heroOrigin=hero=>hero && (tournaments.find(t=>t.realm===hero.origin)||tournaments.find(t=>t.houses.includes(hero.house)));
-const tournamentRules={maxBonus:50,healing:25,hours:1,travelHours:23,restDays:5,...settings.tournaments};
+const tournamentRules={maxBonus:200,healing:25,hours:1,travelHours:3,restDays:5,...settings.tournaments};
 const tripLength=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const longestTrip=Math.max(...tournaments.flatMap(a=>tournaments.map(b=>tripLength(a,b))));
 function tournamentOffer(heroId,game,venue,difficulty){
   const origin=heroOrigin(findHero(heroId)), host=tournamentById(venue);
   ensurePlayer(host && origin,'Selecciona un torneo y un héroe con reino de origen.');
   ensurePlayer(typeof difficulty==='string' && Object.hasOwn(difficulties,difficulty),'Elige una dificultad del torneo.');
-  const bonus=Math.round(10*tournamentRules.maxBonus*tripLength(origin,host)/longestTrip)/10;
-  const multiplier=1+bonus/100;
+  const share=distanceShare(origin,host,tournaments);
+  const bonus=Math.round(tournamentRules.maxBonus*share);
+  const extra=passivesOf(heroHouseOf(heroId)).craft.tournament||0;
+  const multiplier=(1+bonus/100)*(1+extra/100);
   const xp=Math.round(raidXp(levelAt(game.xp),difficulty,true)*multiplier);
   const gold=Math.round(difficulties[difficulty].gold*multiplier);
-  const hours=tournamentRules.hours+Math.round(tournamentRules.travelHours*tripLength(origin,host)/longestTrip);
-  return {origin:origin.realm,originName:origin.name,bonus,xp,gold,lossXp:Math.round(xp/2),hours,
+  const hours=Math.round(4*(tournamentRules.hours+tournamentRules.travelHours*share))/4;
+  return {origin:origin.realm,originName:origin.name,bonus,extra,xp,gold,lossXp:Math.round(xp/2),hours,
     healing:Math.round(gold*tournamentRules.healing/100),healingRate:tournamentRules.healing};
 }
 function tournamentOutcome(offer,game,won){
@@ -1464,19 +1707,24 @@ function resolveTournament(actor,raid,input){
   const bag={...actor.game.bag,gold:(actor.game.bag?.gold||0)+outcome.gold};
   const receipt={kind:'tournament',raid:raid.id,venue:raid.venue,destination:raid.destination,won:input.won,bonus:raid.prize.bonus,
     awards:[{hero:actor.hero,...outcome}],...outcome};
-  return {raid:null,xp:actor.game.xp+outcome.xp,bag,receipt,tournamentAt:Date.now()};
+  return {raid:null,xp:actor.game.xp+outcome.xp,bag,receipt,
+    tournamentsAt:{...tournamentLog(actor.game),[raid.venue]:Math.min(Date.now(),tournamentEnd(raid))}};
 }
-// Cuánto le falta a un héroe para poder ir a otro torneo (0 si ya puede).
-const tournamentRest=game=>Math.max(0,(game?.tournamentAt||0)+tournamentRules.restDays*864e5-Date.now());
+// Cada sede descansa por separado. En las cuentas anteriores solo se conserva la sede del último torneo.
+function tournamentLog(game){
+  if(game?.tournamentsAt)return game.tournamentsAt;
+  return game?.tournamentAt && game.receipt?.kind==='tournament'?{[game.receipt.venue]:game.tournamentAt}:{};
+}
+const tournamentRest=(game,venue)=>Math.max(0,(tournamentLog(game)[venue]||0)+tournamentRules.restDays*864e5-Date.now());
 const tournamentEnd=raid=>raid.date+(raid.prize?.hours||0)*36e5;
 
 
-return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, };
+return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodLevels, feedLimit, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, }=world;
+const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodLevels, feedLimit, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={

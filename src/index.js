@@ -58,6 +58,11 @@ export default {
       if (url.pathname === '/auth/discord') return startLogin(request, env, url);
       if (url.pathname === '/auth/callback') return await finishLogin(request, env, url);
       if (url.pathname === '/api/prueba' && env.TEST_HOOKS === '1') return await testHook(request, env, url);
+      if (url.pathname === '/api/inventario' && request.method === 'GET') {
+        // Muestra al jugador lo que UnbelievaBoat devuelve de su inventario (solo el suyo).
+        const result = await realmOf(env).inventoryCheck(cookies(request)[SESSION_COOKIE] || '');
+        return new Response(JSON.stringify(result, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
       if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return new Response('No encontrado', { status: 404 });
       return env.ASSETS.fetch(request);
     } catch (e) {
@@ -419,6 +424,29 @@ export class Realm extends DurableObject {
 
   async alarm() {
     await this.serial(() => this.flush());
+  }
+
+  // Diagnóstico: qué objetos devuelve UnbelievaBoat y con qué unidad del juego se reconoce cada uno.
+  async inventoryCheck(token) {
+    return this.serial(async () => {
+      const id = await this.sessionPlayer(token);
+      if (!id) return { error: 'Primero entra a la página con Discord y luego abre este enlace.' };
+      const row = this.rows.get(id);
+      if (!this.unb) return { error: 'Falta la clave UNB_TOKEN en Cloudflare.' };
+      try {
+        const items = await this.unb.inventory(row.discord);
+        const armory = this.unb.armory(items);
+        this.armories.set(row.discord, { ...armory, at: Date.now() });
+        return {
+          jugador: row.name,
+          discord: row.discord,
+          unidades_reconocidas: armory.counts,
+          objetos_en_unbelievaboat: items.map(item => ({ nombre: item.name, cantidad: item.quantity })),
+        };
+      } catch (e) {
+        return { error: 'UnbelievaBoat respondió con un error: ' + e.message };
+      }
+    });
   }
 
   // Solo pruebas locales.
