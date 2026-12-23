@@ -277,7 +277,7 @@ export class Realm extends DurableObject {
     const player = row ? { id, name: row.name, hero: row.hero, revision: row.revision, game: row.game } : null;
     const stock = player?.hero ? R.houseStock(player.hero, roster) : null;
     return { ...R.partyView(player?.hero, roster), civic: R.civicView(R.world, roster, player?.hero), player,
-      taken: roster.map(v => v.hero), stock, market: R.marketFor(player?.game) };
+      taken: roster.map(v => v.hero), stock, market: R.marketFor(player?.game, undefined, player?.id) };
   }
 
   // Guarda filas. Un héroe solo puede tenerlo una cuenta (UNIQUE en la tabla).

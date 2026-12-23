@@ -37,6 +37,7 @@ const heroes = [
   {"id": "garrell-greyjoy", "name": "Garrell Greyjoy", "epithet": "El Moribundo", "info": [["Edad", "24 años aprox."], ["Género", "Masculino"], ["Casa", "Greyjoy"], ["Clase", "Bárbaro"], ["Nacionalidad", "Isleño"], ["Residencia", "Pyke"], ["Cargo", "Comandante de gran parte de las fuerzas de las islas"], ["Bestias", "Ninguna. Sueña con un dragón marino"]], "attrs": {"fuerza": 16, "destreza": 14, "constitucion": 18, "inteligencia": 8, "sabiduria": 10, "carisma": 12}, "about": ["Trigueño, de pelo negro y ojos café oscuro, con una cicatriz en un lado del cuello. Viene de una rama Greyjoy que aspira a ser señora de todas las islas y que depende de sus hermanos y de alianzas con casas pequeñas, en un lugar donde los amigos confiables son raros. No es el más listo: casi pierde el brazo jugando a la danza de los dedos con su hermano. Está convencido de que sus enemigos merecen un castigo, simplemente por no quererlo."], "strong": "ya intentaron matarlo mientras dormía y sigue aquí.", "weak": "no planea, no mide y casi pierde un brazo por un juego.", "skill": ["Todavía no", "Se niega a caer. Cuando cualquiera estaría acabado, él se levanta y sigue atacando. Ya no se defiende, así que el siguiente golpe sí lo tumba."], "gear": [["Hacha de abordaje", "a una mano. Simple, pesada y sin nombre."], ["Hacha arrojadiza", "la de la danza de los dedos. La lanza al empezar o cuando el rival se aleja."], ["Armadura", "cuero endurecido en negro y café, con algunas placas de hierro y el kraken en el pecho."]], "fight": ["Sin plan. Corre hacia el enemigo, grita, golpea y recibe golpes. Lo peligroso es cuando crees que ya le ganaste."], "best": "constitucion", "worst": "inteligencia", "house": "Greyjoy", "cls": "Bárbaro", "focus": "50% 15%", "image": "", "w": 375, "h": 500},
   {"id": "august-arryn", "name": "August Arryn", "epithet": "El Halcón del Valle", "info": [["Edad", "21 años"], ["Género", "Masculino"], ["Casa", "Arryn"], ["Clase", "Paladín"], ["Nacionalidad", "Valle de Arryn"], ["Residencia", "Nido de Águilas"], ["Cargo", "Lord de la Casa Arryn y señor del Valle"], ["Bestias", "Halcones de cetrería. El suyo se llama Napolitano"]], "attrs": {"fuerza": 12, "destreza": 17, "constitucion": 9, "inteligencia": 13, "sabiduria": 12, "carisma": 15}, "about": ["Atlético, de pelo y ojos negros y con ojeras que nunca se le quitan. Llegó al poder con solo 17 años. Ha perdido a su padre, Augusto, y a su hermano mayor, Edric. Todavía tiene a su madre, Lady Alys, y a su hermana menor, Lynnese. Es un excelente espadachín y buen jinete, pero también un negociador diplomático que prefiere hablar antes que pelear. En los ratos libres camina, o sale con su halcón Napolitano. Viste túnicas nobles y capas azules y grises."], "strong": "domina la espada con técnica y velocidad.", "weak": "descansa poco, sus ojeras lo delatan y se agota antes que los demás.", "skill": ["Caída del halcón", "A su señal, Napolitano se lanza a la cara del rival y August entra con la espada. Necesita cielo abierto y buen tiempo."], "gear": [["Espada larga", "bien equilibrada. Es la que de verdad domina."], ["Daga", "para desviar y para la corta distancia."], ["Arco", "para abrir el combate desde lejos."], ["En duelo", "espada larga y daga."], ["Armadura", "media armadura de acero plateado sobre cota de malla, con capa azul y el halcón y la luna de los Arryn."]], "fight": ["Limpio y rápido. Entra, golpea y sale. Busca terminar pronto, porque una pelea larga no le conviene."], "best": "destreza", "worst": "constitucion", "house": "Arryn", "cls": "Paladín", "focus": "45% 0%", "image": "", "w": 900, "h": 1200},
   {"id": "rylandd-reyne", "name": "Rylandd Reyne", "epithet": "El León Carmesí", "info": [["Edad", "28 años"], ["Género", "Masculino"], ["Casa", "Reyne"], ["Clase", "Paladín"], ["Nacionalidad", "Reino de la Roca"], ["Residencia", "Castamere"], ["Cargo", "Rey del Reino de la Roca"], ["Bestias", "Ventisca, grifo"]], "attrs": {"fuerza": 16, "destreza": 8, "constitucion": 14, "inteligencia": 13, "sabiduria": 10, "carisma": 17}, "about": ["Robusto, rubio ceniza y de ojos azul grisáceo. Es cálido y de risa fácil con los suyos, pero implacable y rencoroso: nunca olvida una traición. Creció entre las minas y los bosques de Castamere, y de los dientes de sable aprendió la fuerza y la paciencia. Convencido de que los Lannister estaban arruinando el reino, encabezó una guerra civil y los destronó. Les quitó Lannisport y casi todas sus minas, pero les perdonó la vida. Es buen estratega, diplomático y administrador. Su madre era Lannister, así que Nartex y Arlet son sus primos."], "strong": "casi todo el Oeste se levantó en armas detrás de él.", "weak": "pelea firme, pero un rival muy rápido le puede ganar la espalda.", "skill": ["Paciencia de depredador", "Se cubre tras el escudo, estudia a su presa y espera. Cuando por fin ataca, lo hace una sola vez y con todo. Sin el escudo pierde esa calma."], "gear": [["Red Rain", "espada de acero valyrio de la Casa Reyne. La usa para terminar las peleas."], ["Escudo", "con el león rampante rojo. Es la base de su forma de pelear."], ["Lanza", "para cargar o pelear montado sobre Ventisca."], ["En duelo", "Red Rain y escudo."], ["Armadura", "completa, de acero blanco plateado y carmesí, con hombreras de cabeza de león y yelmo de león rugiente con melena roja."]], "fight": ["Como los grandes depredadores que admira. Aguanta detrás del escudo, deja que el otro se canse y ataca en el momento justo."], "best": "carisma", "worst": "destreza", "house": "Reyne", "cls": "Paladín", "focus": "60% 5%", "image": "", "w": 864, "h": 1156},
+  {"id": "margaret-reyne", "name": "Margaret Reyne", "epithet": "La Leona de Sangre", "info": [["Edad", "23 años"], ["Género", "Femenino"], ["Casa", "Reyne"], ["Clase", "Pícaro"], ["Nacionalidad", "Reino de la Roca"], ["Residencia", "Castamere"], ["Cargo", "Dama de la Casa Reyne"], ["Bestias", "Una lechuza blanca con rayas rojas y un cachorro de león"]], "attrs": {"fuerza": 9, "destreza": 16, "constitucion": 10, "inteligencia": 13, "sabiduria": 8, "carisma": 15}, "about": ["Delgada, rubia, de piel clara y ojos azul claro. Viste siempre de rojo oscuro y nunca se deja ver sin un tocado en la cabeza. Es hija de Rayan Reyne y Selese Lannister, y hermana menor del rey Rylandd. Nació y creció en Castamere. Desde niña tuvo un aire vanidoso, pero también mucha curiosidad, que la llevó hacia las armas silenciosas. A los 10 años se coló en el patio de entrenamiento y la descubrieron; desde ese día supo que lo suyo eran los ataques sigilosos. Es engreída y orgullosa, le fascinan los venenos y suele conseguir lo que quiere sobornando a quienes la rodean."], "strong": "se mueve sin ruido y clava la daga donde nadie la espera.", "weak": "su orgullo la ciega. Si la provocan o la humillan, deja el sigilo y ataca de frente.", "skill": ["Todo tiene un precio", "Antes del combate, compra a alguien cercano al rival, como un escudero o quien le sirve el vino, para que le afloje una correa o le eche algo en la copa. Así el rival empieza en desventaja. Necesita tiempo y oro, no sirve en una pelea improvisada, y si descubren al sobornado, el rival queda advertido."], "gear": [["Daga", "la única que tiene, aunque podría tener todas las que quisiera."], ["Venenos", "su verdadera arma. Unta la daga antes de cada pelea."], ["Armadura", "ninguna pesada. Un jubón de cuero acolchado en rojo oscuro, con el león de los Reyne bordado, y su tocado de siempre."]], "fight": ["Prefiere que la pelea esté ganada antes de empezar. Se mueve en silencio, evita el choque de aceros y busca un solo corte con la daga envenenada; después se aparta y espera. Si la humillan, olvida el sigilo y ataca de frente, y ahí es cuando pierde."], "best": "destreza", "worst": "sabiduria", "house": "Reyne", "cls": "Pícaro", "focus": "50% 14%", "image": "", "w": 863, "h": 1152},
   {"id": "nartex-lannister", "name": "Nartex Lannister", "epithet": "El León Tuerto", "info": [["Edad", "22 años"], ["Género", "Masculino"], ["Casa", "Lannister"], ["Clase", "Pícaro"], ["Nacionalidad", "Reino de la Roca"], ["Residencia", "Roca Casterly"], ["Cargo", "Comandante de las huestes Lannister"], ["Bestias", "Ninguna"]], "attrs": {"fuerza": 12, "destreza": 14, "constitucion": 11, "inteligencia": 17, "sabiduria": 8, "carisma": 16}, "about": ["Alto, delgado y rubio dorado, con un parche de cuero en el ojo izquierdo y quemaduras que le bajan hasta el cuello. Creció aguantando la presión y los castigos de su padre, y protegió de ellos a su hermano Arlet. Hace tres años sitió Roble Viejo por orden del rey Reyne y volvió sin un ojo. En el Oeste los bardos lo cantan como un héroe que entró entre las llamas para salvar a sus hombres; fuera de ahí circula otra versión mucho menos honrosa. Desde entonces no prueba el vino ni duerme cerca del fuego. Colecciona secretos ajenos y teme que alguien conozca el suyo."], "strong": "planea, manipula y sabe qué le duele a cada quien.", "weak": "se cree intocable, se confía, y así perdió el ojo.", "skill": ["Cerco", "Trata a su rival como a un castillo sitiado. Le cierra las salidas una por una hasta dejarlo donde quiere. Necesita tiempo, y le falta valor cuando el plan se le cae."], "gear": [["Espada larga", "su arma principal."], ["Colmillo", "daga de acero valyrio. La guarda para cuando el rival ya no tiene salida."], ["Armadura", "media armadura negra con detalles de oro, manto carmesí y el león en el pecho."]], "fight": ["Habla mucho, provoca y hace retroceder al otro hasta donde le conviene. No ve por la izquierda y el fuego lo altera. Si la pelea se complica, busca la forma de irse."], "best": "inteligencia", "worst": "sabiduria", "house": "Lannister", "cls": "Pícaro", "focus": "50% 12%", "image": "", "w": 801, "h": 1200},
   {"id": "arlet-lannister", "name": "Arlet Lannister", "epithet": "El Canalla de Roca Casterly", "info": [["Edad", "21 años"], ["Género", "Masculino"], ["Casa", "Lannister"], ["Clase", "Explorador"], ["Nacionalidad", "Reino de la Roca"], ["Residencia", "Roca Casterly"], ["Cargo", "Capitán de exploración y cazador"], ["Bestias", "Ninguna"]], "attrs": {"fuerza": 14, "destreza": 16, "constitucion": 13, "inteligencia": 12, "sabiduria": 8, "carisma": 15}, "about": ["Atlético, de ojos pardos y pelo castaño con mechas rubias, casi siempre con guantes negros. De niño huía al bosque para no repetir mil veces la misma guardia, mientras su hermano Nartex cargaba con todo el peso de la casa. Esa culpa lo acompaña, y ha jurado mover cielo, mar y tierra para enaltecer su nombre. Le encantan las apuestas, las justas y el público, y escribe poesía en secreto. Anda siempre con gente humilde, por lo que lo llaman \"Príncipe del pueblo\". No soporta a los soberbios ni a los malos bebedores, y siente rechazo por los valyrios."], "strong": "maneja casi cualquier arma y nunca se queda quieto.", "weak": "lee el bosque como nadie, pero no a la gente, y se fía de quien no debe.", "skill": ["Doble o nada", "Apuesta la pelea a un solo movimiento arriesgado que nadie espera. Cuando le sale, es brillante; cuando no, queda totalmente expuesto."], "gear": [["Espada bastarda", "a una o dos manos, siempre en movimiento."], ["Cuchilla", "corta y pesada, de cazador."], ["Arco de cacería", "para hostigar desde lejos."], ["En duelo", "espada bastarda y cuchilla."], ["Armadura", "ligera, de cuero y malla bajo el jubón carmesí, con el león dorado en el pecho."]], "fight": ["Hostiga. Entra, golpea, sale y vuelve por otro lado, sin dejar pensar al rival. Si hay público, arriesga más."], "best": "destreza", "worst": "sabiduria", "house": "Lannister", "cls": "Explorador", "focus": "50% 5%", "image": "", "w": 864, "h": 1152},
   {"id": "jared-serrett", "name": "Jared Serrett", "epithet": "El Pavo Tuerto", "info": [["Edad", "30 años"], ["Género", "Masculino"], ["Casa", "Serrett"], ["Clase", "Pícaro"], ["Nacionalidad", "Reino de la Roca"], ["Residencia", "Colina de Plata"], ["Cargo", "Comerciante y administrador de su casa"], ["Bestias", "Una bandada de pavos reales y un gato naranja"]], "attrs": {"fuerza": 8, "destreza": 14, "constitucion": 10, "inteligencia": 18, "sabiduria": 12, "carisma": 16}, "about": ["Delgado, de ojos ámbar y pelo entre castaño y rubio. Como segundo hermano no iba a heredar, así que encontró su lugar en los negocios y se encargó de aumentar la fortuna familiar. A los 18 años perdió el ojo izquierdo en una justa y lo reemplazó por una esfera de lapislázuli. Cree que su rostro quedó peor de lo que está, y por eso usa máscara y exagera sus modales. Es estoico y excéntrico a la vez, adora la magia aunque no la tenga, y cuando se ríe de verdad suena como un pavo real."], "strong": "números, tratos y registros son su verdadero campo de batalla.", "weak": "es delgado y no está hecho para intercambiar golpes.", "skill": ["Buena inversión", "Deja un hueco en su guardia a propósito para que el rival ataque donde él quiere. Esquiva y cobra. Si calcula mal, el golpe se lo lleva él."], "gear": [["Lanza", "de caballería si va montado, o una más corta a pie."], ["Escudo", "con el pavo real de los Serrett. Cubre el lado izquierdo, donde no ve."], ["Arco", "para mantener la distancia."], ["En duelo", "lanza y escudo."], ["Armadura", "ligera, de cuero y malla en verde con detalles de plata, y la máscara que casi nunca se quita."]], "fight": ["Con modales exagerados y sin perder la calma. Esquiva, mantiene la distancia y deja que el otro crea que va ganando."], "best": "inteligencia", "worst": "fuerza", "house": "Serrett", "cls": "Pícaro", "focus": "40% 20%", "image": "", "w": 706, "h": 1000},
@@ -253,13 +254,15 @@ const shopGroups = (() => {
   add('legendario', 'shop-claw', 'Reclamo de bestias', 'Multiplica por 10 la probabilidad de conseguir grifos, dragones o el gusano de fuego, hasta un 75 %.', 15000, 'Fijo');
   add('legendario', 'shop-revive', 'Beso de fuego', 'Si el héroe cae, se levanta con su equipo.', 19500);
   add('mistico', 'shop-horn', 'Cuerno ancestral', 'Garantiza una bestia a tu elección en dificultad difícil o mortal.', 30000, 'Fijo');
-  // Comida: sube niveles al momento. Se da desde el establo.
-  for (const [group, levels, price] of [['comun',1,1500],['raro',2,2800],['epico',5,6500],['legendario',10,12000],['mistico',25,30000]])
-    add(group, 'shop-food', 'Comida de bestia mitológica', 'Sube ' + levels + (levels === 1 ? ' nivel' : ' niveles') + ' a una bestia de tu establo, sin entrenar.', price);
+  // Comida: se da desde el establo antes de salir y cuenta en la siguiente expedición de esa bestia.
+  for (const [group, xp, price] of [['comun',50,1500],['raro',100,2800],['epico',200,6500],['legendario',400,12000]])
+    add(group, 'shop-food', 'Comida de bestia mitológica', 'Tu bestia gana +' + xp + ' % de experiencia en su próxima expedición.', price);
 
   return groups;
 })();
-const shopItems = Object.values(shopGroups).flatMap(group => group.items);
+// La comida mística ya no se vende. Quien la tenga guardada todavía puede usarla.
+const shopItems = [...Object.values(shopGroups).flatMap(group => group.items),
+  {id:'mistico-shop-food',rarity:'mistico',icon:'shop-food',name:'Comida de bestia mitológica',effect:'Tu bestia gana +800 % de experiencia en su próxima expedición.',gold:30000,priceType:'Fijo',disabled:true,retired:true}];
 const shopItem = id => shopItems.find(item => item.id === id);
 
 // Herrero valyrio: tres tiers de acero y lo que se hace con cada uno. «makes» va al inventario de la casa.
@@ -417,22 +420,27 @@ function drawOffers(roll, previous=[]) {
   return chosen;
 }
 
-// La oferta general se calcula incluso para visitantes. Solo el comprador guarda su lista personal.
-function marketFor(game, now=Date.now()) {
+// Cada jugador tiene su propia oferta del día. Los visitantes ven una de muestra.
+function marketSeed(day,who='') {
+  let seed=day;
+  for(const c of String(who)) seed=Math.imul(seed^c.charCodeAt(0),16777619);
+  return seed;
+}
+function marketFor(game, now=Date.now(), who='') {
   const day=marketDay(now);
   const saved=game?.market?.day===day ? game.market : null;
   const round=saved?.round || 0;
   const general=settings.offer?.day===day ? settings.offer.ids : null;
-  const custom=round && saved.offers.every(id=>shopItem(id) && !shopItem(id).disabled) &&
+  const custom=saved && (round || !general) && saved.offers.every(id=>shopItem(id) && !shopItem(id).disabled) &&
     new Set(saved.offers.map(id=>shopItem(id).name)).size===3;
-  const offers=custom ? saved.offers : general || drawOffers(dailyRoll(day));
-  return {now,day,until:(day+1)*marketDayMs+marketOffset,round,offers,
+  const offers=custom ? saved.offers : general || drawOffers(dailyRoll(marketSeed(day,who)));
+  return {now,day,shared:!custom && (!!general || !who),until:(day+1)*marketDayMs+marketOffset,round,offers,
     bought:saved?.bought || [],cost:(settings.baseCost ?? 500)*2**round};
 }
 
 function marketOrder(rows,input) {
   const mates=houseBags(rows,input);
-  const {day,round,offers,bought,cost}=marketFor(mates[0].row.game);
+  const {day,round,offers,bought,cost}=marketFor(mates[0].row.game,undefined,mates[0].row.id);
   ensurePlayer(input.day===day && input.round===round,
     'La tienda cambió. Revisa los objetos y sus precios antes de continuar.');
   const buying=input.action==='buyItem';
@@ -519,8 +527,6 @@ const signatureBeasts={'arion-belaerys':[['Noxarys','Dragón']],'vhaella-belaery
   'samael-i-targaryen':[['Ghiraxes','Dragón'],['Ñuvir','Basilisco']],'perzyx-blackfyre':[['Zōbrie','Dragón']],
   'rylandd-reyne':[['Ventisca','Grifo']],'boros-durrandon':[['Vindskeri','Grifo'],['Skjaldbrestr','Ciervo gigante']]};
 const stableOpened=Date.UTC(2026,11,22,2);
-// La comida no pasa del último nivel que se gana con el tiempo: desde ahí solo se sube peleando.
-const feedLimit=kind=>Math.max(...kind.tiers.map(([,high],i)=>kind.days[i]?high:0));
 const tierIndex=(kind,level)=>Math.max(0,kind.tiers.findIndex(([low,high])=>level>=low && level<=high));
 const topLevel=kind=>kind.tiers.at(-1)[1];
 function levelCost(kind,level){
@@ -594,7 +600,7 @@ function houseWorn(rows,house,except=null){
 }
 // Objetos de tienda que se llevan a una misión. El efecto depende del tipo y la rareza.
 const itemKind=id=>typeof id==='string'?id.slice(id.indexOf('-')+1):'';
-const foodLevels={comun:1,raro:2,epico:5,legendario:10,mistico:25};
+const foodXp={comun:50,raro:100,epico:200,legendario:400,mistico:800};
 const itemBoosts={comun:{gold:25,xp:25,bait:1.25,speed:15,power:10},raro:{gold:50,xp:50,bait:1.5,speed:30,power:20},
   epico:{gold:125,xp:100,bait:2,speed:45,power:35},legendario:{gold:250,xp:200,bait:2.5,speed:60,power:50}};
 // Solo se muestran y aceptan objetos aplicables al destino.
@@ -837,14 +843,14 @@ const housePassives={
   Blackfyre:{name:'Pretendientes',text:'+10 % de poder contra jefes.',boss:10},
   Lannister:{name:'Siempre paga sus deudas',text:'+10 % de oro, que se suma al del Oeste.',gold:10},
   Reyne:{name:'Minas de Castamere',text:'×1.5 de probabilidad de materiales.',material:1.5},
-  Serrett:{name:'Escudos de plata',text:'Si pierden, la caída del héroe baja 10 puntos.',fall:10},
+  Serrett:{name:'Escudos de plata',text:'Si pierden, su héroe tiene 10 % menos de probabilidad de caer (por ejemplo, 30 % en vez de 40 %).',fall:10},
   Gardener:{name:'Crecer fuerte',text:'Sus reclutas dan +10 % de poder.',recruits:10},
   Hightower:{name:'Iluminamos el camino',text:'+15 % de experiencia.',xp:15},
   Durrandon:{name:'Nuestra es la furia',text:'Cuando ganan, sus bajas se reducen a la mitad.',victoryLoss:.5},
   Tully:{name:'Familia, deber, honor',text:'Su resonancia cuenta un OC de más.',resonance:1},
   Hoare:{name:'Hierro y piedra',text:'+20 % de poder de asedio.',siege:20},
   Arryn:{name:'Tan alto como el honor',text:'+15 % de poder contra bestias voladoras.',flying:15},
-  Martell:{name:'Nunca doblegado',text:'Si pierden, la caída del héroe baja 15 puntos.',fall:15},
+  Martell:{name:'Nunca doblegado',text:'Si pierden, su héroe tiene 15 % menos de probabilidad de caer (por ejemplo, 25 % en vez de 40 %).',fall:15},
   Dayne:{name:'Albor',text:'+15 % de poder del héroe.',hero:15},
   Greyjoy:{name:'Nosotros no sembramos',text:'+20 % de oro en misiones con barco.',seaGold:20},
   Bolton:{name:'Nuestras hojas están afiladas',text:'+15 % de poder al defender su aldea.',defense:15},
@@ -1059,7 +1065,9 @@ function readKit(actor,input,target,difficulty,rows){
 }
 // Experiencia de batalla para la montura y los reclutas que fueron.
 // Contra otros jugadores se gana el doble que contra la página.
-function trainedStable(stable,kit,boss,now=Date.now(),heroId=null,duel=false){
+const beastAway=(row,id)=>!!row?.game?.raid && !row.game.raid.waiting && row.game.raid.kits?.[row.hero]?.mount===id;
+// «trip»: solo las expediciones gastan la comida de la bestia.
+function trainedStable(stable,kit,boss,now=Date.now(),heroId=null,duel=false,trip=false){
   const recruitRate=passivesOf(heroHouseOf(heroId)).craft.recruitXp||1;
   const next=stable.map(entry=>({...entry}));
   const news=[];
@@ -1067,10 +1075,12 @@ function trainedStable(stable,kit,boss,now=Date.now(),heroId=null,duel=false){
     const index=next.findIndex(entry=>entry.id===kit.mount);
     if(index>=0){
       const kind=kindOf(next[index].species), rate=growthRate(heroId,next[index].species), before=growBeast(next[index],now,rate);
-      const gain=(boss?kind.boss:kind.battle*(duel?2:1))*rate;
+      const meal=trip?before.meal||0:0;
+      const gain=Math.round((boss?kind.boss:kind.battle*(duel?2:1))*rate*(1+meal/100));
       const after=growBeast({...before,xp:before.xp+gain},now,rate);
+      if(meal)delete after.meal;
       next[index]=after;
-      news.push({name:after.name,species:after.species,xp:gain,level:after.level,rose:after.level>before.level});
+      news.push({name:after.name,species:after.species,xp:gain,level:after.level,rose:after.level>before.level,...(meal?{meal}:{})});
     }
   }
   for(const [id,count] of Object.entries(kit.recruits||{})){
@@ -1198,10 +1208,11 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     ensurePlayer(food,'Elige una comida del inventario.');
     const stock=houseStock(actor.hero,rows);
     ensurePlayer((stock.items?.[food.id]||0)-(stock.reserved?.[food.id]||0)>=1,'La casa no tiene esa comida.');
-    const grown=growBeast(stable[index],Date.now(),growthRate(actor.hero,stable[index].species)), kind=kindOf(grown.species), limit=feedLimit(kind);
-    ensurePlayer(grown.level<limit,grown.level>=topLevel(kind)?'Tu bestia ya está en su nivel máximo.':'Desde el nivel '+limit+' tu bestia solo sube peleando.');
-    const level=Math.min(limit,grown.level+foodLevels[food.rarity]);
-    stable[index]={...grown,level,xp:level>=topLevel(kind)?0:Math.min(grown.xp,levelCost(kind,level)-1),clock:Date.now()};
+    const grown=growBeast(stable[index],Date.now(),growthRate(actor.hero,stable[index].species));
+    ensurePlayer(grown.level<topLevel(kindOf(grown.species)),'Tu bestia ya está en su nivel máximo.');
+    ensurePlayer(!grown.meal,'Tu bestia ya comió. Podrás darle otra comida cuando vuelva de su próxima expedición.');
+    ensurePlayer(!beastAway(actor,grown.id),'Tu bestia está fuera. Dale de comer cuando vuelva.');
+    stable[index]={...grown,meal:foodXp[food.rarity]};
     const edits=new Map();
     const edit=row=>{
       if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});
@@ -1538,7 +1549,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     }
     receipt.losses=losses;
     receipt.declared={...kit.troops,...kit.siege,...kit.ships};
-    const trained=trainedStable(stableOf(p.hero,p.game),kit,!!boss,now,p.hero);
+    const trained=trainedStable(stableOf(p.hero,p.game),kit,!!boss,now,p.hero,false,!boss && !defense);
     copy.game.stable=trained.stable;
     receipt.beastNews=trained.news;
     if(!boss && !defense){
@@ -2032,12 +2043,12 @@ function kingdomView(hero,rows,now=Date.now()){
       .map(m=>({hero:p.hero,units:m.units,person:m.person}))):[]
   };
 }
-return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodLevels, feedLimit, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, };
+return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodLevels, feedLimit, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, }=world;
+const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={
