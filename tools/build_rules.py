@@ -9,7 +9,7 @@ rules=s[:cut]
 rules=re.sub(r'data:image/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+','',rules)
 names=['PlayerError','ensurePlayer','newJourney','marketActions','partyActions','civicChanges','world',
  'partyChanges','civicRevolts','forge','marketOrder','movePlayer','houseStock','partyView','civicView',
- 'marketFor','sessionMessage','staleMessage','usedMessage','armyUnits','findHero','realmData']
+ 'marketFor','sessionMessage','staleMessage','usedMessage','armyUnits','withMarches','marchTick','committedUnits','findHero','realmData']
 head='// Generado por tools/build_rules.py desde public/index.html. No editar a mano.\n'
 open(sys.argv[2],'w',encoding='utf8').write(head+rules+'\nexport { '+', '.join(names)+' };\n')
 print('ok',len(rules))

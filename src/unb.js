@@ -92,6 +92,20 @@ export class Unb {
     return items;
   }
 
+  addItem(user, itemId, quantity) {
+    return this.call('POST', '/users/' + user + '/inventory', { body: { item_id: String(itemId), quantity, options: { ignore_max_quantity: true } } });
+  }
+
+  async store() {
+    const items = [];
+    for (let page = 1; page <= 10; page++) {
+      const data = await this.call('GET', '/items', { query: { limit: 100, page } });
+      items.push(...(data?.items || []));
+      if (!data?.total_pages || page >= data.total_pages) break;
+    }
+    return items;
+  }
+
   removeItem(user, itemId, quantity) {
     return this.call('DELETE', '/users/' + user + '/inventory/' + itemId, { query: { quantity } });
   }

@@ -168,6 +168,7 @@ export class Realm extends DurableObject {
         id INTEGER PRIMARY KEY AUTOINCREMENT, discord TEXT NOT NULL, kind TEXT NOT NULL,
         unit TEXT, amount INTEGER NOT NULL, reason TEXT, tries INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`);
       this.sql.exec(`CREATE TABLE IF NOT EXISTS settled (key TEXT PRIMARY KEY, at INTEGER NOT NULL)`);
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS unit_items (unit TEXT PRIMARY KEY, item TEXT NOT NULL)`);
       for (const { data } of this.sql.exec('SELECT data FROM players')) {
         const row = JSON.parse(data);
         this.rows.set(row.id, row);
@@ -245,9 +246,9 @@ export class Realm extends DurableObject {
       await this.syncGold(actor, true);
       if (input.kit && typeof input.kit === 'object') await this.checkKit(this.rows.get(id), input.kit);
       const rows = this.roster().map(r => structuredClone(r));
-      const changes = action === 'civic' ? R.civicChanges(R.world, rows, input)
+      const changes = R.withMarches(rows, input, (rows, input) => action === 'civic' ? R.civicChanges(R.world, rows, input)
         : R.partyActions.includes(action) ? R.partyChanges(rows, input, false, R.civicRevolts(R.world, rows))
-        : (action === 'forge' ? R.forge : R.marketOrder)(rows, input);
+        : (action === 'forge' ? R.forge : R.marketOrder)(rows, input));
       this.commit(changes, action);
     } else if (action !== 'state') {
       R.ensurePlayer(id, R.sessionMessage);
@@ -257,10 +258,13 @@ export class Realm extends DurableObject {
     } else if (id) {
       await this.syncGold(this.rows.get(id), false);
     }
+    // Marchas que llegaron o volvieron mientras nadie miraba.
+    const due = R.marchTick(this.roster().map(r => structuredClone(r)));
+    if (due.length) this.commit(due, 'marcha');
     const body = this.state(id);
     if (id && this.unb && this.rows.get(id)?.discord) {
       const armory = await this.armory(this.rows.get(id), false).catch(e => { console.warn(e.message); return null; });
-      if (armory) body.armory = armory.counts;
+      if (armory) body.armory = this.freeUnits(this.rows.get(id), armory.counts);
     }
     return { body, logout };
   }
@@ -309,6 +313,13 @@ export class Realm extends DurableObject {
       if (!old || !row.discord || !this.unb) continue;
       const delta = Math.trunc((row.game?.bag?.gold || 0) - (old.game?.bag?.gold || 0));
       if (delta) pending.push([row.discord, 'cash', null, delta, 'GOT Expediciones · ' + action]);
+      // Tropas regaladas, recibidas o perdidas en una guerra.
+      for (const entry of row.game?.ledger || []) {
+        const key = 'L:' + entry.id;
+        if (!entry.id || !entry.n || settled.includes(key) || [...this.sql.exec('SELECT key FROM settled WHERE key = ?', key)].length) continue;
+        settled.push(key);
+        pending.push([row.discord, entry.n > 0 ? 'give' : 'item', entry.unit, Math.abs(Math.trunc(entry.n)), 'Marchas']);
+      }
       const receipt = row.game?.receipt;
       if (receipt?.raid && receipt.losses && JSON.stringify(receipt) !== JSON.stringify(old.game?.receipt)) {
         const key = row.id + ':' + receipt.raid;
@@ -355,12 +366,33 @@ export class Realm extends DurableObject {
     this.save([next]);
   }
 
+  // Lo que queda libre: inventario menos lo que está de marcha y lo que falta por descontar.
+  freeUnits(row, counts) {
+    const out = { ...counts }, away = R.committedUnits(row);
+    for (const [unit, n] of Object.entries(away)) if (unit in out) out[unit] -= n;
+    for (const { unit, total } of this.sql.exec("SELECT unit, SUM(amount) AS total FROM outbox WHERE discord = ? AND kind = 'item' GROUP BY unit", row.discord)) {
+      if (unit in out) out[unit] -= Number(total);
+    }
+    for (const unit of Object.keys(out)) out[unit] = Math.max(0, out[unit]);
+    return out;
+  }
+
+  // ID del objeto de UnbelievaBoat de una unidad: el del jugador, uno ya visto o el de la tienda.
+  async itemId(unit, ids) {
+    if (ids[unit]) return ids[unit];
+    const seen = [...this.sql.exec('SELECT item FROM unit_items WHERE unit = ?', unit)][0];
+    if (seen) return seen.item;
+    const store = this.unb.armory(await this.unb.store());
+    return store.ids[unit] || null;
+  }
+
   async armory(row, fresh) {
     const cached = this.armories.get(row.discord);
     if (!fresh && cached && Date.now() - cached.at < ARMORY_TTL) return cached;
     const items = await this.unb.inventory(row.discord);
     const armory = { ...this.unb.armory(items), at: Date.now() };
     this.armories.set(row.discord, armory);
+    for (const [unit, item] of Object.entries(armory.ids)) this.sql.exec('INSERT OR REPLACE INTO unit_items (unit, item) VALUES (?, ?)', unit, item);
     return armory;
   }
 
@@ -382,10 +414,11 @@ export class Realm extends DurableObject {
       throw new R.PlayerError('No se pudo comprobar tu inventario de UnbelievaBoat. Inténtalo de nuevo en un momento.');
     }
     const names = Object.fromEntries(Object.values(R.armyUnits).flat().map(unit => [unit.id, unit.name]));
+    const free = this.freeUnits(row, armory.counts);
     for (const [unit, n] of Object.entries(wanted)) {
-      const have = armory.counts[unit] || 0;
+      const have = free[unit] || 0;
       if (n > have) {
-        throw new R.PlayerError('En UnbelievaBoat tienes ' + have + ' de ' + (names[unit] || unit) + '. No puedes llevar ' + n + '.');
+        throw new R.PlayerError((have < (armory.counts[unit] || 0) ? 'Te quedan libres ' : 'En UnbelievaBoat tienes ') + have + ' de ' + (names[unit] || unit) + '. No puedes llevar ' + n + '.');
       }
     }
   }
@@ -398,6 +431,12 @@ export class Realm extends DurableObject {
       try {
         if (entry.kind === 'cash') {
           await this.unb.addCash(entry.discord, entry.amount, entry.reason);
+        } else if (entry.kind === 'give') {
+          const armory = await this.armory({ discord: entry.discord }, true);
+          const item = await this.itemId(entry.unit, armory.ids);
+          if (item) await this.unb.addItem(entry.discord, item, entry.amount);
+          else console.error('No se encontró el objeto en UnbelievaBoat', JSON.stringify(entry));
+          this.armories.delete(entry.discord);
         } else {
           const armory = await this.armory({ discord: entry.discord }, true);
           const have = armory.counts[entry.unit] || 0;
@@ -455,7 +494,16 @@ export class Realm extends DurableObject {
       const changed = [];
       for (const row of this.rows.values()) {
         if (!row.game?.raid) continue;
+        if (row.game.raid.kind === 'march') continue;
         changed.push({ ...row, game: { ...row.game, raid: { ...row.game.raid, date: row.game.raid.date - days * 86400_000 } } });
+      }
+      const back = days * 86400_000, times = ['start', 'arrive', 'home', 'meet', 'together', 'date'];
+      const shift = o => o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, times.includes(k) && Number.isFinite(v) ? v - back : v]));
+      for (const row of this.rows.values()) {
+        if (!row.game?.moves?.length && !row.game?.campaign) continue;
+        const now = changed.find(r => r.id === row.id) || row;
+        const next = { ...now, game: { ...now.game, moves: (row.game.moves || []).map(shift), campaign: shift(row.game.campaign) } };
+        if (now === row) changed.push(next); else changed[changed.indexOf(now)] = next;
       }
       this.save(changed);
       return { moved: changed.length };
