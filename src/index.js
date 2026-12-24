@@ -150,6 +150,39 @@ async function testHook(request, env, url) {
   return json(await realmOf(env).testShift(days));
 }
 
+// Reclutas de un jugador: su bolsa, lo que guardó para otras casas y su establo.
+function recruitsOf(row) {
+  const out = {};
+  const add = beasts => { for (const unit of R.recruitNames) if (beasts?.[unit]) out[unit] = (out[unit] || 0) + beasts[unit]; };
+  add(row.game?.bag?.beasts);
+  for (const bag of Object.values(row.game?.coffers || {})) add(bag?.beasts);
+  for (const entry of Array.isArray(row.game?.stable) ? row.game.stable : []) if (R.recruitNames.includes(entry.species)) add({ [entry.species]: entry.count });
+  return out;
+}
+
+// Suma a la bolsa o quita: primero de la bolsa, luego de lo guardado y al final los menos expertos del establo.
+function withRecruits(game, unit, diff) {
+  const next = structuredClone(game);
+  const change = (beasts, n) => { const left = (beasts[unit] || 0) + n; if (left > 0) beasts[unit] = left; else delete beasts[unit]; };
+  next.bag = next.bag || {};
+  next.bag.beasts = next.bag.beasts || {};
+  if (diff > 0) { change(next.bag.beasts, diff); return next; }
+  let left = -diff;
+  for (const beasts of [next.bag.beasts, ...Object.values(next.coffers || {}).map(bag => bag?.beasts).filter(Boolean)]) {
+    const n = Math.min(left, beasts[unit] || 0);
+    if (n) { change(beasts, -n); left -= n; }
+  }
+  if (left && Array.isArray(next.stable)) {
+    for (const entry of next.stable.filter(e => e.species === unit).sort((a, b) => (a.xp || 0) - (b.xp || 0))) {
+      const n = Math.min(left, entry.count || 0);
+      entry.count -= n;
+      left -= n;
+    }
+    next.stable = next.stable.filter(e => e.species !== unit || e.count > 0);
+  }
+  return next;
+}
+
 export class Realm extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -158,6 +191,7 @@ export class Realm extends DurableObject {
     this.rows = new Map();
     this.goldAt = new Map();
     this.armories = new Map();
+    this.sentAt = new Map();
     this.chain = Promise.resolve();
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(`CREATE TABLE IF NOT EXISTS players (
@@ -245,6 +279,8 @@ export class Realm extends DurableObject {
       const actor = this.rows.get(id);
       await this.syncGold(actor, true);
       if (input.kit && typeof input.kit === 'object') await this.checkKit(this.rows.get(id), input.kit);
+      if (action === 'travel' && input.mode === 'barco') await this.checkShip(this.rows.get(id));
+      if (action === 'adoptBeast' || action === 'releaseBeast' || Object.keys(input.kit?.recruits || {}).length) await this.syncRecruits(this.rows.get(id), true);
       const rows = this.roster().map(r => structuredClone(r));
       const changes = R.withMarches(rows, input, (rows, input) => action === 'civic' ? R.civicChanges(R.world, rows, input)
         : R.partyActions.includes(action) ? R.partyChanges(rows, input, false, R.civicRevolts(R.world, rows))
@@ -261,6 +297,7 @@ export class Realm extends DurableObject {
     // Marchas que llegaron o volvieron mientras nadie miraba.
     const due = R.marchTick(this.roster().map(r => structuredClone(r)));
     if (due.length) this.commit(due, 'marcha');
+    if (id) await this.syncRecruits(this.rows.get(id), false);
     const body = this.state(id);
     if (id && this.unb && this.rows.get(id)?.discord) {
       const armory = await this.armory(this.rows.get(id), false).catch(e => { console.warn(e.message); return null; });
@@ -320,6 +357,14 @@ export class Realm extends DurableObject {
         settled.push(key);
         pending.push([row.discord, entry.n > 0 ? 'give' : 'item', entry.unit, Math.abs(Math.trunc(entry.n)), 'Marchas']);
       }
+      // Reclutas ganados, entregados a otra casa o llevados al establo de un compañero.
+      if (old.game?.recruitsLinked) {
+        const before = recruitsOf(old), after = recruitsOf(row);
+        for (const unit of R.recruitNames) {
+          const diff = (after[unit] || 0) - (before[unit] || 0);
+          if (diff) pending.push([row.discord, diff > 0 ? 'give' : 'item', unit, Math.abs(diff), 'Reclutas']);
+        }
+      }
       const receipt = row.game?.receipt;
       if (receipt?.raid && receipt.losses && JSON.stringify(receipt) !== JSON.stringify(old.game?.receipt)) {
         const key = row.id + ':' + receipt.raid;
@@ -375,6 +420,52 @@ export class Realm extends DurableObject {
     }
     for (const unit of Object.keys(out)) out[unit] = Math.max(0, out[unit]);
     return out;
+  }
+
+  // Los reclutas de la página y los del inventario de Discord son los mismos.
+  // La primera vez se entregan en Discord los que ya se habían ganado; después manda Discord.
+  async syncRecruits(row, fresh) {
+    if (!this.unb || !row?.discord || !row.hero) return;
+    const raid = row.game?.raid;
+    if (raid && Object.keys(raid.kits?.[row.hero]?.recruits || {}).length) return;
+    let armory;
+    try { armory = await this.armory(row, fresh); }
+    catch (e) { console.warn('No se pudieron leer los reclutas', e.message); return; }
+    const current = this.rows.get(row.id), mine = recruitsOf(current), now = Date.now();
+    if (!current.game.recruitsLinked) {
+      this.transaction(() => {
+        for (const unit of R.recruitNames) {
+          const missing = (mine[unit] || 0) - (armory.counts[unit] || 0);
+          if (missing > 0) this.sql.exec('INSERT INTO outbox (discord, kind, unit, amount, reason, created) VALUES (?, ?, ?, ?, ?, ?)', current.discord, 'give', unit, missing, 'Reclutas', now);
+        }
+        this.writeRows([{ ...current, game: { ...current.game, recruitsLinked: true } }]);
+      });
+      this.rows.set(current.id, { ...current, game: { ...current.game, recruitsLinked: true } });
+    }
+    const waiting = {};
+    for (const { unit, kind, total } of this.sql.exec("SELECT unit, kind, SUM(amount) AS total FROM outbox WHERE discord = ? AND kind IN ('give', 'item') GROUP BY unit, kind", row.discord)) {
+      waiting[unit] = (waiting[unit] || 0) + (kind === 'give' ? 1 : -1) * Number(total);
+    }
+    let game = this.rows.get(row.id).game, changed = false;
+    for (const unit of R.recruitNames) {
+      // Si UnbelievaBoat no aceptó este objeto, no se toca lo que hay en la página.
+      if ([...this.sql.exec('SELECT key FROM settled WHERE key = ?', 'X:' + row.discord + ':' + unit)].length) continue;
+      const diff = Math.max(0, (armory.counts[unit] || 0) + (waiting[unit] || 0)) - (mine[unit] || 0);
+      // Justo después de entregar algo, UnbelievaBoat puede tardar en mostrarlo.
+      if (!diff || (diff < 0 && now - (this.sentAt.get(row.discord) || 0) < 60_000)) continue;
+      game = withRecruits(game, unit, diff);
+      changed = true;
+    }
+    if (changed) this.save([{ ...this.rows.get(row.id), game }]);
+  }
+
+  async checkShip(row) {
+    if (!this.unb || !row?.discord) return;
+    let armory;
+    try { armory = await this.armory(row, true); }
+    catch { throw new R.PlayerError('No se pudo comprobar tu inventario de UnbelievaBoat. Inténtalo de nuevo en un momento.'); }
+    const free = this.freeUnits(row, armory.counts);
+    if (!['barco', 'galeon', 'destructor'].some(ship => free[ship] > 0)) throw new R.PlayerError('Para viajar en barco necesitas uno libre en tu inventario de Discord.');
   }
 
   // ID del objeto de UnbelievaBoat de una unidad: el del jugador, uno ya visto o el de la tienda.
@@ -435,7 +526,11 @@ export class Realm extends DurableObject {
           const armory = await this.armory({ discord: entry.discord }, true);
           const item = await this.itemId(entry.unit, armory.ids);
           if (item) await this.unb.addItem(entry.discord, item, entry.amount);
-          else console.error('No se encontró el objeto en UnbelievaBoat', JSON.stringify(entry));
+          else {
+            console.error('No se encontró el objeto en UnbelievaBoat', JSON.stringify(entry));
+            this.noSync(entry);
+          }
+          this.sentAt.set(entry.discord, Date.now());
           this.armories.delete(entry.discord);
         } else {
           const armory = await this.armory({ discord: entry.discord }, true);
@@ -449,6 +544,7 @@ export class Realm extends DurableObject {
       } catch (e) {
         if (e instanceof UnbError && !e.temporary) {
           console.error('UnbelievaBoat rechazó un movimiento; se descarta', JSON.stringify(entry), e.message);
+          if (entry.kind === 'give') this.noSync(entry);
           this.sql.exec('DELETE FROM outbox WHERE id = ?', entry.id);
           continue;
         }
@@ -459,6 +555,10 @@ export class Realm extends DurableObject {
       }
     }
     if ([...this.sql.exec('SELECT id FROM outbox LIMIT 1')].length) await this.ctx.storage.setAlarm(Date.now() + 1000);
+  }
+
+  noSync(entry) {
+    if (R.recruitNames.includes(entry.unit)) this.sql.exec('INSERT OR IGNORE INTO settled (key, at) VALUES (?, ?)', 'X:' + entry.discord + ':' + entry.unit, Date.now());
   }
 
   async alarm() {
@@ -500,9 +600,9 @@ export class Realm extends DurableObject {
       const back = days * 86400_000, times = ['start', 'arrive', 'home', 'meet', 'together', 'date'];
       const shift = o => o && Object.fromEntries(Object.entries(o).map(([k, v]) => [k, times.includes(k) && Number.isFinite(v) ? v - back : v]));
       for (const row of this.rows.values()) {
-        if (!row.game?.moves?.length && !row.game?.campaign) continue;
+        if (!row.game?.moves?.length && !row.game?.campaign && !row.game?.travel) continue;
         const now = changed.find(r => r.id === row.id) || row;
-        const next = { ...now, game: { ...now.game, moves: (row.game.moves || []).map(shift), campaign: shift(row.game.campaign) } };
+        const next = { ...now, game: { ...now.game, moves: (row.game.moves || []).map(shift), campaign: shift(row.game.campaign), ...(row.game.travel ? { travel: shift(row.game.travel) } : {}) } };
         if (now === row) changed.push(next); else changed[changed.indexOf(now)] = next;
       }
       this.save(changed);

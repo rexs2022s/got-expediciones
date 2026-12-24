@@ -19,6 +19,12 @@ export const unitItems = {
   barco: ['Barco normal'],
   galeon: ['Galeón de guerra'],
   destructor: ['Destructor'],
+  // Reclutas: lo que se gana en la página llega al inventario de Discord, y al revés.
+  'Centauro': ['Centauro'],
+  'Sátiro guerrero': ['Fauno', 'Sátiro', 'Sátiro guerrero'],
+  'Minotauro': ['Minotauro'],
+  'Orco': ['Orco'],
+  'Gigante norteño': ['Gigante', 'Gigante norteño'],
 };
 
 export const plainName = text => String(text || '')
