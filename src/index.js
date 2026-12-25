@@ -8,6 +8,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import * as R from './rules.js';
 import { Unb, UnbError } from './unb.js';
+import { writeTale } from './cronista.js';
 
 const SESSION_COOKIE = 'sid';
 const STATE_COOKIE = 'oauth_state';
@@ -15,6 +16,9 @@ const SESSION_DAYS = 30;
 const GOLD_TTL = 30_000;      // cada cuánto se vuelve a leer el efectivo en UnbelievaBoat
 const ARMORY_TTL = 60_000;    // cada cuánto se vuelve a leer el inventario
 const RETRY_MS = 60_000;      // reintento de lo pendiente con UnbelievaBoat
+const TALES_A_DAY = 160;      // crónicas al día con la IA gratis: cabe en el cupo de Cloudflare
+const TALES_A_DAY_CLAUDE = 400;
+const TALE_TRIES = [1, 5, 30, 120, 360].map(minutes => minutes * 60_000);
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
   status,
@@ -62,6 +66,9 @@ export default {
         // Muestra al jugador lo que UnbelievaBoat devuelve de su inventario (solo el suyo).
         const result = await realmOf(env).inventoryCheck(cookies(request)[SESSION_COOKIE] || '');
         return new Response(JSON.stringify(result, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+      }
+      if (url.pathname === '/api/cronicas' && request.method === 'GET') {
+        return json(await realmOf(env).chronicles(Object.fromEntries(url.searchParams), cookies(request)[SESSION_COOKIE] || ''));
       }
       if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) return new Response('No encontrado', { status: 404 });
       return env.ASSETS.fetch(request);
@@ -157,6 +164,8 @@ function recruitsOf(row) {
   add(row.game?.bag?.beasts);
   for (const bag of Object.values(row.game?.coffers || {})) add(bag?.beasts);
   for (const entry of Array.isArray(row.game?.stable) ? row.game.stable : []) if (R.recruitNames.includes(entry.species)) add({ [entry.species]: entry.count });
+  // Los que están de marcha siguen siendo suyos. Los regalados ya no.
+  for (const move of row.game?.moves || []) if (!move.gift) for (const group of move.recruits || []) add({ [group.species]: group.count });
   return out;
 }
 
@@ -179,6 +188,15 @@ function withRecruits(game, unit, diff) {
       left -= n;
     }
     next.stable = next.stable.filter(e => e.species !== unit || e.count > 0);
+  }
+  for (const move of left ? next.moves || [] : []) {
+    if (move.gift || !move.recruits) continue;
+    for (const group of move.recruits.filter(g => g.species === unit)) {
+      const n = Math.min(left, group.count);
+      group.count -= n;
+      left -= n;
+    }
+    move.recruits = move.recruits.filter(g => g.count > 0);
   }
   return next;
 }
@@ -207,6 +225,23 @@ export class Realm extends DurableObject {
         const row = JSON.parse(data);
         this.rows.set(row.id, row);
       }
+      this.sql.exec(`CREATE TABLE IF NOT EXISTS chronicles (
+        id TEXT PRIMARY KEY, raid TEXT NOT NULL, hero TEXT NOT NULL, house TEXT NOT NULL, kind TEXT NOT NULL,
+        at INTEGER NOT NULL, secret INTEGER NOT NULL, ord INTEGER NOT NULL, tale TEXT NOT NULL,
+        title TEXT, body TEXT, author TEXT, tries INTEGER NOT NULL DEFAULT 0, next INTEGER, wait TEXT, UNIQUE (raid, hero))`);
+      this.sql.exec('CREATE INDEX IF NOT EXISTS chronicles_house ON chronicles (house, at)');
+      this.sql.exec('CREATE INDEX IF NOT EXISTS chronicles_next ON chronicles (next)');
+      this.sql.exec('CREATE TABLE IF NOT EXISTS chronicle_notes (key TEXT PRIMARY KEY, value TEXT)');
+      try {
+        await this.pastChronicles();
+        // Si cambió la IA (se añadió la clave de Claude, o por fin hay una), lo pendiente se intenta ya.
+        const engine = env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'gemma' : '';
+        if (engine && this.note('ia') !== engine) {
+          this.sql.exec('UPDATE chronicles SET next = ?, tries = 0, wait = NULL WHERE body IS NULL', Date.now());
+          this.setNote('ia', engine);
+          if ([...this.sql.exec('SELECT id FROM chronicles WHERE next IS NOT NULL LIMIT 1')].length) await this.wake(Date.now() + 2000);
+        }
+      } catch (e) { console.error('Crónicas anteriores', e?.stack || e); }
     });
   }
 
@@ -378,8 +413,10 @@ export class Realm extends DurableObject {
         }
       }
     }
+    const tales = this.newTales(rows);
     this.transaction(() => {
       this.writeRows(rows);
+      this.writeTales(tales, now);
       for (const entry of pending) {
         this.sql.exec('INSERT INTO outbox (discord, kind, unit, amount, reason, created) VALUES (?, ?, ?, ?, ?, ?)', ...entry, now);
       }
@@ -387,6 +424,137 @@ export class Realm extends DurableObject {
     });
     for (const row of rows) this.rows.set(row.id, row);
     for (const [discord] of pending) this.armories.delete(discord);
+    if (tales.length) this.ctx.waitUntil(this.wake(now + 1500));
+  }
+
+  // ---------- Crónicas ----------
+  // Una alarma sirve para lo pendiente con UnbelievaBoat y para escribir: gana la más próxima.
+  async wake(at) {
+    const set = await this.ctx.storage.getAlarm();
+    if (set == null || set > at) await this.ctx.storage.setAlarm(at);
+  }
+
+  // Salidas que se cobran con este cambio. Un fallo aquí nunca debe impedir que el jugador cobre.
+  newTales(rows) {
+    try {
+      const groups = new Map();
+      for (const row of rows) {
+        const old = this.rows.get(row.id), receipt = row.game?.receipt;
+        if (!receipt?.raid || !row.hero || !old?.hero || old.game?.receipt?.raid === receipt.raid) continue;
+        const raid = old.game?.raid?.id === receipt.raid ? old.game.raid : null;
+        groups.set(receipt.raid, [...(groups.get(receipt.raid) || []), { hero: row.hero, receipt, raid, game: old.game }]);
+      }
+      return [...groups].flatMap(([raid, entries]) => R.chroniclesOf(entries).map(tale => ({ ...tale, raid })));
+    } catch (e) {
+      console.error('No se pudo preparar la crónica', e?.stack || e);
+      return [];
+    }
+  }
+
+  writeTales(tales, now) {
+    for (const { raid, hero, house, kind, secret, ord, at, ...tale } of tales) {
+      this.sql.exec(`INSERT OR IGNORE INTO chronicles (id, raid, hero, house, kind, at, secret, ord, tale, next) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        crypto.randomUUID(), raid, hero, house, kind, (at || now) - ord, secret ? 1 : 0, ord, JSON.stringify(tale), now);
+    }
+  }
+
+  // La primera vez se escribe también la última salida de cada héroe, para no empezar con el archivo vacío.
+  async pastChronicles() {
+    if ([...this.sql.exec("SELECT key FROM chronicle_notes WHERE key = 'inicio'")].length) return;
+    const groups = new Map();
+    for (const row of this.rows.values()) {
+      const receipt = row.game?.receipt;
+      if (row.hero && receipt?.raid) groups.set(receipt.raid, [...(groups.get(receipt.raid) || []), { hero: row.hero, receipt, raid: null, game: row.game }]);
+    }
+    const tales = [];
+    for (const [raid, entries] of groups) {
+      try { tales.push(...R.chroniclesOf(entries).map(tale => ({ ...tale, raid, at: R.chronicleTime(entries[0].game) }))); }
+      catch (e) { console.error('Crónica anterior', raid, e?.stack || e); }
+    }
+    this.transaction(() => {
+      this.writeTales(tales, Date.now());
+      this.sql.exec("INSERT INTO chronicle_notes (key, value) VALUES ('inicio', ?)", String(Date.now()));
+    });
+    if (tales.length) await this.wake(Date.now() + 2000);
+  }
+
+  note(key) { return [...this.sql.exec('SELECT value FROM chronicle_notes WHERE key = ?', key)][0]?.value; }
+
+  setNote(key, value) { this.sql.exec('INSERT OR REPLACE INTO chronicle_notes (key, value) VALUES (?, ?)', key, String(value)); }
+
+  // Escribe lo pendiente sin frenar el juego: la IA tarda varios segundos y las acciones siguen entrando.
+  async narrate() {
+    if (this.narrating) return;
+    this.narrating = true;
+    try {
+      const end = Date.now() + 5 * 60_000;
+      while (Date.now() < end) {
+        const due = [...this.sql.exec('SELECT * FROM chronicles WHERE next IS NOT NULL AND next <= ? ORDER BY next, at DESC LIMIT 1', Date.now())][0];
+        if (!due) break;
+        await this.tell(due);
+      }
+    } finally {
+      this.narrating = false;
+    }
+    const next = [...this.sql.exec('SELECT MIN(next) AS next FROM chronicles WHERE next IS NOT NULL')][0]?.next;
+    if (next) await this.wake(Math.max(Number(next), Date.now() + 1000));
+  }
+
+  async tell(row) {
+    const day = new Date().toISOString().slice(0, 10), used = Number(this.note('dia:' + day) || 0);
+    const tomorrow = Date.parse(day) + 86400_000 + 5 * 60_000;
+    const hold = (until, wait) => this.sql.exec('UPDATE chronicles SET next = ?, wait = ? WHERE next IS NOT NULL AND next < ?', until, wait, until);
+    const limit = Number(this.env.CHRONICLE_LIMIT) || (this.env.ANTHROPIC_API_KEY ? TALES_A_DAY_CLAUDE : TALES_A_DAY);
+    if (used >= limit) return hold(tomorrow, 'cupo');
+    const tale = { ...JSON.parse(row.tale), house: row.house };
+    const lead = row.ord ? [...this.sql.exec('SELECT title, body FROM chronicles WHERE raid = ? AND ord = 0 AND body IS NOT NULL', row.raid)][0] : null;
+    const houses = [...new Set(R.world.heroes.map(hero => hero.house))];
+    try {
+      const text = await writeTale(this.env, tale, lead ? lead.title + '\n\n' + lead.body : '', houses, row.tries < 2);
+      this.setNote('dia:' + day, used + 1);
+      this.sql.exec('UPDATE chronicles SET title = ?, body = ?, author = ?, next = NULL, wait = NULL WHERE id = ?', text.title, text.body, text.author, row.id);
+    } catch (e) {
+      this.setNote('error', new Date().toISOString() + ' ' + e.message);
+      if (e.kind === 'cupo') return hold(tomorrow, 'cupo');
+      if (e.kind === 'nadie') return hold(Date.now() + 3600_000, 'ia');
+      if (e.kind === 'texto') this.setNote('dia:' + day, used + 1);
+      const pause = TALE_TRIES[row.tries];
+      if (!pause) return this.sql.exec("UPDATE chronicles SET next = NULL, wait = 'nunca' WHERE id = ?", row.id);
+      // Las de sus compañeros esperan a la del líder, para contar lo mismo.
+      this.sql.exec('UPDATE chronicles SET tries = tries + 1 WHERE id = ?', row.id);
+      this.sql.exec("UPDATE chronicles SET next = ?, wait = 'ia' WHERE raid = ? AND next IS NOT NULL AND ord >= ?", Date.now() + pause, row.raid, row.ord);
+    }
+  }
+
+  // Lo que ve quien abre la sección. Las secretas solo salen, y solo se cuentan, para su propia casa.
+  async chronicles(query, token) {
+    const id = await this.sessionPlayer(token), house = R.findHero(this.rows.get(id)?.hero)?.house || '';
+    const seen = '(secret = 0 OR house = ?)';
+    const card = row => {
+      const tale = JSON.parse(row.tale);
+      return { id: row.id, hero: row.hero, house: row.house, kind: row.kind, at: row.at, place: tale.place, won: tale.won, line: tale.line,
+        title: row.title || '', secret: !!row.secret, lead: row.body ? row.body.replace(/\n/g, ' ').slice(0, 130).replace(/\s+\S*$/, '') + '…' : row.wait === 'nunca' ? tale.plain : '' };
+    };
+    if (query.id) {
+      const row = [...this.sql.exec(`SELECT * FROM chronicles WHERE id = ? AND ${seen}`, String(query.id), house)][0];
+      if (!row) return { tale: null, others: [] };
+      const others = [...this.sql.exec(`SELECT * FROM chronicles WHERE raid = ? AND id != ? AND ${seen} ORDER BY ord`, row.raid, row.id, house)];
+      return { tale: { ...card(row), body: row.body || '', plain: JSON.parse(row.tale).plain, wait: row.body ? null : row.wait }, others: others.map(card) };
+    }
+    if (query.casa) {
+      const many = Math.min(60, Math.max(1, Math.trunc(Number(query.cuantas)) || 12)), before = Number(query.antes) || Number.MAX_SAFE_INTEGER;
+      const kind = String(query.tipo || '');
+      const rows = [...this.sql.exec(`SELECT * FROM chronicles WHERE house = ? AND (? = '' OR kind = ?) AND at < ? AND ${seen} ORDER BY at DESC LIMIT ?`,
+        String(query.casa), kind, kind, before, house, many + 1)];
+      return { items: rows.slice(0, many).map(card), more: rows.length > many };
+    }
+    if (query.estado && id) {
+      const count = where => Number([...this.sql.exec('SELECT COUNT(*) AS n FROM chronicles WHERE ' + where)][0].n);
+      return { ia: this.env.ANTHROPIC_API_KEY ? 'Claude' : this.env.AI ? 'Gemma (Cloudflare)' : 'Ninguna: falta subir wrangler.jsonc', escritas: count('body IS NOT NULL'),
+        en_espera: count('next IS NOT NULL'), solo_resumen: count("wait = 'nunca'"), hoy: Number(this.note('dia:' + new Date().toISOString().slice(0, 10)) || 0), ultimo_error: this.note('error') || null };
+    }
+    const houses = Object.fromEntries([...this.sql.exec(`SELECT house, COUNT(*) AS n FROM chronicles WHERE ${seen} GROUP BY house`, house)].map(row => [row.house, Number(row.n)]));
+    return { houses, items: [...this.sql.exec(`SELECT * FROM chronicles WHERE ${seen} ORDER BY at DESC LIMIT 4`, house)].map(card) };
   }
 
   // ---------- UnbelievaBoat ----------
@@ -550,11 +718,11 @@ export class Realm extends DurableObject {
         }
         console.warn('UnbelievaBoat no disponible; se reintentará', e.message);
         this.sql.exec('UPDATE outbox SET tries = tries + 1 WHERE id = ?', entry.id);
-        await this.ctx.storage.setAlarm(Date.now() + RETRY_MS);
+        await this.wake(Date.now() + RETRY_MS);
         return;
       }
     }
-    if ([...this.sql.exec('SELECT id FROM outbox LIMIT 1')].length) await this.ctx.storage.setAlarm(Date.now() + 1000);
+    if ([...this.sql.exec('SELECT id FROM outbox LIMIT 1')].length) await this.wake(Date.now() + 1000);
   }
 
   noSync(entry) {
@@ -563,6 +731,7 @@ export class Realm extends DurableObject {
 
   async alarm() {
     await this.serial(() => this.flush());
+    try { await this.narrate(); } catch (e) { console.error('Crónicas', e?.stack || e); await this.wake(Date.now() + RETRY_MS); }
   }
 
   // Diagnóstico: qué objetos devuelve UnbelievaBoat y con qué unidad del juego se reconoce cada uno.

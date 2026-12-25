@@ -12,6 +12,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*", "/auth/*"]
   },
+  // IA de Cloudflare que escribe las crónicas (gratis hasta el cupo diario).
+  "ai": { "binding": "AI" },
   "durable_objects": {
     "bindings": [{ "name": "REALM", "class_name": "Realm" }]
   },

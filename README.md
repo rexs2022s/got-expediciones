@@ -9,6 +9,7 @@ Página del juego y servidor en Cloudflare. Se entra con Discord. El oro es el *
 | `public/index.html` | La página del juego (edición en línea). |
 | `src/index.js` | El servidor: cuentas, partidas, Discord y UnbelievaBoat. |
 | `src/rules.js` | Las reglas del juego, copiadas de la página. No se edita a mano. |
+| `src/cronista.js` | La IA que escribe las crónicas: cómo narra, qué no puede hacer y los ejemplos de estilo. |
 | `src/unb.js` | La conexión con UnbelievaBoat y los nombres de los objetos de la tienda. |
 | `wrangler.jsonc` | La configuración de Cloudflare (ID de la aplicación y del servidor de Discord). |
 | `tools/` | Los scripts que preparan `public/index.html` y `src/rules.js` desde una página nueva. |
@@ -57,6 +58,15 @@ Abre la dirección, pulsa **Entrar con Discord**, acepta y elige tu héroe. El o
 - **Tropas.** Al salir, la página comprueba que tengas en el inventario de UnbelievaBoat lo que llevas. Al volver, descuenta las bajas sola.
 - **Si UnbelievaBoat no responde.** El movimiento queda en cola y se reintenta cada minuto. No se pierde.
 - **Nombres en la tienda de UnbelievaBoat.** Tienen que llamarse así (da igual mayúsculas, tildes o emojis): Arqueros, Infantería, Caballería, Suministros, Barril de fuego valyrio, Catapulta, Escorpión, Ariete de guerra, Trebuquete, Barco normal, Galeón de guerra y Destructor. Si alguno se llama distinto, cambia la lista `unitItems` en `src/unb.js`.
+
+## Crónicas con IA
+
+Al terminar una misión, un jefe, un torneo o un saqueo, cada héroe recibe su relato en la sección **Crónicas**. El juego decide el resultado y la IA solo lo narra.
+
+- **Gratis (por defecto).** Escribe Gemma 4 desde Cloudflare Workers AI. No necesita clave: basta con la línea `"ai"` de `wrangler.jsonc`. El juego se queda en 160 crónicas al día para no pasar del cupo gratis.
+- **Con Claude (opcional).** Crea en Cloudflare, en **Settings → Variables and Secrets**, un **Secret** llamado `ANTHROPIC_API_KEY` con una clave de platform.claude.com. Desde ese momento escribe Claude, y Gemma queda de reserva.
+- **Cambiar el estilo.** Los textos `RULES`, `TALK` y `SCENES` de `src/cronista.js`.
+- **Ver cómo va.** Con la sesión abierta, entra a `/api/cronicas?estado=1`: dice qué IA escribe, cuántas lleva hoy y el último error.
 
 ## Actualizar el juego
 
