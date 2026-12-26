@@ -90,12 +90,12 @@ async function within(ms, work) {
   finally { clearTimeout(clock); }
 }
 
-async function askClaude(env, prompt) {
+export async function askClaude(env, prompt, { wait = WAIT, tokens = 2500 } = {}) {
   const res = await fetch((env.ANTHROPIC_API || 'https://api.anthropic.com').replace(/\/+$/, '') + '/v1/messages', {
     method: 'POST',
-    signal: AbortSignal.timeout(WAIT),
+    signal: AbortSignal.timeout(wait),
     headers: { Authorization: 'Bearer ' + env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: env.CHRONICLE_MODEL || CLAUDE, max_tokens: 2500, thinking: { type: 'disabled' }, system: prompt.system,
+    body: JSON.stringify({ model: env.CHRONICLE_MODEL || CLAUDE, max_tokens: tokens, thinking: { type: 'disabled' }, system: prompt.system,
       messages: [{ role: 'user', content: prompt.user }] }),
   });
   const data = await res.json().catch(() => null);
@@ -105,12 +105,12 @@ async function askClaude(env, prompt) {
   return { text, cut: data.stop_reason === 'max_tokens', author: 'Claude' };
 }
 
-async function askGemma(env, prompt) {
+export async function askGemma(env, prompt, { wait = WAIT, tokens = 2500, heat = 0.9 } = {}) {
   let data;
   try {
-    data = await within(WAIT, env.AI.run(env.CHRONICLE_CF_MODEL || GEMMA, {
+    data = await within(wait, env.AI.run(env.CHRONICLE_CF_MODEL || GEMMA, {
       messages: [{ role: 'system', content: prompt.system }, { role: 'user', content: prompt.user }],
-      max_completion_tokens: 2500, temperature: 0.9, chat_template_kwargs: { enable_thinking: false },
+      max_completion_tokens: tokens, temperature: heat, chat_template_kwargs: { enable_thinking: false },
     }));
   } catch (e) {
     if (e instanceof CronistaError) throw e;

@@ -9,6 +9,7 @@ import { DurableObject } from 'cloudflare:workers';
 import * as R from './rules.js';
 import { Unb, UnbError } from './unb.js';
 import { writeTale } from './cronista.js';
+import { writePlan } from './defensa.js';
 
 const SESSION_COOKIE = 'sid';
 const STATE_COOKIE = 'oauth_state';
@@ -18,6 +19,7 @@ const ARMORY_TTL = 60_000;    // cada cuánto se vuelve a leer el inventario
 const RETRY_MS = 60_000;      // reintento de lo pendiente con UnbelievaBoat
 const TALES_A_DAY = 160;      // crónicas al día con la IA gratis: cabe en el cupo de Cloudflare
 const TALES_A_DAY_CLAUDE = 400;
+const PLANS_A_DAY = 12;       // defensas que cada jugador puede pedir a la IA al día
 const TALE_TRIES = [1, 5, 30, 120, 360].map(minutes => minutes * 60_000);
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
@@ -59,6 +61,7 @@ export default {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/api/cuenta') return await account(request, env, url);
+      if (url.pathname === '/api/defensa') return await account(request, env, url, 'defense');
       if (url.pathname === '/auth/discord') return startLogin(request, env, url);
       if (url.pathname === '/auth/callback') return await finishLogin(request, env, url);
       if (url.pathname === '/api/prueba' && env.TEST_HOOKS === '1') return await testHook(request, env, url);
@@ -79,7 +82,7 @@ export default {
   },
 };
 
-async function account(request, env, url) {
+async function account(request, env, url, kind = 'account') {
   if (request.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
   // La página siempre manda esta cabecera. Otra web no puede añadirla sin permiso (CORS).
   if (request.headers.get('X-Expediciones') !== '1') return json({ error: 'Petición no válida.' }, 403);
@@ -89,9 +92,9 @@ async function account(request, env, url) {
   if (text.length > 200_000) return json({ error: 'Petición demasiado grande.' }, 413);
   let input;
   try { input = JSON.parse(text); } catch { return json({ error: 'Petición no válida.' }, 400); }
-  if (!input || typeof input !== 'object' || Array.isArray(input) || typeof input.action !== 'string') return json({ error: 'Petición no válida.' }, 400);
+  if (!input || typeof input !== 'object' || Array.isArray(input) || (kind === 'account' && typeof input.action !== 'string')) return json({ error: 'Petición no válida.' }, 400);
   const token = cookies(request)[SESSION_COOKIE] || '';
-  const result = await realmOf(env).account(input, token);
+  const result = kind === 'defense' ? await realmOf(env).defense(input, token) : await realmOf(env).account(input, token);
   const headers = result.logout ? { 'Set-Cookie': cookie(SESSION_COOKIE, '', 0) } : {};
   return json(result.body, result.status || 200, headers);
 }
@@ -576,6 +579,35 @@ export class Realm extends DurableObject {
     }
     const houses = Object.fromEntries([...this.sql.exec(`SELECT house, COUNT(*) AS n FROM chronicles WHERE ${seen} GROUP BY house`, house)].map(row => [row.house, Number(row.n)]));
     return { houses, items: [...this.sql.exec(`SELECT * FROM chronicles WHERE ${seen} ORDER BY at DESC LIMIT 4`, house)].map(card) };
+  }
+
+  // ---------- Defensas ----------
+  // No pasa por la cola de acciones: la IA tarda varios segundos y el juego sigue. No guarda nada: lo guarda el jugador al confirmar.
+  async defense(input, token) {
+    const fail = (error, status = 400) => ({ status, body: { error } });
+    const id = await this.sessionPlayer(token), row = this.rows.get(id), world = R.world;
+    if (!row?.hero) return fail(R.sessionMessage, 401);
+    const castle = typeof input.castle === 'string' && world.castleById(input.castle);
+    if (!castle || !world.governs(row.hero, castle.id)) return fail('Ese castillo no es tuyo.', 403);
+    const text = (value, limit) => String(typeof value === 'string' ? value : '').trim().slice(0, limit);
+    const layout = text(input.layout, world.planRules.layout), orders = text(input.orders, world.planRules.orders);
+    if (!layout || !orders) return fail('Escribe cómo es tu castillo y qué pones en cada lugar.');
+    const plain = { body: { plan: world.plainPlan(layout, orders), author: '' } };
+    const day = 'defensa:' + new Date().toISOString().slice(0, 10) + ':', key = day + id, used = Number(this.note(key) || 0);
+    if (used >= PLANS_A_DAY) return fail('Ya le pediste ' + PLANS_A_DAY + ' defensas a la IA hoy. Mañana podrás pedir más.', 429);
+    if ((this.planning ||= new Set()).has(id)) return fail('La IA todavía está ordenando tu defensa.', 429);
+    this.planning.add(id);
+    try {
+      this.sql.exec("DELETE FROM chronicle_notes WHERE key LIKE 'defensa:%' AND key NOT LIKE ?", day + '%');
+      this.setNote(key, used + 1);
+      const garrison = world.garrisonText(world.garrisonOf(this.roster(), castle.id));
+      return { body: await writePlan(this.env, { castle: castle.name + ', de la Casa ' + castle.house, garrison, layout, orders }) };
+    } catch (e) {
+      console.error('Defensa', e?.message || e);
+      return plain;
+    } finally {
+      this.planning.delete(id);
+    }
   }
 
   // ---------- UnbelievaBoat ----------
