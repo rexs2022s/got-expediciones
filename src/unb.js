@@ -25,6 +25,8 @@ export const unitItems = {
   'Minotauro': ['Minotauro'],
   'Orco': ['Orco'],
   'Gigante norteño': ['Gigante', 'Gigante norteño'],
+  'Sirenas': ['Sirena', 'Sirenas'],
+  'Los Profundos': ['Profundo', 'Profundos', 'Los Profundos'],
 };
 
 export const plainName = text => String(text || '')

@@ -78,7 +78,7 @@ export function buildPrompt(tale, lead) {
   const scene = SCENES.find(s => s.won === tale.won && s.place !== tale.place) || SCENES.find(s => s.place !== tale.place);
   const system = [RULES, TALK, 'EJEMPLO DE NARRACIÓN (es un fragmento; tu relato es más largo)\n' + scene.text].join('\n\n');
   const user = [tale.facts,
-    lead ? `ESTA ES LA CRÓNICA DEL LÍDER DE LA MISMA SALIDA, YA PUBLICADA. Tu relato cuenta lo mismo desde el lado de ${tale.captain ? 'el capitán de ' : ''}${tale.name}. Respeta el lugar, el orden de los hechos, el momento clave y el final. No repitas sus frases ni sus diálogos: muestra lo que hizo y vio tu protagonista.\n\n${lead}` : '',
+    lead ? `ESTA ES LA CRÓNICA DE OTRO HÉROE DE LA MISMA SALIDA, YA PUBLICADA. Tu relato cuenta lo mismo desde el lado de ${tale.captain ? 'el capitán de ' : ''}${tale.name}. Respeta el lugar, el orden de los hechos, el momento clave y cómo acabó el combate. El camino de vuelta puede ser distinto: usa el de los hechos de tu protagonista. No repitas sus frases ni sus diálogos: muestra lo que hizo y vio tu protagonista.\n\n${lead}` : '',
     `Escribe ahora la crónica de ${tale.captain ? 'el capitán que mandó ' + tale.name : tale.name}.`].filter(Boolean).join('\n\n');
   return { system, user };
 }

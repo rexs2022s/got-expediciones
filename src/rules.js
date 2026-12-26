@@ -148,7 +148,7 @@ const missions = [
   {id:'hierro',type:'Abordaje',ship:true,name:'Islas del Hierro',region:'Poniente',x:177,y:446,art:3,
    title:'La campana sumergida',
    intro:'Cada vez que suena la campana del pecio, los Profundos arrastran a otro isleño al agua. Aborda el casco durante la bajamar y corta la cadena.',
-   beasts:['Los Profundos']},
+   beasts:['Los Profundos'],landing:true},
   {id:'dominio',type:'Defensa',name:'El Dominio',region:'Poniente',x:260,y:588,art:7,
    title:'La última siega',
    intro:'Arqueros centauros rodean los graneros y un sátiro avanza con una antorcha. Abre una salida entre los trigales y protege la cosecha.',
@@ -168,37 +168,38 @@ const missions = [
   {id:'valyria',type:'Búsqueda de tesoro',ship:true,name:'Valyria',region:'Essos y más allá',x:677,y:711,art:6,
    title:'Las forjas de la Perdición',
    intro:'Una fragua sigue encendida bajo las ruinas. Enfréntate a los gusanos de fuego y busca los lingotes del último herrero antes de que el dragón valyrio cierre el paso.',
-   beasts:['Dragón valyrio','Gusano de fuego'],rare:'Acero pseudo valyrio',amount:[2,5]},
+   beasts:['Dragón valyrio','Gusano de fuego','Drake valyrio','Cocatriz valyria','Kirin valyrio'],rare:'Acero pseudo valyrio',amount:[2,5],landing:true},
   {id:'dothraki',type:'Persecución',name:'Mar Dothraki',region:'Essos y más allá',x:809,y:429,art:7,
    title:'La carrera contra el viento',
    intro:'Los centauros se llevaron la manada al amanecer. Corta su avance en la garganta del río y recupera los caballos antes de que alcancen la hierba alta.',
-   beasts:['Centauro']},
+   beasts:['Centauro','Dientes de sable','Orco'],prize:{name:'Manada dothraki',note:'100 de caballería',tale:'100 caballos de guerra',odds:15,units:{caballeria:100}}},
   {id:'mil-islas',type:'Exploración',ship:true,name:'Mil Islas',region:'Essos y más allá',x:1051,y:227,art:3,
    title:'El templo de la marea baja',
    intro:'Durante una hora, la marea descubre una escalera tallada en el arrecife. Desciende al santuario de los Profundos y abre la cámara de las perlas antes de que entre el mar.',
-   beasts:['Los Profundos'],rare:'Perla negra'},
+   beasts:['Los Profundos','Sirenas'],rare:'Perla negra',amount:[1,2],landing:true},
   {id:'tembloroso',type:'Rescate naval',ship:true,name:'Mar Tembloroso',region:'Mares',x:670,y:239,art:5,
    title:'Velas de escarcha',
    intro:'Un dragón de hielo ha congelado la flota en plena travesía. Rompe el cerco de témpanos y conduce a los supervivientes hasta aguas abiertas.',
-   beasts:['Dragón de hielo']},
+   beasts:['Dragón de hielo','Los Profundos'],rare:'Hielo eterno'},
   {id:'ocaso',type:'Abordaje',ship:true,name:'Mar del Ocaso',region:'Mares',x:84,y:350,art:3,
    title:'El barco sin tripulación',
    intro:'Un galeón navega en círculos con todas las velas desplegadas. Abórdalo y libera el timón de las garras de los Profundos antes de que llegue al remolino.',
-   beasts:['Los Profundos']},
+   beasts:['Los Profundos','Sirenas','Cría de kraken'],prize:{name:'Barco fantasma',note:'1 galeón de guerra',tale:'un galeón de guerra',odds:10,units:{galeon:1}}},
   {id:'angosto',type:'Escolta naval',ship:true,name:'Mar Angosto',region:'Mares',x:432,y:729,art:8,
    title:'Las voces de la niebla',
    intro:'Los remeros oyen a sus familiares llamarlos desde la niebla. Impide que salten al agua y guía la nave entre las rocas donde aguardan las sirenas.',
-   beasts:['Sirenas']},
+   beasts:['Sirenas','Los Profundos','Hipocampo'],prize:{name:'Carga de contrabando',note:'+50 % de oro',tale:'una carga de contrabando',odds:25,gold:50}},
   {id:'verano',type:'Búsqueda de tesoro',ship:true,name:'Mar del Verano',region:'Mares',x:570,y:868,art:8,
    title:'El arrecife de los espejos',
    intro:'El reflejo de una isla aparece donde ayer solo había mar. Sigue a las sirenas entre los corales y encuentra el cofre del mercader antes de que cambie la corriente.',
-   beasts:['Sirenas']}
+   beasts:['Sirenas','Los Profundos','Tortuga gigante'],prize:{name:'Cofre de perlas',note:'+50 % de oro',tale:'un cofre de perlas',odds:25,gold:50}}
 ];
 const missionById = id => missions.find(m=>m.id===id);
 const missionPoint = m => ({chart:'atlas',x:m.x,y:m.y});
 // Probabilidad de cada bestia en nivel normal. Los demás niveles usan el multiplicador de la dificultad.
 const beastOdds = {'Sátiro guerrero':18,'Orco':16,'Sirenas':15,'Los Profundos':15,'Centauro':14,'Ciervo gigante':12,'Lobo huargo':10,
-  'Dientes de sable':9,'Minotauro':16,'Gigante norteño':5,'Mamut':4,'Gusano de fuego':3};
+  'Dientes de sable':9,'Minotauro':16,'Gigante norteño':5,'Mamut':4,'Gusano de fuego':3,
+  'Cocatriz valyria':8,'Kirin valyrio':5,'Drake valyrio':4,'Hipocampo':10,'Cría de kraken':6,'Tortuga gigante':5};
 // Grifos y dragones tienen su propia escala, de fácil a mortal.
 const rareOdds = {facil:.4,media:.9,normal:1.5,dificil:8.25,mortal:15};
 const rareBeasts = ['Grifo','Dragón valyrio','Dragón de hielo'];
@@ -274,7 +275,9 @@ const shopGroups = (() => {
 })();
 // La comida mística ya no se vende. Quien la tenga guardada todavía puede usarla.
 const shopItems = [...Object.values(shopGroups).flatMap(group => group.items),
-  {id:'mistico-shop-food',rarity:'mistico',icon:'shop-food',name:'Comida de bestia mitológica',effect:'Tu bestia gana +100 % de experiencia en su próxima expedición.',gold:30000,priceType:'Fijo',disabled:true,retired:true}];
+  {id:'mistico-shop-food',rarity:'mistico',icon:'shop-food',name:'Comida de bestia mitológica',effect:'Tu bestia gana +100 % de experiencia en su próxima expedición.',gold:30000,priceType:'Fijo',disabled:true,retired:true},
+  // No entra en las ofertas del día: se vende siempre en la ficha del Wyrm.
+  {id:'mistico-shop-oath',rarity:'mistico',icon:'heart',name:'Juramento del cazador',effect:'Si vencen al Wyrm y no te toca su corazón, consigues uno. Solo se gasta si hizo falta.',gold:50000,priceType:'En la ficha del Wyrm',exclusive:true}];
 const shopItem = id => shopItems.find(item => item.id === id);
 
 // Herrero valyrio: tres tiers de acero y lo que se hace con cada uno. «makes» va al inventario de la casa.
@@ -291,8 +294,18 @@ const tiers = [
   {name:'Suprema',steel:steel.supreme,about:'Acero valyrio fortalecido con magia de sangre. Sus armas y armaduras piden además un corazón de alfa.',recipes:[
     {id:'acero-3',makes:steel.supreme,amount:2,group:'materials',cost:{[steel.normal]:10}},
     {id:'arma-3',makes:'Arma suprema valyria',group:'gear',cost:{[steel.supreme]:3,[alphaHeart]:1}},
-    {id:'armadura-3',makes:'Armadura suprema valyria',group:'gear',cost:{[steel.supreme]:5,[alphaHeart]:1}}]}
+    {id:'armadura-3',makes:'Armadura suprema valyria',group:'gear',cost:{[steel.supreme]:5,[alphaHeart]:1}}]},
+  {name:'Tesoros del mar',steel:'Perla negra',plain:true,about:'La perla sale en Mil Islas y el hielo en el Mar Tembloroso y el Páramo Blanco. En su terreno valen el doble.',recipes:[
+    {id:'armadura-mar',makes:'Armadura de las mareas',group:'gear',note:'+50 % al héroe, +100 % en misiones de barco',cost:{'Perla negra':3}},
+    {id:'arma-hielo',makes:'Arma de hielo eterno',group:'gear',note:'+50 % al héroe, +100 % contra jefes',cost:{'Hielo eterno':3}}]}
 ];
+// La reliquia del Wyrm: una sola por victoria, en su propia ranura.
+const relicName='Corazón del Wyrm';
+const relicRules={hero:200,army:10};
+const gearSlots=['arma','armadura','reliquia'];
+// Lo que paga el mercader por el equipo de las expediciones: un 10 % del oro de su dificultad.
+const sellPrices=[150,300,600,1200,2000];
+const sellPrice=name=>sellPrices[Number(/ de calidad (\d)$/.exec(name||'')?.[1])-1]||0;
 const emptyBag = () => ({gold:0,beasts:{},materials:{},gear:{},items:{}});
 // El acero que se ganaba antes en Valyria es el de tier 1, sin procesar.
 function openBag(bag) {
@@ -305,7 +318,8 @@ const gearNames = level => ['Arma de calidad '+level,'Armadura de calidad '+leve
 function victoryLoot(mission, difficulty, mods={}) {
   // Los jefes conservan las recompensas básicas de la incursión y el material de su ficha.
   if(bossById(mission.id)){
-    return {gold:bossRules.gold,gear:gearNames(difficulties[difficulty].level),beasts:[],material:null,amount:0};
+    const {gold=bossRules.gold,steel:bars=0}=bossById(mission.id);
+    return {gold,gear:gearNames(difficulties[difficulty].level),beasts:[],material:bars?steel.normal:null,amount:bars};
   }
   const roll = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
   // Cebo para las bestias normales; Reclamo para grifos, dragones y gusano de fuego; Cuerno: una bestia segura.
@@ -325,7 +339,10 @@ function victoryLoot(mission, difficulty, mods={}) {
   if(mission.rare===steel.pseudo && mods.map)odds=Math.max(odds,mods.map);
   if(mods.pick && ['Vidriagón','Hielo eterno','Perla negra'].includes(mission.rare))odds=Math.max(odds,30);
   const material=mission.rare && roll()*100 < odds ? mission.rare : null;
-  return {gold:difficulties[difficulty].gold,gear:gearNames(difficulties[difficulty].level),beasts,material,
+  // Premio propio del destino: oro de más, un barco o caballos.
+  const prize=mission.prize && roll()*100<mission.prize.odds?mission.prize:null;
+  return {gold:Math.round(difficulties[difficulty].gold*(1+(prize?.gold||0)/100)),gear:gearNames(difficulties[difficulty].level),beasts,material,
+    ...(prize?{prize:prize.name+' · '+prize.note,...(prize.units?{units:prize.units}:{})}:{}),
     amount:material ? least+Math.floor(roll()*(most-least+1)) : 0};
 }
 function addLoot(bag,loot) {
@@ -459,8 +476,8 @@ function marketOrder(rows,input) {
   ensurePlayer(buying || input.action==='rerollMarket','Acción de tienda desconocida.');
   const item=buying ? shopItem(input.item) : null;
   if(buying) {
-    ensurePlayer(item && !item.disabled && offers.includes(item.id),'Ese objeto no está en venta.');
-    ensurePlayer(!bought.includes(item.id),'Ya compraste este objeto. Espera a que vuelva a salir.');
+    ensurePlayer(item && !item.disabled && (item.exclusive || offers.includes(item.id)),'Ese objeto no está en venta.');
+    ensurePlayer(item.exclusive || !bought.includes(item.id),'Ya compraste este objeto. Espera a que vuelva a salir.');
   }
   const price=buying ? item.gold : cost;
   ensurePlayer(price===input.price && Number.isSafeInteger(price),'El precio ha cambiado. Recarga la página para ver el nuevo valor.');
@@ -472,7 +489,7 @@ function marketOrder(rows,input) {
   if(buying) {
     const shelf=game.bag.items;
     game.bag.items={...shelf,[item.id]:(shelf[item.id]||0)+1};
-    game.market={day,round,offers,bought:[...bought,item.id]};
+    if(!item.exclusive)game.market={day,round,offers,bought:[...bought,item.id]};
   } else {
     game.market={day,round:round+1,offers:drawOffers(personalRoll,offers),bought:[]};
   }
@@ -497,7 +514,7 @@ const armyUnits={
   troops:[
     {id:'arqueros',name:'Arqueros',power:1,flying:1.5,note:'+50 % contra bestias voladoras.'},
     {id:'infanteria',name:'Infantería',power:1},
-    {id:'caballeria',name:'Caballería',power:1.5,noShip:true,note:'No cuenta en misiones con barco.'},
+    {id:'caballeria',name:'Caballería',power:1.5,note:'En barco pelea a caballo si hay desembarco y caben los caballos. Si no, a pie: 1 cada uno.'},
     {id:'suministros',name:'Suministros',power:0,note:'1 por cada 10 soldados por día. Si faltan, el ejército pierde 25 %.'}],
   siege:[
     {id:'barril',name:'Barril de fuego valyrio',power:30,spent:true,note:'Se gasta en la misión.'},
@@ -506,16 +523,24 @@ const armyUnits={
     {id:'ariete',name:'Ariete de guerra',power:40,only:'Reconquista',note:'Solo cuenta en misiones de reconquista.'},
     {id:'trebuquete',name:'Trebuquete de asedio',power:45,noShip:true,note:'No cuenta en misiones con barco.'}],
   ships:[
-    {id:'barco',name:'Barco normal',power:10},
-    {id:'galeon',name:'Galeón de guerra',power:20},
-    {id:'destructor',name:'Destructor',power:35}]
+    {id:'barco',name:'Barco normal',power:10,horses:75},
+    {id:'galeon',name:'Galeón de guerra',power:20,horses:175},
+    {id:'destructor',name:'Destructor',power:35,horses:275}]
 };
+// Cada caballo ocupa lo que dos soldados. Solo sirven donde la flota desembarca.
+const horseRoom=(kit,fx)=>armyUnits.ships.reduce((sum,unit)=>sum+(kit.ships?.[unit.id]||0)*unit.horses,fx?.ship?armyUnits.ships[0].horses:0);
 const flyingBeasts=['Grifo','Dragón valyrio','Dragón de hielo'];
 // Reclutables: cuántos humanos vale una unidad en cada tier. La experiencia se cuenta por unidad.
-const recruitTiers={'Orco':[8,13,18],'Minotauro':[10,15,20],'Gigante norteño':[15,20,30],'Centauro':[10,15,20],'Sátiro guerrero':[6,10,14]};
+const recruitTiers={'Orco':[8,13,18],'Minotauro':[10,15,20],'Gigante norteño':[15,20,30],'Centauro':[10,15,20],'Sátiro guerrero':[6,10,14],
+  'Sirenas':[5,8,12],'Los Profundos':[6,10,14]};
+// En misiones de barco las criaturas de mar valen el doble.
+const seaRecruits=new Set(['Sirenas','Los Profundos']);
+const recruitWorth=(species,tier,ship)=>recruitTiers[species][tier-1]*(ship && seaRecruits.has(species)?2:1);
 const recruitRules={battle:3,boss:3,tier2:50,tier3:100,cap:100,...settings.recruits};
 const recruitTier=xp=>xp>=recruitRules.tier3?3:xp>=recruitRules.tier2?2:1;
 const isRecruit=species=>Object.hasOwn(recruitTiers,species);
+const recruitWords={'Sirenas':['sirena','sirenas'],'Los Profundos':['profundo','Profundos']};
+const recruitWord=(species,n)=>recruitWords[species]?.[n===1?0:1] ?? (n===1?species.toLowerCase():species.toLowerCase().split(' ').map(word=>word+'s').join(' '));
 const recruitNames=Object.keys(recruitTiers);
 // Bestias con niveles: tramo de cada tier, experiencia por nivel [inicial, aumento, tope] y días de espera por nivel.
 const dragonTiers=[[1,10],[11,40],[41,60],[61,100],[101,125],[126,150]];
@@ -526,17 +551,30 @@ const beastKinds={
     tiers:dragonTiers,xp:dragonXp,days:[5,10,12,15,0,0],points:flyerPoints,power:[10,40,100,250,600,1500],battle:50,boss:700,ridden:true},
   grifo:{name:'Grifo',species:['Grifo'],stats:['Fuerza','Agilidad','Resistencia','Durabilidad','Tamaño'],
     tiers:dragonTiers,xp:dragonXp,days:[5,10,12,15,0,0],points:flyerPoints,power:[5,15,30,50,75,100],battle:50,boss:700,ridden:true},
-  rompedora:{name:'Rompedora de formación',species:['Mamut','Drake'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+  rompedora:{name:'Rompedora de formación',species:['Mamut','Drake valyrio'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
     tiers:[[1,30],[31,60],[61,90]],xp:[[15,1,45],[45,2,75],[75,3,165]],days:[7,7,7],points:level=>2*level,power:[80,160,250],noShip:true,battle:50,boss:700,ridden:true},
-  infanteria:{name:'Bestia de infantería',species:['Dientes de sable','Lobo huargo','Cocatriz','Basilisco'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+  infanteria:{name:'Bestia de infantería',species:['Dientes de sable','Lobo huargo','Basilisco'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
     tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[20,40],battle:25,boss:200},
-  carga:{name:'Animal de carga',species:['Ciervo gigante','Kirin'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
-    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>2*level,power:[20,40],battle:25,boss:200,ridden:true}
+  carga:{name:'Animal de carga',species:['Ciervo gigante'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>2*level,power:[20,40],battle:25,boss:200,ridden:true},
+  corredora:{name:'Montura rápida',species:['Cocatriz valyria'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[25,50],battle:25,boss:200,ridden:true},
+  elite:{name:'Montura de élite',species:['Kirin valyrio'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[40,80],battle:25,boss:200,ridden:true},
+  // Bestias de mar: el doble en misiones de barco.
+  marina:{name:'Montura marina',species:['Hipocampo'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[20,40],battle:25,boss:200,ridden:true,sea:2},
+  coloso:{name:'Coloso marino',species:['Tortuga gigante'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,30],[31,60],[61,90]],xp:[[15,1,45],[45,2,75],[75,3,165]],days:[7,7,7],points:level=>2*level,power:[60,120,180],battle:50,boss:700,ridden:true,sea:2},
+  abisal:{name:'Bestia abisal',species:['Cría de kraken'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[40,80],battle:25,boss:200,sea:2,onlySea:true}
 };
 for(const [key,kind] of Object.entries(beastKinds))if(settings.beastKinds?.[key]?.power)kind.power=settings.beastKinds[key].power;
 const kindOf=species=>Object.values(beastKinds).find(kind=>kind.species.includes(species));
 // Las montables solo salen si su jinete, el héroe, va con ellas. Las demás pueden ir con un capitán.
 const isRidden=species=>!!kindOf(species)?.ridden;
+// Poder de una bestia según vaya por tierra o en barco.
+const beastWorth=(view,ship)=>ship?view.kind.noShip?0:view.power*(view.kind.sea||1):view.kind.onlySea?0:view.power;
 const kitBeasts=kit=>[...new Set([kit?.mount,...(kit?.beasts||[])].filter(Boolean))];
 // Bestias propias de las fichas. Empiezan en nivel 1 el día que se abrió el establo.
 const signatureBeasts={'arion-belaerys':[['Noxarys','Dragón']],'vhaella-belaerys':[['Saelith','Dragón']],
@@ -588,7 +626,7 @@ function stableOf(heroId,game){
   return (signatureBeasts[heroId]||[]).map(([name,species],index)=>({id:heroId+'-'+index,species,name,level:1,xp:0,stats:{},clock:stableOpened,signature:true}));
 }
 // Equipo: la calidad 1 a 5 suma lo mismo; las piezas del herrero suman más.
-const forgedPower={'pseudo valyria':7,'valyria':10,'suprema valyria':15};
+const forgedPower={'pseudo valyria':7,'valyria':10,'suprema valyria':15,'de las mareas':7,'de hielo eterno':7};
 function gearValue(name){
   if(typeof name!=='string')return 0;
   const quality=/de calidad (\d)$/.exec(name);
@@ -596,14 +634,18 @@ function gearValue(name){
   return forgedPower[/^(?:Arma|Armadura) (.+)$/.exec(name)?.[1]]||0;
 }
 // Cuánto sube cada pieza el poder del héroe. El arma y la armadura se suman.
-const gearBoost={quality:[8,16,24,32,40],'pseudo valyria':50,'valyria':100,'suprema valyria':200,...settings.gearBoost};
-function gearPercent(name){
+const gearBoost={quality:[8,16,24,32,40],'pseudo valyria':50,'valyria':100,'suprema valyria':200,'de las mareas':50,'de hielo eterno':50,...settings.gearBoost};
+// La armadura de las mareas dobla en barco y el arma de hielo eterno, contra jefes.
+function gearPercent(name,traits){
   if(typeof name!=='string')return 0;
+  if(name===relicName)return relicRules.hero;
+  if(traits?.ship && name==='Armadura de las mareas')return 100;
+  if(traits?.boss && name==='Arma de hielo eterno')return 100;
   const quality=/de calidad (\d)$/.exec(name);
   if(quality)return gearBoost.quality[Number(quality[1])-1]||0;
   return gearBoost[/^(?:Arma|Armadura) (.+)$/.exec(name)?.[1]]||0;
 }
-const gearSlot=name=>typeof name!=='string'?null:name.startsWith('Armadura ')?'armadura':name.startsWith('Arma ')?'arma':null;
+const gearSlot=name=>typeof name!=='string'?null:name===relicName?'reliquia':name.startsWith('Armadura ')?'armadura':name.startsWith('Arma ')?'arma':null;
 // Todos los héroes valen 100 en el nivel 1 y suman 5 por cada nivel.
 const heroPower={base:100,level:5,...settings.heroPower};
 function heroBase(heroId,game){
@@ -626,7 +668,10 @@ function itemFits(id,target,difficulty){
   if(target?.ambush)return ['scroll','book','shop-rations','shop-potion','banner','helm','shop-retreat','shop-revive','shop-scorpion'].includes(kind);
   const boss=bossById(target?.id), creatures=boss||target?.defense?[]:zoneBeasts(target)||[];
   if(['shop-hull','shop-ram','shop-ship'].includes(kind))return !!target?.ship;
-  if(kind==='shop-fire' || kind==='shop-heart')return !!boss;
+  // El fuego valyrio no le hace nada a una bestia de fuego.
+  if(kind==='shop-fire')return !!boss && !boss.fireproof;
+  if(kind==='shop-heart')return !!boss?.hearts?.length;
+  if(kind==='shop-oath')return !!boss?.relic;
   if(kind==='shop-food')return false;
   if(kind==='shop-rations')return !boss && !target?.defense;
   if(kind==='shop-horn')return !!creatures.length && ['dificil','mortal'].includes(difficulty);
@@ -680,7 +725,7 @@ const ambushTarget=prey=>({id:'saqueo',ambush:true,name:'Asalto a la Casa '+prey
 const returning=(prey,now=Date.now())=>!!prey?.trip && now>=prey.date+(prey.trip.way+prey.trip.stay)*36e5 && now<prey.date+prey.trip.total*36e5;
 // Busca el primer punto del camino al que las tropas llegan antes que el grupo. Sin ese punto, llegan tarde.
 function ambushRoute(heroId,kit,prey,now=Date.now()){
-  const base=heroOrigin(findHero(heroId)), home=heroOrigin(findHero(prey.leader)), site=missionById(prey.mission);
+  const base=heroOrigin(findHero(heroId)), home=seatOf(prey.realm)||heroOrigin(findHero(prey.leader)), site=missionById(prey.mission);
   const speed=Math.min(tripRules.maxSpeed,kitEffects(kit?.items).speed+passiveEffects(heroHouseOf(heroId),ambushTarget(prey)).speed+dragonSpeed(heroId,kit));
   const hours=place=>roadHours(base,place)*(1-speed/100);
   const leave=prey.date+(prey.trip.way+prey.trip.stay)*36e5, end=prey.date+prey.trip.total*36e5;
@@ -696,7 +741,10 @@ function ambushRoute(heroId,kit,prey,now=Date.now()){
   const way=hours(home);
   return {late:true,near:home.name,way,back:way,total:2*way,stay:0,speed,left:Math.max(0,(end-now)/36e5)};
 }
-const preyOf=raid=>({mission:raid.mission,leader:raidLeader(raid),house:findHero(raidLeader(raid))?.house,date:raid.date,trip:raid.power?.trip});
+function preyOf(raid,id){
+  const lead=roadMates(raid,id)[0], trip=tripFor(raid.power?.trip,id);
+  return {mission:raid.mission,leader:lead,house:findHero(lead)?.house,date:raid.date,trip,realm:trip?.realm};
+}
 // El grupo asaltado pelea con lo que le quedó de la expedición.
 function guardPower(members,snapshot,outcomes,rateOf){
   return Math.max(1,Math.round(members.reduce((sum,p)=>{
@@ -708,22 +756,22 @@ function guardPower(members,snapshot,outcomes,rateOf){
   },0)));
 }
 function startAmbush(rows,actor,input){
-  const victim=rows.find(p=>p.game?.raid?.id===input.raid && raidLeader(p.game.raid)===p.hero), prey=victim?.game.raid;
-  ensurePlayer(prey && !prey.kind && !prey.waiting && prey.power?.trip && Date.now()<prey.date+prey.power.trip.total*36e5,'Ese grupo ya no está en el camino de regreso.');
-  ensurePlayer(returning(preyOf(prey)),'Ese grupo todavía no ha empezado a regresar.');
+  const victim=rows.find(p=>p.game?.raid && !p.game.raid.kind && roadKey(p.game.raid,p.hero)===input.raid), prey=victim?.game.raid;
+  ensurePlayer(prey && !prey.kind && !prey.waiting && prey.power?.trip && Date.now()<raidHome(prey,victim.hero),'Ese grupo ya no está en el camino de regreso.');
+  ensurePlayer(returning(preyOf(prey,victim.hero)),'Ese grupo todavía no ha empezado a regresar.');
   ensurePlayer(!settings.page?.paused,'El staff ha pausado las salidas.');
   ensurePlayer(!actor.game.raid,'Tu héroe ya está en una partida.');
   ensurePlayer(input.hero===actor.hero,'Solo puedes enviar las tropas de tu héroe.');
   const house=heroHouseOf(actor.hero);
   ensurePlayer(!prey.heroes.some(id=>heroHouseOf(id)===house),'En ese grupo va gente de tu propia casa.');
-  ensurePlayer(!rows.some(p=>p.game?.raid?.kind==='ambush' && p.game.raid.target===prey.id),'Otra casa ya salió a asaltar a ese grupo.');
-  const info=preyOf(prey), target=ambushTarget(info);
+  ensurePlayer(!rows.some(p=>p.game?.raid?.kind==='ambush' && p.game.raid.target===input.raid),'Otra casa ya salió a asaltar a ese grupo.');
+  const info=preyOf(prey,victim.hero), target=ambushTarget(info);
   const {kit,equipped}=readKit(actor,input,target,prey.difficulty,rows);
   const now=Date.now(), route=ambushRoute(actor.hero,kit,info,now);
   const part=memberPower({...actor,game:{...actor.game,equipped}},kit,target,route.total/24);
   ensurePlayer(part.total>0,'Envía al menos algo de tropa.');
   const {late,left,near,...trip}=route;
-  const raid={id:crypto.randomUUID(),kind:'ambush',date:now,target:prey.id,late,near,prey:{house:info.house,leader:info.leader,from:prey.destination},
+  const raid={id:crypto.randomUUID(),kind:'ambush',date:now,target:input.raid,late,near,prey:{house:info.house,leader:info.leader,from:prey.destination},
     destination:target.name,difficulty:prey.difficulty,heroes:[actor.hero],leader:actor.hero,invited:[],waiting:false,house,houses:{[actor.hero]:house},
     kits:{[actor.hero]:kit},power:{total:part.total,parts:{[actor.hero]:part},days:trip.total/24,trip}};
   return {raid,receipt:null,equipped,tournamentsAt:tournamentLog(actor.game)};
@@ -734,17 +782,17 @@ function settleAmbush(rows,raid,actor,revolts,now=Date.now()){
   const merge=changes=>{for(const row of changes)touched.set(row.id,row);book=book.map(row=>touched.get(row.id)||row);};
   if(!raid.late && !raid.sealed){
     // Si el grupo asaltado aún no ha visto su resultado, se resuelve ahora: ya llegó a casa.
-    const victim=book.find(p=>p.game?.raid?.id===raid.target);
+    const victim=book.find(p=>p.game?.raid && !p.game.raid.kind && roadKey(p.game.raid,p.hero)===raid.target);
     if(victim){
-      const prey=victim.game.raid, members=prey.heroes.map(id=>book.find(p=>p.hero===id));
-      if(members.every(Boolean))merge(settleBattle(book,prey,members,{},false,revolts,now));
+      const prey=victim.game.raid, members=roadCrew(prey).map(id=>book.find(p=>p.hero===id)), mates=roadMates(prey,victim.hero);
+      if(members.every(Boolean))merge(settleBattle(book,prey,members,{},false,revolts,now,members.filter(p=>mates.includes(p.hero))));
     }
   }
   const me=book.find(p=>p.id===actor.id), kit={...emptyKit(),...me.game.raid.kits[me.hero]}, sealed=me.game.raid.sealed;
   const fx=kitEffects(kit.items), pfx=passiveEffects(heroHouseOf(me.hero),ambushTarget({mission:null,house:raid.prey.house}));
   const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
   const won=!!sealed?.won;
-  const outcome=!sealed?'tarde':won?'victoria':fx.retreat?'retirada':kit.captain?'derrota':
+  const outcome=!sealed?'tarde':won?'victoria':fx.retreat?'retirada':kit.captain || neverFalls(me.game.equipped)?'derrota':
     roll()*100<Math.max(5,fallChance(me.game.equipped)-pfx.fall)?(fx.revive?'salvado':'caida'):'derrota';
   const edits=new Map();
   const edit=row=>{
@@ -755,11 +803,15 @@ function settleAmbush(rows,raid,actor,revolts,now=Date.now()){
   const xp=!sealed || kit.captain?0:Math.round(raidXp(levelAt(me.game.xp),raid.difficulty,won||fx.diary)*(1+(fx.xp+pfx.xp+warXp(rows,me.hero))/100));
   copy.game.xp=me.game.xp+xp;
   copy.game.bag.gold+=spoils.gold;
-  for(const loot of spoils.lots)copy.game.bag=addLoot(copy.game.bag,{...loot,gold:0});
+  for(const loot of spoils.lots){
+    copy.game.bag=addLoot(copy.game.bag,{...loot,gold:0});
+    if(loot.units)copy.game=ledgerOf(copy.game,loot.units,1);
+  }
   const house=heroHouseOf(me.hero);
   const receipt={kind:'ambush',raid:raid.id,house,destination:raid.destination,prey:raid.prey,awards:[{hero:me.hero,house,xp,gold:spoils.gold,outcome}],
     won,fallen:outcome==='caida',outcome,gold:spoils.gold,xp,gear:spoils.lots.flatMap(l=>l.gear||[]),beasts:spoils.lots.flatMap(l=>l.beasts||[]),
     material:spoils.lots.find(l=>l.material)?.material||null,amount:spoils.lots.reduce((sum,l)=>sum+(l.material?l.amount||0:0),0),
+    ...(spoils.lots.some(l=>l.units)?{prize:spoils.lots.filter(l=>l.units).map(l=>l.prize).join(', ')}:{}),
     power:raid.power.total,...(kit.captain?{captain:true}:{}),...(sealed?{need:sealed.guard,chance:sealed.chance}:{})};
   const used=!sealed?kit.items.filter(id=>itemKind(id)==='shop-rations'):kit.items.filter(id=>{
     const kind=itemKind(id);
@@ -797,7 +849,7 @@ function settleAmbush(rows,raid,actor,revolts,now=Date.now()){
 function missionTraits(target){
   const boss=!!bossById(target?.id);
   const beasts=boss||!target?[]:zoneBeasts(target);
-  return {boss,ship:!!target?.ship,flying:beasts.some(name=>flyingBeasts.includes(name)),type:target?.type||''};
+  return {boss,ship:!!target?.ship,landing:!!target?.landing,flying:beasts.some(name=>flyingBeasts.includes(name)),type:target?.type||''};
 }
 // Una expedición tiene tres etapas: ida, 4 horas en el destino y regreso.
 // Para cada reino, su destino más cercano está a 30 minutos y el más lejano a 4 horas. Cuenta el reino del líder.
@@ -806,20 +858,45 @@ function distanceShare(origin,place,places){
   const all=places.map(p=>tripLength(origin,p)), low=Math.min(...all), high=Math.max(...all);
   return high>low?Math.min(1,Math.max(0,(tripLength(origin,place)-low)/(high-low))):0;
 }
-function raidTrip(target,kits={},leader=Object.keys(kits)[0]){
+// Quienes salen del mismo reino viajan juntos. Todos llegan a la vez, con el tiempo del que más tarda,
+// y al terminar cada grupo vuelve por su lado.
+function raidTrip(target,kits={},leader=Object.keys(kits)[0],origins={}){
   if(!target || target.defense || bossById(target.id))return null;
-  const origin=heroOrigin(findHero(leader));
-  const share=origin?distanceShare(origin,target,missions):.5;
-  const speed=Math.min(tripRules.maxSpeed,Math.max(0,...Object.entries(kits).map(([id,kit])=>
-    kitEffects(kit?.items).speed+passiveEffects(heroHouseOf(id),target).speed+dragonSpeed(id,kit))));
-  const usual=Math.round((tripRules.near+(tripRules.far-tripRules.near)*share)*12)/12;
-  const way=Math.max(1/12,Math.round(usual*(1-speed/100)*12)/12);
-  return {way,stay:tripRules.stay,speed,total:2*way+tripRules.stay};
+  const bands=new Map();
+  for(const id of new Set([leader,...Object.keys(kits)])){
+    const realm=origins[id]||homeRealm(id);
+    bands.set(realm,[...(bands.get(realm)||[]),id]);
+  }
+  const groups=[...bands].map(([realm,team])=>{
+    const origin=seatOf(realm), share=origin?distanceShare(origin,target,missions):.5;
+    const speed=Math.min(tripRules.maxSpeed,Math.max(0,...team.map(id=>
+      kitEffects(kits[id]?.items).speed+passiveEffects(heroHouseOf(id),target).speed+dragonSpeed(id,kits[id]))));
+    const usual=Math.round((tripRules.near+(tripRules.far-tripRules.near)*share)*12)/12;
+    return {realm,heroes:team,speed,back:Math.max(1/12,Math.round(usual*(1-speed/100)*12)/12)};
+  });
+  const way=Math.max(...groups.map(group=>group.back)), stay=tripRules.stay, own=groups[0];
+  return {way,stay,back:own.back,speed:own.speed,total:way+stay+own.back,realm:own.realm,...(groups.length>1?{groups}:{})};
 }
-function raidDays(target,difficulty,kits={},leader){
+// El viaje de un héroe: la ida es común y el regreso es el de su grupo.
+function tripFor(trip,id){
+  if(!trip)return null;
+  const group=trip.groups?.find(g=>g.heroes.includes(id)), back=group?group.back:trip.back??trip.way;
+  return {way:trip.way,stay:trip.stay,back,speed:group?group.speed:trip.speed,total:group?trip.way+trip.stay+back:trip.total,realm:group?group.realm:trip.realm};
+}
+const roadMates=(raid,id)=>raid?.power?.trip?.groups?.find(g=>g.heroes.includes(id))?.heroes||raid?.heroes||[];
+// Cada grupo que vuelve por su lado se sigue, y se asalta, por separado. El del líder conserva el nombre de la partida.
+const roadKey=(raid,id)=>{
+  const mates=roadMates(raid,id);
+  return mates.includes(raidLeader(raid))?raid.id:raid.id+'~'+tripFor(raid.power.trip,id).realm;
+};
+const raidHome=(raid,id)=>{
+  const trip=raid.kind==='ambush'?null:tripFor(raid.power?.trip,id);
+  return raid.date+(trip?trip.total*36e5:(raid.power?.days||0)*dayMs);
+};
+function raidDays(target,difficulty,kits={},leader,origins={},id=leader){
   if(!target || bossById(target.id))return 0;
   if(target.defense)return defenseHours/24;
-  return raidTrip(target,kits,leader).total/24;
+  return tripFor(raidTrip(target,kits,leader,origins),id).total/24;
 }
 // Descanso de cada expedición: 3 días desde que se vuelve de ese destino. Los demás siguen abiertos.
 const missionRest=(game,id,now=Date.now())=>Math.max(0,(game?.missionsAt?.[id]||0)+tripRules.restDays*864e5-now);
@@ -960,7 +1037,7 @@ function memberPower(row,kit,target,days,ctx={}){
   const resonance=ctx.resonance ?? resonanceCount(row?.hero,[],{[row?.hero]:kit});
   const morale=moraleOf(row,kit,resonance);
   const base=captain?0:heroBase(row?.hero,game);
-  const gear=captain?0:Math.round(base*(gearPercent(equipped.arma)+gearPercent(equipped.armadura))/100);
+  const gear=captain?0:Math.round(base*gearSlots.reduce((sum,slot)=>sum+gearPercent(equipped[slot],traits),0)/100);
   const hero=(base+gear)*(1+(fx.hero+pfx.hero+(captain?0:alborOf(row?.hero,equipped)))/100);
   const stable=stableOf(row?.hero,game);
   let mount=0, mountName='';
@@ -969,7 +1046,7 @@ function memberPower(row,kit,target,days,ctx={}){
     const beast=stable.find(entry=>entry.id===id);
     if(!beast || !kindOf(beast.species) || (captain && isRidden(beast.species)))continue;
     const view=beastView(beast,Date.now(),growthRate(row.hero,beast.species));
-    const power=traits.ship && view.kind.noShip ? 0 : view.power;
+    const power=beastWorth(view,traits.ship);
     names.push(beast.name);
     mount+=pfx.creature && view.kind.name==='Dragón'?Math.round(power*(1+pfx.creature/100)):power;
   }
@@ -982,12 +1059,19 @@ function memberPower(row,kit,target,days,ctx={}){
     let each=unit.power*(traits.flying && unit.flying ? unit.flying : 1);
     if(unit.id==='infanteria')each*=1+pfx.infantry/100;
     if(unit.id==='arqueros')each*=1+pfx.archers/100;
-    if(unit.id==='caballeria')each*=pfx.cavalry;
+    if(unit.id==='caballeria'){
+      each*=pfx.cavalry;
+      if(traits.ship){
+        const riding=traits.landing?Math.min(count,horseRoom(kit,fx)):0;
+        army+=riding*each+(count-riding);
+        continue;
+      }
+    }
     army+=count*each;
   }
   for(const [id,count] of Object.entries(kit.recruits||{})){
     const group=stable.find(entry=>entry.id===id);
-    if(group && isRecruit(group.species))army+=count*recruitTiers[group.species][recruitTier(group.xp||0)-1]*(1+pfx.recruits/100);
+    if(group && isRecruit(group.species))army+=count*recruitWorth(group.species,recruitTier(group.xp||0),traits.ship)*(1+pfx.recruits/100);
   }
   for(const unit of armyUnits.siege){
     const count=kit.siege[unit.id]||0;
@@ -998,7 +1082,7 @@ function memberPower(row,kit,target,days,ctx={}){
   const needed=days?Math.ceil(Math.ceil(soldiers/pfx.feed)*days):0;
   const fed=!soldiers || (kit.troops.suministros||0)>=needed;
   if(!fed)army*=.75;
-  army*=1+(fx.army+pfx.army+morale)/100;
+  army*=1+(fx.army+pfx.army+morale+(!captain && equipped.reliquia===relicName?relicRules.army:0))/100;
   let naval=0;
   const hasShip=traits.ship && (armyUnits.ships.some(unit=>kit.ships[unit.id]>0) || fx.ship);
   if(traits.ship){
@@ -1034,11 +1118,11 @@ function victoryLossCap(power,need){
 }
 function partyPower(raid,rows){
   const target=raid.kind==='defense'?raiderHome(raid.house):raidTarget(raid.mission), kits=raid.kits||{};
-  const days=raidDays(target,raid.difficulty,kits,raidLeader(raid)), trip=raidTrip(target,kits,raidLeader(raid));
+  const origins=raid.origins||{}, days=raidDays(target,raid.difficulty,kits,raidLeader(raid),origins), trip=raidTrip(target,kits,raidLeader(raid),origins);
   const parts={};
   let total=0, ship=false;
   for(const id of raid.heroes){
-    const part=memberPower(rows.find(row=>row.hero===id),{...emptyKit(),...kits[id]},target,days,{resonance:resonanceCount(id,raid.heroes,kits)});
+    const part=memberPower(rows.find(row=>row.hero===id),{...emptyKit(),...kits[id]},target,trip?tripFor(trip,id).total/24:days,{resonance:resonanceCount(id,raid.heroes,kits)});
     parts[id]=part;
     total+=part.total;
     ship ||= part.hasShip;
@@ -1047,6 +1131,8 @@ function partyPower(raid,rows){
   return {total,need,chance:winChance(total,need),parts,days,ship,...(trip?{trip}:{})};
 }
 // Un héroe bien equipado cae menos al perder: 40 % sin equipo, nunca menos de 5 %.
+// Con el Corazón del Wyrm el héroe nunca cae.
+const neverFalls=equipped=>equipped?.reliquia===relicName;
 const fallChance=equipped=>Math.max(5,40-3*(gearValue(equipped?.arma)+gearValue(equipped?.armadura)));
 // Al perder también se pierden máquinas de asedio, en la misma proporción que las tropas.
 function siegeLosses(kit,rate){
@@ -1061,7 +1147,7 @@ const lossRates={victoria:.5,derrota:.3,retirada:.3,caida:.5,salvado:.3};
 function checkEquipped(equipped,heroId,playerId,rows){
   const house=findHero(heroId)?.house;
   const stock=houseStock(heroId,rows), worn=houseWorn(rows,house,playerId);
-  for(const slot of ['arma','armadura']){
+  for(const slot of gearSlots){
     const item=equipped[slot];
     if(!item)continue;
     ensurePlayer(gearSlot(item)===slot,'Ese equipo no va en esa ranura.');
@@ -1122,7 +1208,7 @@ function readKit(actor,input,target,difficulty,rows){
     horn=kit.horn;
   }
   const equipped={...(actor.game.equipped||{})};
-  if(!captain)for(const slot of ['arma','armadura'])if(Object.hasOwn(kit,slot))equipped[slot]=kit[slot]||null;
+  if(!captain)for(const slot of gearSlots)if(Object.hasOwn(kit,slot))equipped[slot]=kit[slot]||null;
   if(!captain)checkEquipped(equipped,heroId,actor.id,rows);
   return {kit:{troops:pick(armyUnits.troops,kit.troops),siege:pick(armyUnits.siege,kit.siege),ships:target.ship?pick(armyUnits.ships,kit.ships):{},
     mount:null,beasts,recruits:recruitsTaken,items:[...items],horn,...(captain?{captain:true}:{}),
@@ -1210,22 +1296,29 @@ const staleMessage = 'Tu cuenta cambió en otra pestaña o dispositivo. Revisa l
 
 // Una partida en espera se guarda en los participantes que ya han aceptado.
 // Las invitaciones se leen desde la partida del creador y no reservan al invitado.
-const partyActions=['startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','ambush',
+const partyActions=['startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','sellGear','ambush',
   'travel','travelBack','raven','readRavens','sendAid','recallAid','invade','joinInvasion','declineInvasion','leaveInvasion','launchInvasion','cancelInvasion','endWar','declareLosses'];
 const raidLeader=raid=>raid?.leader||raid?.heroes?.[0];
 const raidHouse=(raid,id)=>raid?.houses?.[id] || (id===raidLeader(raid) && raid?.house) || findHero(id)?.house;
 // Lo que todos pueden ver de una partida ajena: quién la dirige, a dónde va y cuándo vuelve.
 // Nunca su poder, sus tropas ni si lo acompañan otras casas.
-function realmView(hero,rows){
-  return rows.filter(p=>p.game?.raid && p.game.raid.kind!=='march' && raidLeader(p.game.raid)===p.hero && !p.game.raid.heroes.includes(hero)).map(({game:{raid}})=>({
-    id:raid.id,kind:raid.kind||(bossById(raid.mission)?'boss':'raid'),mission:raid.mission||null,destination:raid.destination,
-    difficulty:raid.difficulty,date:raid.date,waiting:!!raid.waiting,paused:!!raid.paused,
-    // De un asalto solo se sabe el lugar más cercano y el reino del que salieron las tropas.
-    heroes:raid.kind==='ambush'?[]:[{id:raidLeader(raid),house:heroHouseOf(raidLeader(raid))}],
-    ...(raid.kind==='ambush'?{target:raid.target,prey:raid.prey,near:raid.near||null,realm:landName(homeRealm(raidLeader(raid)))}:{}),
-    trip:raid.power?.trip||null,
-    end:raid.waiting?null:raid.kind==='tournament'?tournamentEnd(raid):raid.power?raid.date+(raid.power.days||0)*dayMs:null
-  })).sort((a,b)=>(a.end??Infinity)-(b.end??Infinity)||a.date-b.date);
+// Durante el regreso, los que vuelven a otro reino se ven como un grupo aparte.
+function realmView(hero,rows,now=Date.now()){
+  return rows.filter(p=>p.game?.raid && p.game.raid.kind!=='march' && !p.game.raid.heroes.includes(hero)).flatMap(p=>{
+    const {raid}=p.game, trip=raid.waiting?null:tripFor(raid.power?.trip,p.hero);
+    const split=!!raid.power?.trip?.groups && now>=raid.date+(trip.way+trip.stay)*36e5, lead=split?roadMates(raid,p.hero)[0]:raidLeader(raid);
+    if(p.hero!==lead)return [];
+    const {realm,...road}=trip||{}, ambush=raid.kind==='ambush';
+    return [{
+      id:split?roadKey(raid,p.hero):raid.id,kind:raid.kind||(bossById(raid.mission)?'boss':'raid'),mission:raid.mission||null,destination:raid.destination,
+      difficulty:raid.difficulty,date:raid.date,waiting:!!raid.waiting,paused:!!raid.paused,
+      // De un asalto solo se sabe el lugar más cercano y el reino del que salieron las tropas.
+      heroes:ambush?[]:[{id:lead,house:heroHouseOf(lead)}],
+      ...(ambush?{target:raid.target,prey:raid.prey,near:raid.near||null,realm:landName(homeRealm(lead))}:trip?{home:realm||homeRealm(lead)}:{}),
+      trip:trip?road:null,
+      end:raid.waiting?null:raid.kind==='tournament'?tournamentEnd(raid):raid.power?raidHome(raid,p.hero):null
+    }];
+  }).sort((a,b)=>(a.end??Infinity)-(b.end??Infinity)||a.date-b.date);
 }
 function partyView(hero,rows){
   const realm=realmView(hero,rows);
@@ -1258,10 +1351,25 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
   // Equipo puesto y establo. El equipo se reserva en el inventario de la casa mientras alguien lo lleva.
   if(action==='equip'){
     ensurePlayer(!actor.game.raid,'No puedes cambiar el equipo durante una partida.');
-    ensurePlayer(input.slot==='arma' || input.slot==='armadura','Elige arma o armadura.');
+    ensurePlayer(gearSlots.includes(input.slot),'Elige arma, armadura o reliquia.');
     const equipped={...(actor.game.equipped||{}),[input.slot]:input.item||null};
     checkEquipped(equipped,actor.hero,actor.id,rows);
     return [change(actor,{equipped})];
+  }
+  // El equipo es de la casa: lo vende cualquiera y el oro es para quien vende.
+  if(action==='sellGear'){
+    const price=sellPrice(input.item), count=Number(input.count), stock=houseStock(actor.hero,rows);
+    ensurePlayer(price,'Eso no se puede vender.');
+    ensurePlayer(Number.isInteger(count) && count>=1 && (stock.gear[input.item]||0)-(stock.worn[input.item]||0)>=count,'La casa no tiene tantas piezas libres.');
+    const edits=new Map();
+    const edit=row=>{
+      if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});
+      return edits.get(row.id);
+    };
+    const copy=edit(actor);
+    ensurePlayer(takeFromHouse(rows,edit,actor.hero,'gear',input.item,count)===count,'La casa no tiene tantas piezas libres.');
+    copy.game.bag.gold+=price*count;
+    return [...edits.values()];
   }
   if(action==='trainBeast'){
     const stable=[...stableOf(actor.hero,actor.game)];
@@ -1358,7 +1466,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
   }
   if(action==='start'){
     const boss=bossById(input.mission);
-    if(boss)ensurePlayer(bossWindow().open,bossClosed);
+    if(boss)ensurePlayer(bossWindow(Date.now(),boss).open,bossShut(boss));
     ensurePlayer(!actor.game.raid,'Tu héroe ya está en una partida.');
     ensurePlayer(input.hero===actor.hero,'Solo puedes salir con tu propio héroe.');
     const invited=input.invited??[];
@@ -1379,6 +1487,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     const raid={id:crypto.randomUUID(),date:Date.now(),leader:actor.hero,heroes:[actor.hero],invited:[...invited],
       waiting:invited.length>0,...plan};
     raid.houses={[actor.hero]:raid.house};
+    raid.origins={[actor.hero]:baseOf(actor)};
     raid.kits={[actor.hero]:kit};
     const ready={...actor,game:{...actor.game,equipped}};
     const power=partyPower(raid,[ready]);
@@ -1400,9 +1509,9 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
   const boss=bossById(original.mission);
   const raid={...original,leader,house:original.house||findHero(leader)?.house,heroes:[...original.heroes],invited:[...(original.invited||[])]};
   raid.houses=Object.fromEntries(raid.heroes.map(id=>[id,raidHouse(raid,id)]));
-  const members=raid.heroes.map(byHero);
-  ensurePlayer(members.length>=1 && members.length<=crewMax(original.mission) && members.every(p=>p?.game.raid?.id===raid.id) &&
-    raid.heroes[0]===leader && new Set(raid.heroes).size===members.length,staleMessage);
+  const members=roadCrew(raid).map(byHero);
+  ensurePlayer(members.length>=1 && raid.heroes.length<=crewMax(original.mission) && members.every(p=>p?.game.raid?.id===raid.id) &&
+    raid.heroes[0]===leader && new Set(raid.heroes).size===raid.heroes.length,staleMessage);
   const canRun=asStaff || (!raid.paused && !settings.page?.paused);
   const isLeader=actor.hero===leader || asStaff;
   const sync=()=>members.map(p=>change(p,{raid}));
@@ -1410,7 +1519,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     ensurePlayer(raid.waiting && raid.invited.includes(actor.hero),'Esa invitación ya no está disponible.');
     raid.invited=raid.invited.filter(id=>id!==actor.hero);
     if(action==='declineInvite')return sync();
-    if(boss)ensurePlayer(bossWindow().open,bossClosed);
+    if(boss)ensurePlayer(bossWindow(Date.now(),boss).open,bossShut(boss));
     ensurePlayer(canRun && !missionById(raid.mission)?.closed,'La misión está en pausa.');
     ensurePlayer(!actor.game.raid,'Ya estás en una partida.');
     ensurePlayer(boss || !missionRest(actor.game,raid.mission),'Tu héroe descansa de esta expedición. Podrá repetirla en '+restText(missionRest(actor.game,raid.mission))+'.');
@@ -1423,6 +1532,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     raid.houses[actor.hero]=house;
     const {kit,equipped}=readKit(actor,input,raidTarget(raid.mission),raid.difficulty,rows);
     raid.kits={...raid.kits,[actor.hero]:kit};
+    raid.origins={...raid.origins,[actor.hero]:baseOf(actor)};
     checkPartyKit(raid);
     raid.heroes.push(actor.hero);
     raid.preview=partyPower(raid,[...members,{...actor,game:{...actor.game,equipped}}]);
@@ -1438,7 +1548,8 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     raid.preview=partyPower(raid,rows);
     return members.map(p=>change(p,{raid:p.id===actor.id?null:raid}));
   }
-  ensurePlayer(isLeader,'Solo quien creó la partida o el staff puede dirigirla.');
+  // El resultado lo puede ver cualquiera del grupo que ya volvió; lo demás lo decide el líder.
+  ensurePlayer(isLeader || action==='finish','Solo quien creó la partida o el staff puede dirigirla.');
   if(action==='disbandParty'){
     ensurePlayer(asStaff || (raid.waiting && canRun),'La incursión ya está en marcha.');
     return members.map(p=>change(p,{raid:null}));
@@ -1463,7 +1574,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
   }
   ensurePlayer(canRun,'Esta partida está en pausa.');
   if(action==='depart'){
-    if(boss)ensurePlayer(bossWindow().open,bossClosed);
+    if(boss)ensurePlayer(bossWindow(Date.now(),boss).open,bossShut(boss));
     ensurePlayer(raid.waiting,'Esta partida ya salió.');
     ensurePlayer(asStaff || !missionById(raid.mission)?.closed,'El staff ha pausado las salidas a esta zona.');
     checkPartyKit(raid);
@@ -1479,8 +1590,11 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     return [change(actor,resolveTournament(actor,raid,asStaff?input:{...input,won:undefined}))];
   }
   if(raid.kind==='ambush')return settleAmbush(rows,raid,actor,revolts);
-  return settleBattle(rows,raid,members,input,asStaff,revolts);
+  const mates=roadMates(raid,actor.hero);
+  return settleBattle(rows,raid,members,input,asStaff,revolts,Date.now(),asStaff?members:members.filter(p=>mates.includes(p.hero)));
 }
+// Quienes siguen en la partida: los que ya volvieron y cobraron salen de ella.
+const roadCrew=raid=>raid.heroes.filter(id=>!raid.done?.includes(id));
 function checkPartyKit(raid){
   const target=raidTarget(raid.mission);
   let fires=0;
@@ -1492,7 +1606,9 @@ function checkPartyKit(raid){
   ensurePlayer(fires<=2,'El grupo puede usar hasta dos fuegos valyrios por pelea.');
 }
 // Expediciones, jefes y defensas comparten tirada, desgaste, entrenamiento y recompensas.
-function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now()){
+// El combate se tira una sola vez, cuando vuelve el primer grupo. Los demás guardan ese resultado y cobran al llegar a su casa.
+function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now(),batch=members){
+  const past=raid.result;
   const defense=raid.kind==='defense';
   const mission=defense?raiderHome(raid.house):raidTarget(raid.mission);
   const boss=bossById(raid.mission);
@@ -1502,26 +1618,27 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
   const legacy=!raid.kits && !raid.power;
   const forced=(asStaff || legacy) && typeof input.won==='boolean';
   const snapshot=raid.power || partyPower(raid,rows);
-  if(!forced)ensurePlayer(now>=raid.date+(snapshot.days||0)*dayMs,'La incursión todavía no ha vuelto.');
+  const home=raidHome({...raid,power:snapshot},batch[0].hero);
+  if(!forced)ensurePlayer(now>=home,'La incursión todavía no ha vuelto.');
   const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
-  const won=forced?input.won:roll()*100<snapshot.chance;
-  const victoryRate=won?roll()*victoryLossCap(snapshot.total,snapshot.need):0;
+  const won=past?past.won:forced?input.won:roll()*100<snapshot.chance;
+  const victoryRate=past?past.rate:won?roll()*victoryLossCap(snapshot.total,snapshot.need):0;
   const kits=Object.fromEntries(members.map(p=>[p.hero,{...emptyKit(),...raid.kits?.[p.hero]}]));
   const effects=Object.fromEntries(members.map(p=>[p.hero,kitEffects(kits[p.hero].items)]));
   const passives=Object.fromEntries(members.map(p=>[p.hero,passiveEffects(heroHouseOf(p.hero),mission)]));
-  const outcomes=Object.fromEntries(members.map(p=>{
+  const outcomes=past?past.outcomes:Object.fromEntries(members.map(p=>{
     const fx=effects[p.hero];
     if(won)return [p.hero,'victoria'];
     if(forced)return [p.hero,input.fallen?(fx.revive?'salvado':'caida'):'derrota'];
     if(fx.retreat)return [p.hero,'retirada'];
     // El Capitán no arriesga al héroe: nunca cae.
-    if(kits[p.hero].captain)return [p.hero,'derrota'];
+    if(kits[p.hero].captain || neverFalls(p.game.equipped))return [p.hero,'derrota'];
     if(roll()*100<Math.max(5,fallChance(p.game.equipped)-passives[p.hero].fall))return [p.hero,fx.revive?'salvado':'caida'];
     return [p.hero,'derrota'];
   }));
   // Una tirada independiente por casa. Los objetos de sus héroes mejoran esa tirada.
-  const lots=new Map();
-  if(won && !defense)for(const p of members){
+  const lots=new Map(past?.lots||[]);
+  if(won && !defense && !past)for(const p of members){
     const house=raid.houses[p.hero];
     if(lots.has(house))continue;
     const team=members.filter(q=>raid.houses[q.hero]===house);
@@ -1531,7 +1648,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
       map:Math.max(0,...fxs.map(f=>f.map)),pick:fxs.some(f=>f.pick),horn:team.map(q=>kits[q.hero].horn).find(Boolean)||null,
       native:team.some(q=>passives[q.hero].native),steel:Math.max(1,...team.map(q=>passives[q.hero].steel)),
       material:Math.max(1,...team.map(q=>passives[q.hero].material))};
-    lots.set(house,{keeper,loot:victoryLoot(mission,raid.difficulty,mods)});
+    lots.set(house,{keeper:keeper.hero,loot:victoryLoot(mission,raid.difficulty,mods)});
   }
   // Corazones de alfa: salen los del jefe y cada uno va a una casa distinta, al azar.
   const trophies=new Set();
@@ -1545,14 +1662,21 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
       if(got[house])Object.assign(lots.get(house).loot,{material:alphaHeart,amount:got[house]});
     }
   }
+  // El corazón del Wyrm: uno al azar entre los que fueron, y otro para quien hizo el juramento y no le tocó.
+  const relics=[], sworn=new Set();
+  if(won && boss?.relic){
+    const lucky=members[Math.floor(roll()*members.length)].hero;
+    relics.push(lucky);
+    for(const p of members)if(p.hero!==lucky && kits[p.hero].items.some(id=>itemKind(id)==='shop-oath')){relics.push(p.hero);sworn.add(p.hero);}
+  }
   const level=difficulties[raid.difficulty]||difficulties.media;
-  const awards=members.map(p=>{
+  const awards=past?past.awards.map(award=>({...award})):members.map(p=>{
     const house=raid.houses[p.hero], fx=effects[p.hero], outcome=outcomes[p.hero];
     const revolt=defense?raid.prize.revolt:revolts.includes(findHero(p.hero).house);
     const xp=defense?(won||fx.diary?raid.prize.xp:raid.prize.defeatXp):
       kits[p.hero].captain?0:Math.round(raidXp(levelAt(p.game.xp),raid.difficulty,won||fx.diary)*(1+(fx.xp+passives[p.hero].xp+warXp(rows,p.hero))/100));
     const gross=won && !defense?Math.round(lots.get(house).loot.gold*(1+(fx.gold+passives[p.hero].gold)/100)):
-      outcome==='retirada'?Math.round((defense?raid.prize.baseGold:boss?bossRules.gold:level.gold)/2):0;
+      outcome==='retirada'?Math.round((defense?raid.prize.baseGold:boss?goldOf(mission):level.gold)/2):0;
     const gold=won && defense?raid.prize.gold:revolt?Math.floor(gross/2):gross;
     return {hero:p.hero,house,xp,gold,outcome,...(revolt && gold?{revolt:true}:{})};
   });
@@ -1561,17 +1685,19 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     return outcome==='victoria'?victoryRate*pfx.victoryLoss:
       ['derrota','retirada'].includes(outcome) && pfx.defeatLoss!=null?pfx.defeatLoss:lossRates[outcome]||.3;
   };
-  const raider=!defense && !boss && rows.find(p=>p.game?.raid?.kind==='ambush' && p.game.raid.target===raid.id && !p.game.raid.late && !p.game.raid.sealed &&
+  const raider=!defense && !boss && rows.find(p=>p.game?.raid?.kind==='ambush' && p.game.raid.target===roadKey({...raid,power:snapshot},batch[0].hero) && !p.game.raid.late && !p.game.raid.sealed &&
     now>=p.game.raid.date+p.game.raid.power.trip.way*36e5);
   let hit=null;
   if(raider){
-    const guard=guardPower(members,snapshot,outcomes,rateOf), force=raider.game.raid.power.total, chance=winChance(force,guard);
+    const guard=guardPower(batch,snapshot,outcomes,rateOf), force=raider.game.raid.power.total, chance=winChance(force,guard);
     hit={won:roll()*100<chance,guard,chance,force,venom:venomOf(raider.hero),realm:landName(homeRealm(raider.hero)),near:raider.game.raid.near||null};
     hit.extra=hit.won?ambushRules.robbed:roll()*victoryLossCap(guard,force)*ambushRules.repelled;
-    hit.taken=Object.fromEntries(awards.map(a=>[a.hero,hit.won?a.gold:0]));
+    // Solo se arriesga lo que lleva este grupo: su oro y el botín de las casas que lo cargan.
+    const carried=awards.filter(a=>batch.some(p=>p.hero===a.hero));
+    hit.taken=Object.fromEntries(carried.map(a=>[a.hero,hit.won?a.gold:0]));
     if(hit.won){
-      hit.spoils={gold:awards.reduce((sum,a)=>sum+a.gold,0),lots:[...lots.values()].map(({loot})=>({...loot,gold:0}))};
-      for(const award of awards)award.gold=0;
+      hit.spoils={gold:carried.reduce((sum,a)=>sum+a.gold,0),lots:[...lots.values()].filter(({keeper})=>batch.some(p=>p.hero===keeper)).map(({loot})=>({...loot,gold:0}))};
+      for(const award of carried)award.gold=0;
     }
   }
   // Copias de las cuentas que cambian: los miembros y los compañeros de casa a los que se les quita algo.
@@ -1580,28 +1706,36 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});
     return edits.get(row.id);
   };
-  for(const member of members)edit(member);
-  if(hit)edit(raider).game.raid={...raider.game.raid,sealed:{won:hit.won,guard:hit.guard,chance:hit.chance,venom:Math.max(0,...members.map(p=>venomOf(p.hero))),...(hit.spoils?{spoils:hit.spoils}:{})}};
-  members.forEach((p,i)=>{
-    const award=awards[i], house=award.house, kit=kits[p.hero], fx=effects[p.hero], outcome=outcomes[p.hero];
+  for(const member of batch)edit(member);
+  const road=members.filter(p=>!batch.includes(p)).map(p=>p.hero);
+  if(road.length){
+    const result={won,rate:victoryRate,outcomes,awards,lots:[...lots]}, done=[...(raid.done||[]),...batch.map(p=>p.hero)];
+    for(const p of members)if(road.includes(p.hero))edit(p).game.raid={...raid,result,done};
+  }
+  if(hit)edit(raider).game.raid={...raider.game.raid,sealed:{won:hit.won,guard:hit.guard,chance:hit.chance,venom:Math.max(0,...batch.map(p=>venomOf(p.hero))),...(hit.spoils?{spoils:hit.spoils}:{})}};
+  batch.forEach(p=>{
+    const award=awards.find(a=>a.hero===p.hero), house=award.house, kit=kits[p.hero], fx=effects[p.hero], outcome=outcomes[p.hero];
     const copy=edit(p);
     const receipt={...(boss?{kind:'boss'}:{}),...(kit.captain?{captain:true}:{}),raid:raid.id,house,destination:raid.destination,awards,won,fallen:outcome==='caida',
-      outcome,gold:award.gold,xp:award.xp,revolt:!!award.revolt,power:snapshot.total,need:snapshot.need,chance:snapshot.chance,mine:snapshot.parts?.[p.hero]?.total??null};
+      outcome,gold:award.gold,xp:award.xp,revolt:!!award.revolt,power:snapshot.total,need:snapshot.need,chance:snapshot.chance,mine:snapshot.parts?.[p.hero]?.total??null,...(road.length?{road}:{})};
     copy.game.xp=p.game.xp+award.xp;
     copy.game.bag.gold+=award.gold;
     if(hit)receipt.ambush={won:hit.won,realm:hit.realm,near:hit.near,gold:hit.taken[p.hero],empty:!won && !hit.spoils?.gold,force:hit.force,guard:hit.guard};
     if(hit?.won)Object.assign(receipt,{gear:[],beasts:[],material:null,amount:0});
     else if(won && !defense){
       const {keeper,loot}=lots.get(house);
-      if(p===keeper){
+      if(p.hero===keeper){
         const contents={...loot,gold:0};
         if(findHero(p.hero).house===house)copy.game.bag=addLoot(copy.game.bag,contents);
         else{
           const prior=openBag(copy.game.coffers?.[house]);
           copy.game.coffers={...copy.game.coffers,[house]:addLoot(prior,contents)};
         }
+        // El barco o los caballos ganados llegan al inventario de Discord.
+        if(loot.units)copy.game=ledgerOf(copy.game,loot.units,1);
       }
-      Object.assign(receipt,loot,{gold:award.gold});
+      // Si el botín de su casa lo trae otro grupo que aún no llega, se verá cuando llegue.
+      Object.assign(receipt,batch.some(q=>q.hero===keeper)?loot:{gear:[],beasts:[],material:null,amount:0},{gold:award.gold});
     }
     // Los objetos se gastan en la misión. Los seguros solo se gastan si hicieron falta.
     const used=kit.items.filter(id=>{
@@ -1611,6 +1745,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
       if(kind==='shop-retreat')return outcome==='retirada';
       if(kind==='shop-revive')return outcome==='salvado';
       if(kind==='shop-heart')return trophies.has(p.hero);
+      if(kind==='shop-oath')return sworn.has(p.hero);
       return true;
     });
     for(const id of used)takeFromHouse(rows,edit,p.hero,'items',id,1);
@@ -1645,10 +1780,14 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now())
     const trained=trainedStable(stableOf(p.hero,p.game),kit,!!boss,now,p.hero,false,!boss && !defense,raid.difficulty,won);
     copy.game.stable=trained.stable;
     receipt.beastNews=trained.news;
+    if(relics.length){
+      receipt.relics=relics;
+      if(relics.includes(p.hero))copy.game.bag.gear={...copy.game.bag.gear,[relicName]:(copy.game.bag.gear[relicName]||0)+1};
+    }
     if(boss && won)copy.game.bossesAt={...p.game.bossesAt,[raid.mission]:now};
     if(!boss && !defense){
       const recent=Object.entries(p.game.missionsAt||{}).filter(([,at])=>at+tripRules.restDays*864e5>now);
-      copy.game.missionsAt={...Object.fromEntries(recent),[raid.mission]:Math.min(now,raid.date+(snapshot.days||0)*dayMs)-
+      copy.game.missionsAt={...Object.fromEntries(recent),[raid.mission]:Math.min(now,home)-
         (passivesOf(heroHouseOf(p.hero)).craft.restCut||0)*864e5};
     }
     copy.game.raid=null;
@@ -1692,19 +1831,22 @@ const houseMembers = id => {
 // Lima está en UTC−5. Ancla de un domingo a las 00:00 de Perú, independiente del huso del dispositivo.
 const sundayInPeru=Date.UTC(1970,0,4,5);
 const bossWeek=7*marketDayMs;
-function bossWindow(now=Date.now()){
+// Algunos jefes no salen todos los domingos: cuentan desde el primero en que aparecieron.
+function bossWindow(now=Date.now(),boss=null){
   const start=sundayInPeru+Math.floor((now-sundayInPeru)/bossWeek)*bossWeek;
+  const every=boss?.every||1, turn=((Math.round((start-(boss?.since||start))/bossWeek)%every)+every)%every;
   const close=start+marketDayMs;
-  const open=now>=start && now<close;
-  return {open,until:open?close:start+bossWeek};
+  const open=!turn && now>=start && now<close;
+  return {open,until:open?close:start+(every-turn)*bossWeek};
 }
 const bossClosed='Entrada disponible del domingo a las 00:00 al lunes a las 00:00, hora de Perú.';
 const bossById=id=>bosses.find(b=>b.id===id);
+const bossShut=boss=>boss?.every?'El '+boss.name+' despierta un domingo sí y otro no. '+bossClosed:bossClosed;
 // Un jefe pide el doble de su vida. Cada casa sugerida puede llevar un héroe, y cada héroe lo vence una vez por domingo.
 const bossRules={need:2,fire:250,gold:10000,...settings.bossRules};
 const crewMax=target=>Math.max(3,bossById(target?.id||target)?.houses||0);
 const bossBeaten=(game,id,now=Date.now())=>!!bossById(id) && now-(game?.bossesAt?.[id]||0)<4*864e5;
-const goldOf=(target,difficulty)=>bossById(target?.id)?bossRules.gold:difficulties[difficulty].gold;
+const goldOf=(target,difficulty)=>bossById(target?.id)?bossById(target.id).gold||bossRules.gold:difficulties[difficulty].gold;
 const raidTarget=id=>missionById(id)||bossById(id);
 const bossPlace=boss=>boss.zone==='cuello'?'El Cuello':missionById(boss.zone).name;
 const bosses = [
@@ -1716,8 +1858,11 @@ const bosses = [
    intro:'Los peces huyen y el mar queda en calma. Reúne la flota y aguanta las embestidas hasta que la serpiente muestre el lomo.'},
   {id:'jefe-kraken',x:86,y:446,name:'Kraken',zone:'ocaso',houses:5,life:9000,hearts:[1,1],drop:'2 corazones de alfa',art:3,ship:true,title:'El abrazo de las profundidades',
    intro:'Los tentáculos han arrastrado al fondo a tres galeras en una semana. Corta los que atrapen el casco y obliga al kraken a salir a la superficie.'},
-  {id:'jefe-hidra-alfa',x:298,y:388,name:'Hidra alfa',zone:'cuello',houses:6,life:10000,hearts:[1,1,.5],art:2,offset:66,title:'La madre del Cuello',hardest:true,drop:'2 corazones de alfa y 50 % de un tercero',
-   intro:'Hasta las demás hidras huyen de ella. Entra en lo más hondo del Cuello con todas las casas que puedas reunir y prepárate para el combate más difícil de todos.'}
+  {id:'jefe-hidra-alfa',x:298,y:388,name:'Hidra alfa',zone:'cuello',houses:6,life:10000,hearts:[1,1,.5],art:2,offset:66,title:'La madre del Cuello',drop:'2 corazones de alfa y 50 % de un tercero',
+   intro:'Hasta las demás hidras huyen de ella. Entra en lo más hondo del Cuello con todas las casas que puedas reunir y prepárate para un combate muy largo.'},
+  {id:'jefe-wyrm',x:1118,y:172,name:'Wyrm',zone:'mil-islas',houses:7,life:13000,hearts:[],every:2,since:Date.UTC(2026,11,27,5),gold:20000,steel:5,relic:true,fireproof:true,landing:true,
+   drop:'Corazón del Wyrm, uno por victoria. 20,000 de oro por héroe y 5 lingotes de acero valyrio normal por casa',art:6,offset:44,ship:true,title:'La isla que humea',hardest:true,
+   intro:'Un volcán que no sale en ningún mapa ha roto el mar entre las Mil Islas. Dentro duerme enroscado un gusano de fuego que escapó de las Catorce Llamas y no ha dejado de crecer. Desembarca con todas las casas que puedas reunir y arráncale el corazón antes de que la isla vuelva a hundirse.'}
 ];
 const realms=[
   {id:'rey-norte', name:'El Norte', x:249, y:248},
@@ -1736,7 +1881,7 @@ const supplies = {
   gold:['Oro'], items:shopItems.map(item=>item.id),
   beasts:[...new Set([...Object.keys(beastOdds),...rareBeasts,...Object.values(beastKinds).flatMap(kind=>kind.species),...Object.keys(recruitTiers)])],
   materials:[...new Set([...Object.values(steel),alphaHeart,...missions.map(m=>m.rare).filter(Boolean)])],
-  gear:[...[1,2,3,4,5].flatMap(gearNames),...tiers.flatMap(t=>t.recipes.filter(r=>r.group==='gear').map(r=>r.makes))]
+  gear:[relicName,...[1,2,3,4,5].flatMap(gearNames),...tiers.flatMap(t=>t.recipes.filter(r=>r.group==='gear').map(r=>r.makes))]
 };
 // Cada petición recibe sus propias copias. Nunca se comparten cambios entre sesiones.
 for(const [list,group,key] of [[heroes,'heroes','id'],[missions,'zones','id'],[shopItems,'items','id'],
@@ -1792,10 +1937,10 @@ const tournamentRules={maxBonus:100,healing:50,hours:1,travelHours:3,restDays:5,
   gold:{facil:500,media:1200,normal:2100,dificil:3200,mortal:4500},
   // Poder del rival. Sin equipo se gana siempre en el nivel 1, 10, 25, 50 y 100: hace falta una vez y media.
   need:{facil:66,media:96,normal:146,dificil:230,mortal:396},...settings.tournaments};
-// En la justa solo cuenta el héroe con su arma y su armadura.
+// En la justa solo cuenta el héroe con lo que lleva puesto.
 function duelPower(heroId,game){
   const base=heroBase(heroId,game), worn=game?.equipped||{};
-  const gear=Math.round(base*(gearPercent(worn.arma)+gearPercent(worn.armadura))/100);
+  const gear=Math.round(base*gearSlots.reduce((sum,slot)=>sum+gearPercent(worn[slot]),0)/100);
   return Math.round((base+gear)*(1+(alborOf(heroId,worn)+(passivesOf(heroHouseOf(heroId)).own.hero||0))/100));
 }
 function duelOdds(heroId,game,difficulty){
@@ -1905,7 +2050,7 @@ function stableRecruits(copy,groups){
   copy.game.stable=stable;
 }
 const beastNames=(row,ids)=>(ids||[]).map(id=>stableOf(row.hero,row.game).find(entry=>entry.id===id)).filter(Boolean).map(entry=>entry.name+' ('+entry.species.toLowerCase()+')');
-const recruitLabel=(species,n)=>number.format(n)+' '+(n===1?species.toLowerCase():species.toLowerCase().split(' ').map(word=>word+'s').join(' '));
+const recruitLabel=(species,n)=>number.format(n)+' '+recruitWord(species,n);
 // Todo lo que lleva una marcha, en palabras.
 const loadList=(move,row)=>[unitList(move.units),...(move.recruits||[]).map(g=>recruitLabel(g.species,g.count)),...beastNames(row,move.beasts)].filter(Boolean).join(', ');
 const loadedMove=move=>Object.keys(move.units||{}).length>0 || !!move.recruits?.length || !!move.beasts?.length;
@@ -1967,6 +2112,8 @@ function declareLosses(copy,move,losses,fallen){
 const tripModes={pie:{name:'A pie',scale:2},caballo:{name:'A caballo',scale:1},barco:{name:'En barco',scale:.75},volar:{name:'Volando',scale:.5}};
 const flyTier=2;
 const placeOf=row=>row?.game?.place||homeRealm(row?.hero);
+// Reino del que salen sus expediciones: el suyo, o el que visita si llevó allí a su ejército.
+const baseOf=row=>row?.game?.army && row.game.place?row.game.place:homeRealm(row?.hero);
 // Una cría no carga con nadie: el dragón o el grifo debe ser de tier 2 o más.
 const flyersOf=(heroId,game)=>stableOf(heroId,game).filter(entry=>['Dragón','Grifo'].includes(kindOf(entry.species)?.name) &&
   beastView(entry,Date.now(),growthRate(heroId,entry.species)).tier>=flyTier);
@@ -1976,7 +2123,8 @@ function travelHours(heroId,game,from,to,mode){
   return Math.max(.25,Math.round(12*base*tripModes[mode].scale*(1-dragon/100))/12);
 }
 // Por qué un modo no sirve para ese viaje. Vacío si se puede.
-function travelBlock(heroId,game,from,to,mode){
+function travelBlock(heroId,game,from,to,mode,army=false){
+  if(mode==='volar' && army)return 'Tu ejército no puede volar. Elige otra forma de viajar.';
   if(mode==='volar' && !flyersOf(heroId,game).length)return 'Para volar necesitas un dragón o un grifo de tier 2 o más.';
   return '';
 }
@@ -2001,16 +2149,18 @@ function marchChanges(rows,input,now=Date.now()){
     return person;
   };
   if(action==='travel'){
-    const from=placeOf(actor), to=input.land, mode=input.mode;
+    // Quien ya está fuera con su ejército viaja siempre con él, también para volver.
+    const from=placeOf(actor), to=input.land, mode=input.mode, army=input.army===true || !!actor.game.army;
     ensurePlayer(!settings.page?.paused,'El staff ha pausado las salidas.');
     ensurePlayer(!actor.game.raid,'Tu héroe ya está ocupado. Espera a que termine para viajar.');
     ensurePlayer(typeof mode==='string' && Object.hasOwn(tripModes,mode),'Elige cómo viaja tu héroe.');
     ensurePlayer(typeof to==='string' && seatOf(to) && to!==from,'Elige otro reino.');
-    const blocked=travelBlock(hero,actor.game,from,to,mode);
+    ensurePlayer(!army || actor.game.army || from===homeRealm(hero),'Tu ejército está en '+landName(homeRealm(hero))+'. Vuelve allí para salir con él.');
+    const blocked=travelBlock(hero,actor.game,from,to,mode,army);
     ensurePlayer(!blocked,blocked);
     const way=travelHours(hero,actor.game,from,to,mode), id=crypto.randomUUID();
-    me.game.travel={id,from,to,mode,start:now,arrive:now+way*36e5,way};
-    me.game.raid=marker({id,start:now},'Viaje a '+landName(to),hero);
+    me.game.travel={id,from,to,mode,start:now,arrive:now+way*36e5,way,...(army?{army}:{})};
+    me.game.raid=marker({id,start:now},(army?'Marcha con tu ejército a ':'Viaje a ')+landName(to),hero);
     return out();
   }
   if(action==='travelBack'){
@@ -2150,32 +2300,56 @@ const valyrianArms=new Set(['arion-belaerys','vhaella-belaerys','samael-i-targar
 const rulers=new Set(['rylandd-reyne','nartex-lannister','jared-serrett','gareth-gardener','lucian-hightower','boros-durrandon','brandon-i-tully',
   'dragna-hoare','august-arryn','tyene-nymeros-martell','aella-dayne','garrell-greyjoy','vaegon-bolton']);
 function starterGear(heroId){
-  return {arma:valyrianArms.has(heroId)?'Arma pseudo valyria':'Arma de calidad 3',
-    ...(houseKingdom[heroHouseOf(heroId)]==='Valyria'?{armadura:'Armadura pseudo valyria'}:rulers.has(heroId)?{armadura:'Armadura de calidad 5'}:{})};
+  return {arma:valyrianArms.has(heroId)?'Arma pseudo valyria':'Arma de calidad 4',
+    ...(houseKingdom[heroHouseOf(heroId)]==='Valyria'?{armadura:'Armadura pseudo valyria'}:{armadura:rulers.has(heroId)?'Armadura de calidad 5':'Armadura de calidad 4'})};
 }
 function marchTick(rows,now=Date.now()){
   const book=ledgerBook(rows), {edit}=book;
   for(const row of rows){
     if(!row.hero || !findHero(row.hero))continue;
+    // Quien empezó con un arma de calidad 3 la cambia por una épica cuando esté en casa.
+    if(row.game.starter?.arma===true && !row.game.raid){
+      const copy=edit(row), old='Arma de calidad 3';
+      copy.game.starter={...copy.game.starter,arma:'epica'};
+      if(!valyrianArms.has(row.hero)){
+        const gear={...copy.game.bag.gear}, best=starterGear(row.hero).arma;
+        gear[best]=(gear[best]||0)+1;
+        if(gear[old]>0 && !--gear[old])delete gear[old];
+        copy.game.bag.gear=gear;
+        const worn=copy.game.equipped?.arma;
+        if(!worn || worn===old)copy.game.equipped={...copy.game.equipped,arma:best};
+      }
+    }
+    // Los reclutas ganados o comprados pasan solos al establo: se eligen al preparar la marcha.
+    const fresh=recruitNames.filter(name=>row.game.bag?.beasts?.[name]>0);
+    if(fresh.length){
+      const copy=edit(row), beasts={...copy.game.bag.beasts};
+      stableRecruits(copy,fresh.map(species=>({species,count:beasts[species],xp:0})));
+      for(const species of fresh)delete beasts[species];
+      copy.game.bag={...copy.game.bag,beasts};
+    }
     const gifts=Object.entries(starterGear(row.hero)).filter(([slot])=>!row.game.starter?.[slot]);
-    if(gifts.length){
+    // Si está fuera, lo recibe al volver para que lo lleve puesto.
+    if(gifts.length && !row.game.raid){
       const copy=edit(row);
       for(const [slot,item] of gifts){
         copy.game.bag.gear={...copy.game.bag.gear,[item]:(copy.game.bag.gear[item]||0)+1};
         if(!copy.game.equipped?.[slot] && !copy.game.raid)copy.game.equipped={...copy.game.equipped,[slot]:item};
       }
-      copy.game.starter={...copy.game.starter,...Object.fromEntries(gifts.map(([slot])=>[slot,true]))};
+      copy.game.starter={...copy.game.starter,...Object.fromEntries(gifts.map(([slot])=>[slot,slot==='arma'?'epica':true]))};
     }
     const trip=row.game.travel;
     if(trip && now>=trip.arrive){
       const copy=edit(row), home=homeRealm(row.hero);
       copy.game.travel=null;
       if(copy.game.raid?.id===trip.id)copy.game.raid=null;
-      if(trip.to===home)delete copy.game.place;else copy.game.place=trip.to;
+      delete copy.game.army;
+      if(trip.to===home)delete copy.game.place;
+      else{copy.game.place=trip.to;if(trip.army)copy.game.army=true;}
       // Los demás jugadores de ese reino se enteran de la visita.
       if(trip.to!==home && !trip.turned)for(const other of rows)if(other.id!==row.id && other.hero && homeRealm(other.hero)===trip.to){
         const guest=edit(other);
-        guest.game=ravenTo(guest.game,findHero(row.hero).name+' (Casa '+heroHouseOf(row.hero)+') llegó de visita a '+landName(trip.to)+'.');
+        guest.game=ravenTo(guest.game,findHero(row.hero).name+' (Casa '+heroHouseOf(row.hero)+') llegó '+(trip.army?'con su ejército a ':'de visita a ')+landName(trip.to)+'.');
       }
     }
     const war=row.game.campaign;
@@ -2244,7 +2418,7 @@ function kingdomView(hero,rows,now=Date.now()){
   const coming=wars.filter(w=>!w.waiting && now<w.arrive && w.realm===home && !w.heroes.includes(hero));
   const band=ms=>[6,12,18,24,30,36].find(h=>ms<=h*36e5)||48;
   return {
-    lands:lands.map(({realm})=>({realm,war:Math.min(...atWar(rows,realm,now))})).map(l=>({...l,war:Number.isFinite(l.war)?l.war:null,visitors:rows.filter(p=>p.hero && p.game?.place===l.realm && !p.game.travel).map(p=>p.hero)})),
+    lands:lands.map(({realm})=>({realm,war:Math.min(...atWar(rows,realm,now))})).map(l=>({...l,war:Number.isFinite(l.war)?l.war:null,visitors:rows.filter(p=>p.hero && p.game?.place===l.realm && !p.game.travel).map(p=>p.hero),armies:rows.filter(p=>p.hero && p.game?.place===l.realm && p.game.army && !p.game.travel).map(p=>p.hero)})),
     alert:coming.length?{seen:Math.min(...coming.map(w=>w.start)),within:band(Math.min(...coming.map(w=>w.arrive))-now)}:null,
     war:hero?wars.find(w=>w.heroes.includes(hero))||null:null,
     calls:hero?wars.filter(w=>w.waiting && w.invited.includes(hero)).map(({id,leader,house,realm,mode,gather,heroes})=>({id,leader,house,realm,mode,gather,heroes})):[],
@@ -2252,12 +2426,12 @@ function kingdomView(hero,rows,now=Date.now()){
       .map(m=>({hero:p.hero,load:loadList(m,p),person:m.person}))):[]
   };
 }
-return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, };
+return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, stableRecruits, starterGear, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, }=world;
+const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, stableRecruits, starterGear, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={
@@ -2791,7 +2965,7 @@ const chronicleClip=(text,max)=>{
   return dot>max/2?cut.slice(0,dot+1):cut.slice(0,cut.lastIndexOf(' '))+'…';
 };
 const chronicleTally=names=>[...(names||[]).reduce((map,name)=>map.set(name,(map.get(name)||0)+1),new Map())].map(([name,n])=>recruitLabelOf(name,n));
-const recruitLabelOf=(name,n)=>number.format(n)+' '+(n===1?name.toLowerCase():isRecruit(name)?name.toLowerCase().split(' ').map(word=>word+'s').join(' '):'× '+name.toLowerCase());
+const recruitLabelOf=(name,n)=>number.format(n)+' '+(isRecruit(name)?recruitWord(name,n):n===1?name.toLowerCase():'× '+name.toLowerCase());
 const chronicleWords={arqueros:['arquero','arqueros'],infanteria:['soldado de infantería','soldados de infantería'],caballeria:['jinete','jinetes'],barril:['barril de fuego valyrio','barriles de fuego valyrio'],
   catapulta:['catapulta','catapultas'],escorpion:['escorpión','escorpiones'],ariete:['ariete','arietes'],trebuquete:['trebuquete','trebuquetes'],barco:['barco','barcos'],galeon:['galeón de guerra','galeones de guerra'],destructor:['destructor','destructores']};
 const chronicleArmy=units=>chronicleJoin(Object.entries(chronicleWords).filter(([id])=>units?.[id]>0).map(([id,[one,many]])=>number.format(units[id])+' '+(units[id]===1?one:many)));
@@ -2846,13 +3020,16 @@ function chroniclesOf(entries){
   const raid=alive.find(entry=>entry.raid)?.raid||null, first=alive[0].receipt;
   const leader=raid?raidLeader(raid):first.awards[0].hero;
   const place=chroniclePlace(first,raid), duel=place.kind==='torneo', ambush=first.kind==='ambush', result=chronicleResult(first);
-  const ordered=[...alive].sort((a,b)=>(b.hero===leader)-(a.hero===leader));
-  return ordered.map((entry,ord)=>{
+  const ordered=[...alive].sort((a,b)=>(b.hero===leader)-(a.hero===leader)), away=entries.filter(entry=>findHero(entry.hero) && !alive.includes(entry));
+  const groups=raid?.power?.trip?.groups;
+  return ordered.map((entry,at)=>{
+    const ord=raid?Math.max(0,raid.heroes.indexOf(entry.hero)):at;
     const {receipt,hero:id}=entry, {hero,info,woman}=chronicleSheet(id), force=chronicleForce(entry), lost=chronicleLost(receipt);
     const captain=!!receipt.captain, mine=receipt.awards.find(a=>a.hero===id)||receipt.awards[0], house=heroHouseOf(id);
     const robbed=receipt.ambush, outcome=mine.outcome||receipt.outcome;
     const beasts=chronicleTally(receipt.beasts), gear=[...(receipt.gear||[]).reduce((map,name)=>map.set(name,(map.get(name)||0)+1),new Map())].map(([name,n])=>n>1?number.format(n)+' '+name.toLowerCase().replace(/^(arma|armadura) /,'$1s '):name.toLowerCase());
-    const loot=[receipt.gold>0?number.format(receipt.gold)+' de oro':'',...gear,...beasts,receipt.material && receipt.amount?number.format(receipt.amount)+' de '+String(receipt.material).toLowerCase():''].filter(Boolean);
+    const relic=receipt.relics?.includes(id), prize=receipt.prize?chronicleJoin(String(receipt.prize).split(', ').map(text=>missions.find(m=>m.prize?.name===text.split(' · ')[0])?.prize.tale).filter(Boolean)):'';
+    const loot=[relic?'el corazón del Wyrm':'',prize,receipt.gold>0?number.format(receipt.gold)+' de oro':'',...gear,...beasts,receipt.material && receipt.amount?number.format(receipt.amount)+' de '+String(receipt.material).toLowerCase():''].filter(Boolean);
     const shared=['Lugar: '+(place.kind==='jefe'?'la guarida de '+place.name:place.name)+'.','Encargo: '+chronicleClip(place.story,520),raid?.difficulty && !duel && !ambush?'Se enfrentaban a '+(chronicleThreat[raid.difficulty]||chronicleThreat.normal)+'.':'','Resultado: '+result];
     if(ambush){
       shared.push('Los hombres de '+hero.name+' salieron sin estandarte a robar a un grupo de la Casa '+receipt.prey.house+' que dirigía '+(findHero(receipt.prey.leader)?.name||'un héroe de esa casa')+' y volvía de '+receipt.prey.from+'.',
@@ -2860,14 +3037,14 @@ function chroniclesOf(entries){
       if(receipt.won && !loot.length)shared.push('El grupo volvía con las manos vacías: no había nada que robar.');
     }
     if(duel)shared.push('Fue una justa y un duelo, uno contra uno. El rival no tiene nombre conocido.','No fue ningún ejército: solo '+hero.name+'.');
-    const others=ordered.filter(other=>other!==entry).map(other=>{
-      const sheet=chronicleSheet(other.hero), theirs=chronicleForce(other), away=!!other.receipt.captain;
-      const award=other.receipt.awards.find(a=>a.hero===other.hero);
+    const others=[...ordered,...away].filter(other=>other!==entry).map(other=>{
+      const sheet=chronicleSheet(other.hero), theirs=chronicleForce({...other,receipt:other.receipt||{}}), sent=!!(other.receipt?.captain ?? raid?.kits?.[other.hero]?.captain);
+      const award=receipt.awards.find(a=>a.hero===other.hero);
       return '- '+sheet.hero.name+' ('+(sheet.woman?'mujer':'hombre')+', '+sheet.hero.cls.toLowerCase()+', Casa '+heroHouseOf(other.hero)+'): '+
-        (away?'no fue; mandó a un capitán de su casa'+(theirs.beasts.length?' con '+chronicleJoin(theirs.beasts):'')+'.':(theirs.beasts.length?'iba con '+chronicleJoin(theirs.beasts)+'. ':'')+'Al final '+(chronicleFate[award?.outcome]||'volvió a casa')+'.')+(theirs.units?' Aportó '+theirs.units+'.':'');
+        (sent?'no fue; mandó a un capitán de su casa'+(theirs.beasts.length?' con '+chronicleJoin(theirs.beasts):'')+'.':(theirs.beasts.length?'iba con '+chronicleJoin(theirs.beasts)+'. ':'')+'Al final '+(chronicleFate[award?.outcome]||'volvió a casa')+'.')+(theirs.units?' Aportó '+theirs.units+'.':'');
     });
     // Compañeros que no tienen relato propio en esta tanda.
-    for(const award of receipt.awards)if(!alive.some(e=>e.hero===award.hero) && findHero(award.hero))others.push('- '+findHero(award.hero).name+' (Casa '+heroHouseOf(award.hero)+').');
+    for(const award of receipt.awards)if(!entries.some(e=>e.hero===award.hero) && findHero(award.hero))others.push('- '+findHero(award.hero).name+' (Casa '+heroHouseOf(award.hero)+').');
     const own=[
       hero.name+(hero.epithet?', «'+hero.epithet+'»':'')+'. '+(woman?'Mujer':'Hombre')+', '+(info.Edad||'edad desconocida')+', '+hero.cls.toLowerCase()+' de la Casa '+house+'. '+(info.Cargo?info.Cargo+'.':''),
       'Quién es: '+chronicleClip((hero.about||[]).join(' '),560),
@@ -2886,18 +3063,24 @@ function chroniclesOf(entries){
     }
     if(!captain && outcome!=='tarde')deeds.push('Al terminar: '+(duel?receipt.won?'ganó el torneo.':'perdió, dolorido pero sin heridas graves.':(chronicleFate[outcome]||'volvió con vida')+'.'));
     if(receipt.lost?.length)deeds.push('Perdió allí su equipo: '+chronicleJoin(receipt.lost.map(name=>name.toLowerCase()))+'.');
+    if(groups){
+      const mates=roadMates(raid,id).filter(other=>other!==id).map(other=>findHero(other)?.name).filter(Boolean);
+      shared.push('Los héroes salieron de reinos distintos y llegaron todos a la vez.');
+      deeds.push('Salió de '+landName(tripFor(raid.power.trip,id).realm)+' y volvió allí '+(mates.length?'con '+chronicleJoin(mates):'por su cuenta, sin los demás héroes')+'.');
+    }
     if(robbed)deeds.push('En el camino de vuelta los asaltaron'+(robbed.near?' cerca de '+robbed.near:'')+' unos hombres sin estandarte'+(robbed.realm?', salidos de '+robbed.realm:'')+'. '+
       (robbed.won?robbed.empty?'Los vencieron, pero no llevaban nada que robar.':'Los vencieron y les quitaron todo el botín.':'Los rechazaron y conservaron lo que traían.')+' No se sabe quién los mandó: no nombres ni insinúes ninguna casa.');
     if(receipt.kind==='defense')deeds.push(receipt.won?'La aldea quedó a salvo.':'La aldea sigue en peligro.');
     deeds.push(loot.length?'Volvió con '+chronicleJoin(loot)+'.':receipt.won && !robbed?.won && !ambush?'No trajo botín.':'Volvió sin botín.');
+    if(receipt.relics?.length && !relic)deeds.push('El corazón del Wyrm se lo llevó '+chronicleJoin(receipt.relics.map(other=>findHero(other)?.name).filter(Boolean))+'.');
     if(duel && receipt.gold<0)deeds.push('Las curas le costaron '+number.format(-receipt.gold)+' de oro.');
     const who=captain?'Un capitán de '+hero.name:hero.name, verb=receipt.won?'venció':receipt.outcome==='tarde'?'llegó tarde':'perdió';
     const where=ambush?'en el asalto al grupo de la Casa '+receipt.prey.house:duel?'en el torneo de '+place.name:place.kind==='jefe'?(receipt.won?'a ':'contra ')+place.name:receipt.kind==='defense'?'contra los saqueadores en '+place.name:'en '+place.name;
     const plain=who+' '+verb+' '+where+'.'+(lost.men?' Perdió '+number.format(lost.men)+' hombres.':'')+(robbed?.won && !robbed.empty?' Al volver, unos desconocidos les robaron todo.':loot.length?' Volvió con '+chronicleJoin(loot)+'.':'');
     const word=receipt.outcome==='tarde'?'Llegaron tarde':receipt.won?'Victoria':outcome==='retirada'?'Retirada':'Derrota';
-    const line=[word,captain?'Fue su capitán':'',receipt.gold>0?'+'+number.format(receipt.gold)+' de oro':receipt.gold<0?'−'+number.format(-receipt.gold)+' de oro en curas':'',...beasts,lost.men?number.format(lost.men)+' bajas':'',robbed?.won?'Asaltados al volver':''].filter(Boolean).join(' · ');
+    const line=[word,relic?'Corazón del Wyrm':'',captain?'Fue su capitán':'',receipt.gold>0?'+'+number.format(receipt.gold)+' de oro':receipt.gold<0?'−'+number.format(-receipt.gold)+' de oro en curas':'',...beasts,lost.men?number.format(lost.men)+' bajas':'',robbed?.won?'Asaltados al volver':''].filter(Boolean).join(' · ');
     return {hero:id,house,kind:place.kind,place:place.name,won:!!receipt.won,secret:ambush,ord,captain,name:hero.name,
-      others:ordered.filter(other=>other!==entry).map(other=>findHero(other.hero).name),hidden:!!robbed,line,plain,
+      others:[...ordered,...away].filter(other=>other!==entry).map(other=>findHero(other.hero).name),hidden:!!robbed,line,plain,
       facts:['HECHOS',...shared.filter(Boolean),others.length?'Con él iban:\n'+others.join('\n'):duel||ambush?'':'No lo acompañó ningún otro héroe.','',
         'PROTAGONISTA',...own.filter(Boolean),'','LO QUE LE PASÓ AL PROTAGONISTA',...deeds].filter((text,i,list)=>text || list[i-1]).join('\n')};
   });
@@ -2911,4 +3094,4 @@ function chronicleTime(game){
 
 // La edición descargable mantiene su propio registro. La web nunca toma una reserva local.
 
-export { PlayerError, ensurePlayer, newJourney, marketActions, partyActions, civicChanges, world, partyChanges, civicRevolts, forge, marketOrder, movePlayer, houseStock, partyView, civicView, marketFor, sessionMessage, staleMessage, usedMessage, armyUnits, recruitNames, withMarches, marchTick, committedUnits, findHero, realmData, chroniclesOf, chronicleTime };
+export { PlayerError, ensurePlayer, newJourney, marketActions, partyActions, civicChanges, world, partyChanges, civicRevolts, forge, marketOrder, movePlayer, houseStock, partyView, civicView, marketFor, sessionMessage, staleMessage, usedMessage, armyUnits, recruitNames, withMarches, marchTick, committedUnits, findHero, realmData, chroniclesOf, chronicleTime, stableRecruits };
