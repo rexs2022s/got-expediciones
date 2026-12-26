@@ -1593,6 +1593,140 @@ main.menu { margin-bottom: max(2.4rem, 5svh) }
 #defend-plan .action { font: 700 1.35rem/1.1 Cormorant, Georgia, serif; margin-top: 1rem }
 #defend-news { margin-top: .8rem }
 .my-keeps svg, .card-head svg { filter: drop-shadow(0 0 .7px #ffe9bd) drop-shadow(0 0 .7px #ffe9bd) }
+#duel { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0,1fr); height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; color: #f9eddb; background: radial-gradient(120% 70% at 50% 0, #24384c 0, #0f1b28 48%, #070c13 100%) }
+#duel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(46% 38% at 12% 100%, #7a1f1733, transparent), radial-gradient(46% 38% at 88% 100%, #7a1f1733, transparent) }
+#duel-title { font: 700 clamp(1.5rem, 2.5vw, 2.3rem)/1.1 Cormorant, Georgia, serif; text-align: center; margin: 0; outline: none; text-shadow: 0 2px 8px #000c }
+#duel-yield[hidden] { display: none }
+#duel-body { position: relative; min-height: 0 }
+.duel-page { height: 100%; overflow: auto; overscroll-behavior: contain; padding: clamp(1rem, 3vh, 2.2rem) 1rem 2rem }
+.duel-page > * { max-width: 46rem; margin-inline: auto }
+.duel-page h3 { margin: 0 auto .6rem; font: 700 1.7rem/1.15 Cormorant, Georgia, serif; color: #ffe9bf; text-align: center }
+.duel-page p { font: 1.08rem/1.5 Jost, sans-serif; color: #dbe4ee; text-align: center; text-wrap: pretty }
+.duel-page .small { font-size: .98rem; color: #b4c1cf }
+.duel-options { display: grid; gap: .7rem; margin-top: 1.1rem; padding: 0; list-style: none }
+.duel-option { width: 100%; display: grid; grid-template-columns: 3.2rem 1fr auto; gap: .1rem 1rem; align-items: center; min-height: 4.6rem; padding: .7rem 1.1rem; text-align: left; border: 1px solid #a5824f; background: linear-gradient(100deg, #182839f2, #0b141ff2); box-shadow: inset 0 0 0 2px #0c1520, 0 4px 14px #0007 }
+.duel-option:hover:not(:disabled), .duel-option[aria-pressed=true] { border-color: #ffdc93; background: linear-gradient(100deg, #24425c, #101e2c) }
+.duel-option[aria-pressed=true] { box-shadow: inset 0 0 0 2px #ffdc93, 0 4px 14px #0007 }
+.duel-option.is-main { border-color: #dc7a5c; background: linear-gradient(100deg, #7a1e1a, #3c0f0f) }
+.duel-option > svg { grid-row: 1 / 3; width: 2.7rem; height: 2.7rem; justify-self: center; fill: none; stroke: #e9c98a; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; color: #e9c98a }
+.duel-option strong { font: 700 1.45rem/1.15 Cormorant, Georgia, serif; color: #fff0d3 }
+.duel-option small { grid-column: 2; font: 1rem/1.35 Jost, sans-serif; color: #c9d4e0 }
+.duel-option em { grid-row: 1 / 3; grid-column: 3; font: 700 1.15rem/1 Cormorant, Georgia, serif; font-style: normal; color: #ffdc93 }
+.duel-page .action { display: block; width: min(24rem, 100%); margin: 1.2rem auto 0 }
+.duel-code { display: block; margin: 1rem auto; padding: 1rem .4rem 1rem 1.2rem; width: min(24rem, 100%); text-align: center; font: 500 clamp(2.4rem, 9vw, 3.4rem)/1 Jost, sans-serif; letter-spacing: .32em; color: #ffe6b0; border: 1px solid #d5aa62; background: #0a121c; user-select: all }
+#duel-join-code { text-transform: uppercase; outline-offset: 4px }
+.duel-wait { width: 3.4rem; height: 3.4rem; margin: 1.4rem auto .6rem !important; border-radius: 50%; border: 3px solid #4b5c70; border-top-color: #ffdc93; animation: duel-spin 1.1s linear infinite }
+@keyframes duel-spin { to { transform: rotate(1turn) } }
+.duel-match { display: grid; grid-template-columns: 1fr auto 1fr; gap: .3rem .9rem; align-items: center; width: 100%; padding: .7rem .9rem; border: 1px solid #8f7449; background: #0d1826; text-align: left }
+.duel-match:hover { border-color: #ffdc93; background: #14263a }
+.duel-match > span { display: flex; align-items: center; gap: .6rem; min-width: 0 }
+.duel-match > span:last-of-type { flex-direction: row-reverse; text-align: right }
+.duel-match img { width: 3rem; height: 3rem; flex: none; object-fit: cover; border: 1px solid #c79c57 }
+.duel-match strong { font: 700 1.15rem/1.1 Cormorant, Georgia, serif; color: #fff0d3; overflow-wrap: anywhere }
+.duel-match b { font: 700 1.2rem/1 Cormorant, Georgia, serif; color: #ff9b7a }
+.duel-match small { grid-column: 1 / -1; font: .97rem/1.35 Jost, sans-serif; color: #c3cfdb; text-align: center }
+.duel-match .is-out { filter: grayscale(.9) brightness(.7) }
+.duel-tale { margin-top: .9rem !important; text-align: left !important; font-size: 1.12rem !important; line-height: 1.62 !important }
+.duel-page details { margin-top: 1.2rem; border-top: 1px solid #54657a; padding-top: .8rem }
+.duel-page summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font: 700 1.2rem/1.2 Cormorant, Georgia, serif; color: #ffdc93 }
+.duel-page details p { text-align: left; margin: .6rem 0 }
+/* Arena */
+#duel-arena { height: 100%; max-width: 74rem; margin: 0 auto; display: grid; grid-template-rows: auto auto minmax(0,1fr) auto; gap: .5rem; padding: .7rem clamp(.6rem, 2vw, 1.4rem) max(.6rem, env(safe-area-inset-bottom)) }
+#duel-arena[hidden], #duel-page[hidden] { display: none }
+.duel-sides { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.5rem, 3vw, 3rem) }
+.fighter { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .15rem .9rem; align-items: center; min-width: 0 }
+.fighter .face { grid-row: 1 / 5; width: clamp(5.4rem, 9vw, 7.4rem); aspect-ratio: 1; position: relative; border: 2px solid #d5aa62; background: #101c29; box-shadow: 0 0 0 3px #0a111a, 0 6px 16px #000a }
+.fighter .face img, .fighter .face > svg { width: 100%; height: 100%; object-fit: cover }
+.fighter .face .crest { position: absolute; width: 1.9rem; height: 2.35rem; right: -.7rem; bottom: -.5rem; object-fit: contain; filter: drop-shadow(0 2px 2px #000c) }
+.fighter strong { font: 700 clamp(1.15rem, 2vw, 1.65rem)/1.05 Cormorant, Georgia, serif; color: #fff2d8; overflow-wrap: anywhere }
+.fighter .from { font: 1rem/1.25 Jost, sans-serif; color: #c4d0dd }
+.life { position: relative; height: 1.65rem; border: 1px solid #d5aa62; background: #1a0d0d; box-shadow: inset 0 0 0 2px #0a0f16; overflow: hidden }
+.life i { position: absolute; inset: 2px auto 2px 2px; width: calc(100% - 4px); transform-origin: 0 50%; transition: transform .7s cubic-bezier(.2,.8,.3,1) }
+.life .loss { background: #f3d08a; transition-delay: .35s; transition-duration: .9s }
+.life .left { background: linear-gradient(#5fbf6d, #2d7f3e) }
+.life[data-mood=medio] .left { background: linear-gradient(#e3b549, #a3701c) }
+.life[data-mood=bajo] .left { background: linear-gradient(#e0523f, #8d1c15) }
+.life span { position: absolute; inset: 0; display: grid; place-items: center; font: 500 1rem/1 Jost, sans-serif; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; font-variant-numeric: tabular-nums }
+.fighter .states { display: flex; flex-wrap: wrap; gap: .25rem; min-height: 1.5rem }
+.states span { padding: .12rem .45rem; font: .9rem/1.25 Jost, sans-serif; border: 1px solid #a8543f; background: #3a1713; color: #ffd9cb }
+.states .is-good { border-color: #5c9a68; background: #14301c; color: #d6f5dc }
+.states .is-ready { border-color: #c79c57; background: #2c2413; color: #ffe6b0 }
+.fighter.is-right { grid-template-columns: minmax(0,1fr) auto; text-align: right }
+.fighter.is-right .face { grid-column: 2; grid-row: 1 / 5 }
+.fighter.is-right > :not(.face) { grid-column: 1 }
+.fighter.is-right .face .crest { right: auto; left: -.7rem }
+.fighter.is-right .states { justify-content: flex-end }
+.fighter.is-right .life i { inset: 2px 2px 2px auto; transform-origin: 100% 50% }
+.fighter.is-hurt .face { animation: duel-hit .45s ease-out }
+@keyframes duel-hit { 20% { transform: translateX(-7px); filter: brightness(1.7) saturate(1.6) } 55% { transform: translateX(5px) } }
+.fighter.is-down .face img { filter: grayscale(1) brightness(.6) }
+.duel-info { text-align: center; font: .98rem/1.3 Jost, sans-serif; color: #b4c1cf }
+.duel-log { overflow: auto; overscroll-behavior: contain; padding: .9rem clamp(.8rem, 2.4vw, 1.8rem); border: 1px solid #c79c57; background: linear-gradient(#0e1926f5, #0a121cf5); box-shadow: inset 0 0 0 3px #0a1119, inset 0 0 40px #0008; outline-offset: 2px }
+.duel-beat { padding: .7rem 0; border-bottom: 1px solid #2f3f52 }
+.duel-beat:last-child { border-bottom: 0 }
+.duel-beat p { font: 700 clamp(1.18rem, 1.5vw, 1.36rem)/1.45 Cormorant, Georgia, serif; color: #f8ead2; text-wrap: pretty }
+.duel-rolls { display: grid; grid-template-columns: 1fr auto 1fr; gap: .4rem .8rem; align-items: center; margin-bottom: .45rem }
+.duel-rolls > b { font: .95rem/1 Jost, sans-serif; color: #9fb0c2 }
+.duel-roll { display: flex; align-items: center; gap: .6rem; min-width: 0; font: 1rem/1.25 Jost, sans-serif; color: #dfe7ef }
+.duel-roll:last-child { flex-direction: row-reverse; text-align: right }
+.duel-roll small { display: block; font-size: .95rem; color: #ffdc93; font-variant-numeric: tabular-nums }
+.duel-roll.is-bad small { color: #f2a28f }
+.die { position: relative; flex: none; width: 2.5rem; height: 2.75rem }
+.die svg { width: 100%; height: 100% }
+.die b { position: absolute; inset: 0; display: grid; place-items: center; font: 500 1.05rem/1 Jost, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; font-variant-numeric: tabular-nums }
+.die.is-top { --die: #2f7a3a } .die.is-low { --die: #23262c }
+.die.is-rolling svg { animation: duel-spin .5s linear infinite }
+.duel-writing { display: inline-flex; gap: .3rem; align-items: center; font: 1.02rem/1.4 Jost, sans-serif; color: #b9c7d6 }
+.duel-writing::after { content: "···"; letter-spacing: .15em; animation: duel-blink 1.1s steps(2) infinite }
+@keyframes duel-blink { 50% { opacity: .25 } }
+.duel-clock { height: 5px; background: #1c2a3a; overflow: hidden }
+.duel-clock i { display: block; height: 100%; background: linear-gradient(90deg, #c9302a, #ffcf6b); transform-origin: 0 50% }
+.duel-turn { min-height: 1.6rem; margin: .4rem 0; text-align: center; font: 1.05rem/1.35 Jost, sans-serif; color: #ffe6b0; font-variant-numeric: tabular-nums }
+.duel-moves { display: grid; grid-template-columns: repeat(9, minmax(0,1fr)); gap: .4rem }
+.duel-moves button { display: grid; justify-items: center; align-content: center; gap: .3rem; min-height: 5.6rem; padding: .4rem .25rem; border: 1px solid #8f7449; background: linear-gradient(#1a2b3d, #0c1520); color: #f3e6cd; font: 700 1.08rem/1.05 Cormorant, Georgia, serif; text-align: center }
+.duel-moves svg { width: 1.8rem; height: 1.8rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.duel-moves small { font: .9rem/1.15 Jost, sans-serif; color: #a9bacb }
+.duel-moves button:hover:not(:disabled) { border-color: #ffdc93; color: #fff }
+.duel-moves button[data-move=especial] { border-color: #d5aa62; background: linear-gradient(#5b1915, #2c0c0b) }
+.duel-moves button[aria-pressed=true] { border-color: #ffe27a; box-shadow: inset 0 0 0 2px #ffe27a; background: linear-gradient(#2d5270, #16293a); color: #fff }
+.duel-moves button:disabled { cursor: default; opacity: .45 }
+.duel-moves button.is-sent { opacity: 1; border-color: #7fd39f; box-shadow: inset 0 0 0 2px #7fd39f }
+.duel-hint { min-height: 3.1rem; margin-top: .45rem; display: flex; justify-content: center; align-items: center; gap: .9rem; font: 1.02rem/1.35 Jost, sans-serif; color: #dbe4ee }
+.duel-hint .action { flex: none; width: auto; min-width: 9rem; margin: 0; padding: .6rem 1.2rem; font-size: 1.2rem }
+.duel-hint span { max-width: 44rem; text-wrap: pretty }
+.duel-end { text-align: center; padding: .4rem 0 }
+.duel-end strong { display: block; font: 700 clamp(1.7rem, 3vw, 2.4rem)/1.1 Cormorant, Georgia, serif; color: #ffe0a3 }
+.duel-end .row { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .6rem }
+.duel-end .action { width: auto; min-width: 11rem; margin: 0; padding: .7rem 1.3rem; font-size: 1.2rem }
+#duel-news { position: absolute; z-index: 5; left: 50%; top: .7rem; transform: translateX(-50%); width: max-content; max-width: min(34rem, calc(100% - 1.4rem)); padding: .7rem 1.1rem; background: #4a1a17f5; border: 1px solid #e08a76; font: 1.05rem/1.4 Jost, sans-serif; color: #ffe6dc; text-align: center; box-shadow: 0 6px 22px #000b }
+.duel-page:not([hidden]) ~ #duel-news { top: auto; bottom: 1.2rem }
+#duel-news.is-good { background: #10321ff5; border-color: #7fd39f; color: #eafff1 }
+@media (max-width: 900px) { .duel-moves { grid-template-columns: repeat(3, minmax(0,1fr)) } .duel-moves button { grid-template-columns: 1.5rem 1fr; justify-items: start; min-height: 3rem; padding: .3rem .45rem; font-size: 1.02rem; text-align: left; column-gap: .4rem } .duel-moves svg { width: 1.5rem; height: 1.5rem } .duel-moves small { display: none } }
+@media (max-width: 700px) {
+  #duel .board-bar .board-swap { font-size: 1.05rem }
+  #duel-arena { gap: .35rem; padding: .5rem .5rem max(.5rem, env(safe-area-inset-bottom)) }
+  .fighter, .fighter.is-right { grid-template-columns: 3.3rem minmax(0,1fr); gap: .1rem .5rem; align-items: start }
+  .fighter.is-right { grid-template-columns: minmax(0,1fr) 3.3rem }
+  .fighter .face { grid-row: 1 / 3 !important; width: 3.3rem }
+  .fighter .face .crest { width: 1.2rem; height: 1.5rem; right: -.35rem; bottom: -.35rem } .fighter.is-right .face .crest { left: -.35rem }
+  .fighter strong { font-size: 1.08rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+  .fighter .from { font-size: .9rem }
+  .fighter .life, .fighter .states { grid-column: 1 / -1 !important }
+  .life { height: 1.35rem; margin-top: .25rem }
+  .states span { font-size: .86rem; padding: .05rem .35rem }
+  .duel-log { padding: .5rem .75rem }
+  .duel-hint { min-height: 3.4rem; font-size: .95rem; gap: .5rem; line-height: 1.25 }
+  .duel-hint .action { min-width: 6.8rem; padding: .5rem .6rem; font-size: 1.1rem }
+  .duel-turn { margin: .25rem 0; font-size: 1rem }
+  .duel-moves { gap: .3rem }
+  .duel-moves button { grid-template-columns: 1fr; justify-items: center; align-content: center; text-align: center; gap: .15rem; min-height: 3.2rem; padding: .25rem .1rem; font-size: 1.04rem }
+  .duel-moves svg { width: 1.3rem; height: 1.3rem }
+  .die { width: 2.1rem; height: 2.3rem } .duel-roll { gap: .4rem; font-size: .95rem }
+  .duel-option { grid-template-columns: 2.6rem 1fr auto; padding: .6rem .8rem; gap: .1rem .7rem } .duel-option strong { font-size: 1.3rem }
+}
+@media (max-width: 700px) and (max-height: 720px) { .duel-info { display: none } #duel-arena { grid-template-rows: auto minmax(0,1fr) auto } .fighter .states { min-height: 0 } .fighter .from { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden } .duel-moves button { min-height: 2.75rem } .duel-hint { min-height: 2.7rem; margin-top: .25rem } #duel .board-bar { min-height: 3rem } }
+@media (min-width: 701px) and (max-height: 640px) { .duel-moves button { min-height: 2.6rem } .fighter .face { width: 4rem } .duel-hint { min-height: 2.6rem } }
+@media (prefers-reduced-motion: reduce) { .die.is-rolling svg, .duel-wait, .fighter.is-hurt .face { animation: none } }
 #board-window { overflow: clip }
 #board.is-placing .token { opacity: .3 }
 @media (max-width: 700px) { #board:has(#board-card:not([hidden])) #board-news { top: 4rem; bottom: auto } }
@@ -2920,6 +3054,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <symbol id="road-spy" viewBox="0 0 24 24"><path d="M12 2.200c4.300 0 6.800 3.400 6.800 8 0 1.700-.3 3-.9 4.200 2 1.200 3.300 3.300 3.600 6.900h-19c.3-3.600 1.600-5.700 3.600-6.900-.6-1.200-.9-2.500-.9-4.200 0-4.600 2.500-8 6.800-8Z"/><path d="M7.700 10.300q4.300-2.600 8.600 0-.2 5.200-4.300 6.400-4.100-1.200-4.300-6.400Z" fill="#0a111d"/><path d="M9 11.300l2.200.9m3.800-.9-2.200.9" stroke="#ffd98a" stroke-width="1.300" stroke-linecap="round"/></symbol>
       <symbol id="post-vigia" viewBox="0 0 40 40" stroke="#2b1c10" stroke-linejoin="round" stroke-linecap="round"><path d="M12 37 15 17h10l3 20M13.500 28h13M14.500 22l11 12M25.500 22l-11 12" fill="none" stroke-width="2"/><path d="M10 17h20v-6H10Z" fill="#c99a5c" stroke-width="1.400"/><path d="M8 11 20 3l12 8Z" fill="#8c2a22" stroke-width="1.400"/><path d="M16 14.200q4-3 8 0-4 3-8 0Z" fill="#fff3d0" stroke-width=".9"/><circle cx="20" cy="14.200" r="1.200" fill="#2b1c10"/></symbol>
       <symbol id="post-campamento" viewBox="0 0 40 40" stroke="#2b1c10" stroke-linejoin="round" stroke-linecap="round"><path d="M20 7V3" fill="none" stroke-width="1.500"/><path d="M20 3.200q5-1.400 8 1-3.600 1.500-8 2.800z" fill="#b7211b" stroke-width=".9"/><path d="M20 7 36 33H4Z" fill="#eadcbb" stroke-width="1.600"/><path d="M20 7 36 33H25Z" fill="#b69a6e" stroke-width="1.200"/><path d="M20 15 25 33H15Z" fill="#33200f" stroke-width="1"/><path d="M2 34h36" stroke-width="2"/></symbol>
+      <symbol id="mv-atacar" viewBox="0 0 24 24"><path d="M20 3.500 9.500 14M20 3.500h-4L7.500 12M20 3.500v4L11.500 16M5 12.500l6.500 6.500M7.700 16.300 3.500 20.500"/></symbol>
+      <symbol id="mv-defender" viewBox="0 0 24 24"><path d="M12 3 4.500 5.500V11c0 5 3.200 8.300 7.500 10 4.300-1.700 7.500-5 7.500-10V5.500ZM12 6.500v11M8 11h8"/></symbol>
+      <symbol id="mv-esquivar" viewBox="0 0 24 24"><circle cx="15.500" cy="4.700" r="2"/><path d="M14.500 8.500 11 11l1.500 4-1 5.500M11 11 7.500 9.500M12.500 15l4 2 .5 3.500M14.500 8.500l2.500 3 3 .5M3 8h3M2.500 12h4M3 16h4.500"/></symbol>
+      <symbol id="mv-aguantar" viewBox="0 0 24 24"><path d="M7 11V7.500a1.500 1.500 0 0 1 3 0V6a1.500 1.500 0 0 1 3 0v1a1.500 1.500 0 0 1 3 0v1.500a1.500 1.500 0 0 1 3 0V13c0 4-2.500 7-6.500 7S6 17.500 6 14v-1.500A1.500 1.500 0 0 1 7.500 11H11a1.700 1.700 0 0 1 0 3.400H9.500M10 7.500V11M13 7v4M16 8.500V11M3.500 4 5 5.500M2.500 8.500h2"/></symbol>
+      <symbol id="mv-contra" viewBox="0 0 24 24"><path d="M4 8h11.500a4.500 4.500 0 0 1 0 9H8M7.500 4.500 4 8l3.500 3.500M11 13.500 7.500 17l3.500 3.500"/></symbol>
+      <symbol id="mv-especial" viewBox="0 0 24 24"><path d="m12 2.500 2.300 6.200 6.700.3-5.200 4.200 1.800 6.500L12 16l-5.600 3.700 1.800-6.500L3 9l6.700-.3Z"/></symbol>
+      <symbol id="mv-distraccion" viewBox="0 0 24 24"><path d="M2.500 12S6 6 12 6s9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6Z"/><circle cx="12" cy="12" r="2.700"/><path d="M12 2v1.500M5 4l1 1.300M19 4l-1 1.300"/></symbol>
+      <symbol id="mv-provocacion" viewBox="0 0 24 24"><path d="M12 21c-4 0-6.500-2.700-6.500-6.200 0-3 2-4.600 3-7 .6 1 .8 1.900.7 3C11.500 9 12.500 6 11.500 2.500c4 2 7 6.500 7 11.800C18.500 18 16 21 12 21Zm0 0c-1.700 0-2.700-1.200-2.700-2.800 0-1.700 1.500-2.700 2.200-4.200 1.700 1.200 3.200 2.500 3.200 4.200 0 1.600-1 2.800-2.700 2.800Z"/></symbol>
+      <symbol id="mv-seduccion" viewBox="0 0 24 24"><path d="M12 12c-3.500 0-5.500-2-5.500-5 1.700 0 2.500.4 3.300 1.200C10 5.700 11 4 12 3c1 1 2 2.700 2.200 5.200.8-.8 1.600-1.200 3.300-1.200 0 3-2 5-5.500 5ZM12 12v9.500M12 17.500c-1-2.300-2.700-3-5-3 .3 2.300 2.300 3.500 5 3ZM12 19.500c.8-1.800 2-2.600 4.200-2.700-.2 2-1.800 3.100-4.200 2.700Z"/></symbol>
+      <symbol id="die-20" viewBox="0 0 40 44"><path d="M20 1.500 38 11.500v21L20 42.500 2 32.500v-21Z" fill="var(--die,#8c1d18)" stroke="#f0cf8a" stroke-width="1.600" stroke-linejoin="round"/><path d="M20 1.500 9.500 28h21ZM2 11.500 9.500 28 20 42.500 30.500 28 38 11.500M2 32.500 9.500 28M38 32.500 30.500 28M2 11.500l18-10 18 10" fill="none" stroke="#f0cf8a" stroke-width=".9" stroke-linejoin="round" opacity=".75"/></symbol>
+      <symbol id="npc-helm" viewBox="0 0 60 60" fill="none" stroke="#e4c17d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 30C12 16 20 8 30 8s18 8 18 22l-3 16-15 7-15-7Z" fill="#24364a"/><path d="M30 8v14M30 30v23M14 30h12l4 4 4-4h12M20 38v6M25 40v6M35 40v6M40 38v6"/><path d="M30 8c0-4 5-6 10-4" stroke="#c9302a" stroke-width="3"/></symbol>
+      <symbol id="duel-key" viewBox="0 0 24 24"><circle cx="7.500" cy="8" r="4.300"/><path d="m10.700 11 9.300 9.300M17 17.300l2.300-2.300M14.300 14.600l1.900-1.900M7.500 8h.010"/></symbol>
       <symbol id="keep-sede" viewBox="0 0 40 36" stroke="#2b1c10" stroke-linejoin="round" stroke-linecap="round">
         <path d="M20 6V.8" fill="none" stroke-width="1.2"/><path d="M20 1q4-1 7 1-3 1.400-7 2.600z" fill="currentColor" stroke-width=".7"/>
         <path d="M4 34V15H3v-4h2.500v2h3v-2H11v4h-1v6h5V11h-1V6h3v2h2V6h2v2h2V6h3v5h-1v10h5v-6h-1v-4h2.500v2h3v-2H37v4h-1v19Z" fill="#eadcbb" stroke-width="1.200"/>
@@ -3258,6 +3404,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       </nav>
     </section>
   </div>
+
+  <section id="duel" aria-labelledby="duel-title" hidden>
+    <header class="board-bar">
+      <button id="leave-duel" class="board-back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7"/></svg><span>Volver</span></button>
+      <h2 id="duel-title" tabindex="-1">Duelo</h2>
+      <button id="duel-yield" class="board-swap" type="button" hidden>Rendirse</button>
+    </header>
+    <div id="duel-body">
+      <div id="duel-page" class="duel-page"></div>
+      <div id="duel-arena" hidden>
+        <div class="duel-sides" id="duel-sides"></div>
+        <p id="duel-info" class="duel-info"></p>
+        <div id="duel-log" class="duel-log" role="log" aria-label="Narración del duelo" tabindex="0"></div>
+        <div id="duel-dock" class="duel-dock">
+          <div class="duel-clock"><i id="duel-left"></i></div>
+          <p id="duel-turn" class="duel-turn" aria-live="polite"></p>
+          <div id="duel-moves" class="duel-moves" role="group" aria-label="Acciones"></div>
+          <div id="duel-hint" class="duel-hint"></div>
+        </div>
+      </div>
+      <p id="duel-news" role="status" hidden></p>
+    </div>
+  </section>
 
   <section id="board" aria-labelledby="board-title" data-zoom="lejos" hidden>
     <header class="board-bar">
@@ -4118,6 +4287,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <p><b>Guarnición y defensa.</b> En Mi gestión, toca un castillo y deja allí tropas, bestias y suministros: quedan apartados hasta que los retires. Después escribe cómo es el castillo y qué pones en cada entrada. La IA lo ordena, tú lo confirmas y puedes copiarlo para Discord. El enemigo no lo ve.</p>
           <p><b>Vigías y campamentos.</b> Cada casa puede poner 3 de cada uno en los caminos de sus tierras. El vigía avisa si un ejército va hacia un castillo cercano, cuántos son más o menos y cuándo llega. En el campamento dejas tropas y puede ir tu héroe.</p>
           <p><b>Espías.</b> Toca el castillo de otra casa y manda un espía. Si vuelve, cuenta parte de lo que hay. Si lo atrapan, allí solo sabrán de qué reino venía. <b>Pedidos.</b> Un rey puede pedir oro y tropas a sus vasallos, y ellos pueden negarse.</p>
+          <h3>Duelos</h3>
+          <p>En <b>Confrontación</b>, el botón <b>Duelo</b> tiene cinco caminos: practicar contra un NPC de 5 niveles, crear una sala, entrar con el código de otro jugador, mirar los duelos que se pelean ahora y leer las crónicas.</p>
+          <p>Cada turno los dos eligen a la vez, sin ver al otro, y tienen <b>60 segundos</b>. Si no eliges, tu héroe se defiende; a la tercera vez seguida pierde. Se tira un dado de 20 y se suma o resta tu atributo. La página decide qué pasa y la IA lo cuenta.</p>
+          <p>Atacar usa Fuerza o Destreza, la mejor. Defenderse, Fuerza. Esquivar, Destreza. Aguantar, Constitución. Contraatacar, Destreza e Inteligencia. Distracción, Inteligencia. Provocación, Carisma y Sabiduría. Seducción, Carisma, y solo entre héroes adultos. La <b>habilidad especial</b> es la de tu ficha y se usa cada 5 turnos.</p>
+          <p>Quien crea la sala elige: <b>Parejo</b>, todos en nivel 1 y con el mismo equipo, o <b>La canción de los héroes</b>, con el nivel y el equipo de cada uno. Se pelea sin bestias. Perder no quita oro, tropas ni equipo.</p>
           <h3>Alianzas y matrimonios</h3>
           <p>En <b>Estado del reino</b>, el líder de tu casa puede proponer una alianza a otra casa. Cada casa puede tener <b>3 aliados</b>: 2 por acuerdo y 1 por boda. Los aliados no se pueden invadir ni asaltar, y ni la alianza ni el matrimonio se rompen.</p>
           <p>Para casarte, elige la casa, busca a su héroe y pídele matrimonio. Si acepta, viaja a su reino y celebra la <b>boda</b>: dura 5 horas y los dos quedan ocupados. Al terminar, sus casas son familia. Solo se casan héroes de 18 años o más. También pueden ser de la misma casa, pero esa boda no trae una alianza nueva.</p>
@@ -6972,6 +7146,360 @@ function starterGear(heroId){
     ...(houseKingdom[heroHouseOf(heroId)]==='Valyria'?{armadura:'Armadura pseudo valyria'}:{armadura:rulers.has(heroId)?'Armadura de calidad 5':'Armadura de calidad 4'})};
 }
 const renamedBeasts={'Cría de kraken':'Calamar ancla'};
+// ===== Duelos =====
+// Cada turno los dos eligen sin ver al otro, tiran un d20 y la página decide. La IA solo lo cuenta.
+const duelRules={choose:60,special:5,misses:3,turns:40,names:60,...settings.duel,top:55};
+const duelMoves={
+  atacar:{name:'Atacar',attrs:['fuerza','destreza'],best:true,hint:'Golpe directo.'},
+  defender:{name:'Defenderse',attrs:['fuerza'],hint:'Bloquea. Si aguanta la guardia, casi no recibe daño.'},
+  esquivar:{name:'Esquivar',attrs:['destreza'],hint:'Evita todo el golpe o lo recibe entero. Si sale, ataca mejor después.'},
+  aguantar:{name:'Aguantar un golpe',attrs:['constitucion'],hint:'Recibe el golpe reducido y el siguiente ataque pega más.'},
+  contra:{name:'Contraatacar',attrs:['destreza','inteligencia'],hint:'Si el rival ataca y lo lee bien, le devuelve el golpe. Si no ataca, pierde el turno.'},
+  especial:{name:'Habilidad especial',attrs:[],hint:'La de tu héroe. Una vez cada '+duelRules.special+' turnos.'},
+  distraccion:{name:'Distracción',attrs:['inteligencia'],hint:'El rival tira peor en el próximo turno.'},
+  provocacion:{name:'Provocación',attrs:['carisma','sabiduria'],hint:'El rival se enfada: en el próximo turno se cubre mal y recibe más daño.'},
+  seduccion:{name:'Seducción',attrs:['carisma'],hint:'El rival baja la guardia: en el próximo turno pega la mitad.'}
+};
+const between=(n,low,high)=>Math.max(low,Math.min(high,n));
+const duelMod=value=>Math.floor((value-10)/2);
+// Con dos atributos cuenta el promedio.
+const attrMod=(attrs,keys,best=false)=>duelMod(best?Math.max(...keys.map(k=>attrs[k])):Math.floor(keys.reduce((n,k)=>n+attrs[k],0)/keys.length));
+// Estados: qué se lee en pantalla.
+const duelStates={torpe:'Desequilibrado',impulso:'Con impulso',expuesto:'Expuesto',provocado:'Provocado',duda:'Duda',veneno:'Envenenado',lento:'Piernas trabadas',desarmado:'Medio desarmado',furia:'Con furia',salvaje:'Sin guardia',guardia:'En guardia',raiz:'Plantado',advertido:'Prevenido'};
+// Habilidad de cada héroe: con qué tira, qué gana y qué arriesga. «act» dice cómo se resuelve.
+const duelSkills={
+  'arion-belaerys':{attrs:['destreza','inteligencia'],pro:'Si el rival ataca, lo esquiva y golpea a la vez, muy fuerte.',con:'Si lo lee mal, recibe el golpe de lleno.',act:()=>({type:'guardia',style:'contra',bonus:4,riposte:1.75,takes:1.5,idle:'espera'})},
+  'vhaella-belaerys':{attrs:['destreza'],pro:'Se escabulle y dispara en movimiento: evita el golpe y hiere.',con:'Si le han trabado las piernas o la provocaron, falla mucho más.',act:me=>({type:'guardia',style:'esquiva',bonus:hasFx(me,'lento','provocado','torpe')?-4:4,shot:.95})},
+  'vaelor-belaerys':{attrs:['destreza','sabiduria'],pro:'Si el rival está ocupado atacando o hablando, entra por el flanco.',con:'Si el rival se está cubriendo, no encuentra el hueco.',act:(me,foe,his)=>his.type==='guardia'?{type:'golpe',bonus:-3,mult:1}:{type:'golpe',bonus:5,mult:1.5}},
+  'samael-i-targaryen':{attrs:['fuerza'],pro:'Rompe la guardia: de nada sirve cubrirse, y el rival queda expuesto.',con:'Si lo esquivan, queda abierto.',act:(me,foe,his)=>({type:'golpe',bonus:3,mult:1.25,pierce:['bloqueo','aguante'],hit:[['rival','expuesto',30,1]],miss:[['yo','expuesto',35,1]]})},
+  'jaenara-targaryen':{attrs:['sabiduria'],pro:'Corrige a tiempo: se quita los males, se repone un poco y tira mejor.',con:'No hace daño ese turno.',act:()=>({type:'calma',heal:16,clean:true,soak:.6,gain:[['yo','impulso',4,2]]})},
+  'maelor-velaryon':{attrs:['fuerza','sabiduria'],pro:'Retrocede, y si el rival avanza lo recibe con todo el hacha.',con:'Si el rival no muerde el anzuelo, gasta la habilidad en vano.',act:()=>({type:'guardia',style:'contra',bonus:5,riposte:1.9,takes:1.15,idle:'gasta'})},
+  'perzyx-blackfyre':{attrs:['destreza','inteligencia'],pro:'Repite contra el rival la habilidad que ya le vio usar.',con:'Si aún no la ha visto, o depende de venenos, animales o armas raras, solo es un buen golpe.',act:(me,foe,his,d)=>{const seen=foe.shown && duelSkills[foe.hero];return seen && !seen.own && foe.hero!==me.hero?{...seen.act(me,foe,his,d),copied:true}:{type:'golpe',bonus:3,mult:1.3};}},
+  'vaegon-bolton':{attrs:['destreza'],pro:'Si hiere, se enciende y pega más durante 3 turnos.',con:'Mientras persigue, se cubre peor.',act:(me,foe)=>({type:'golpe',bonus:foe.hp<100?3:0,mult:1.1,hit:[['yo','furia',25,3],['yo','salvaje',3,3]]})},
+  'rek-sai-bolton':{attrs:['destreza','constitucion'],pro:'Pelea con frenesí: pega mucho más durante 3 turnos, sobre todo si está herido.',con:'No se cubre: recibe más daño y casi no puede defenderse.',act:me=>({type:'golpe',bonus:2,mult:1.1,gain:[['yo','furia',me.hp<=60?50:30,3],['yo','salvaje',6,3]]})},
+  'darian-bolton':{attrs:['carisma','sabiduria'],pro:'Su dulzura hace dudar al rival, y ella aprovecha para clavar a Espina.',con:'Cada vez que la repite, funciona peor.',act:me=>({type:'truco',bonus:4-5*me.uses,shot:1,fx:[['rival','duda',50,1],['rival','torpe',3,1]]})},
+  'brandon-i-tully':{attrs:['sabiduria','constitucion'],pro:'Cansa a su presa: cuanto más dura la pelea, más fuerte golpea.',con:'Al principio casi no sirve.',act:(me,foe,his,d)=>({type:'golpe',bonus:Math.min(6,Math.floor(d.turn/2)-1),mult:Math.min(1.8,1+.07*d.turn),hit:[['rival','torpe',2,2]]})},
+  'ellyn-tully':{attrs:['destreza'],pro:'Si falla la primera flecha, corrige el pulso y la segunda sale mejor.',con:'Si falla las dos, el orgullo la desconcentra.',act:()=>({type:'golpe',bonus:1,mult:1.3,again:5,miss:[['yo','torpe',4,1]]})},
+  'celia-tully':{attrs:['destreza','inteligencia'],pro:'Clava la flecha delante del rival y lo frena en seco.',con:'Protege más de lo que hiere, y luego queda peor cubierta.',act:()=>({type:'guardia',style:'bloqueo',bonus:6,shot:.45,win:[['rival','lento',5,2],['rival','torpe',3,1]],after:[['yo','salvaje',2,1]]})},
+  'dragna-hoare':{attrs:['fuerza','constitucion'],pro:'Quien la ataca lo paga: siempre responde con el hacha.',con:'No evita la herida.',act:()=>({type:'guardia',style:'aguante',bonus:2,riposte:1.45,sure:true,idle:'espera'})},
+  'garrell-greyjoy':{attrs:['constitucion'],when:me=>me.hp<=45,pro:'Cuando cualquiera estaría acabado, se levanta, se repone y pega mucho más.',con:'Solo con 45 % de vida o menos, y ya no se defiende.',act:()=>({type:'golpe',bonus:3,mult:1.2,heal:24,gain:[['yo','furia',30,3],['yo','salvaje',6,3]]})},
+  'august-arryn':{attrs:['destreza','carisma'],own:true,pro:'Napolitano se lanza a la cara del rival y August entra con la espada.',con:'Contra un rival bien cubierto, el halcón no llega.',act:(me,foe,his)=>({type:'golpe',bonus:his.style==='bloqueo'?-3:4,mult:1.25,hit:[['rival','torpe',3,1]]})},
+  'rylandd-reyne':{attrs:['fuerza','carisma'],pro:'Se cubre tras el escudo y prepara un solo golpe con todo para el turno siguiente.',con:'Si le rompen la guardia, pierde la calma y ese golpe.',act:()=>({type:'guardia',style:'bloqueo',bonus:5,idle:'carga',win:[['yo','impulso',5,1],['yo','furia',80,1]]})},
+  'margaret-reyne':{attrs:['inteligencia','carisma'],own:true,pro:'Ya había comprado a alguien: el rival nota la copa y la correa floja.',con:'Si descubren el soborno, el rival queda prevenido.',act:me=>({type:'truco',bonus:3-4*me.uses,fx:[['rival','veneno',7,3],['rival','torpe',3,2]],fail:[['rival','advertido',3,1]]})},
+  'nartex-lannister':{attrs:['inteligencia'],pro:'Le cierra las salidas: durante 3 turnos el rival esquiva y se cubre peor.',con:'Si el plan se le cae, se queda sin saber qué hacer.',act:()=>({type:'truco',bonus:2,shot:.55,fx:[['rival','lento',5,3],['rival','expuesto',20,3]],fail:[['yo','torpe',4,1]]})},
+  'arlet-lannister':{attrs:['destreza','carisma'],pro:'Si le sale, es el golpe más fuerte de todos.',con:'Si falla, queda totalmente expuesto.',act:()=>({type:'golpe',bonus:-1,mult:2.1,miss:[['yo','expuesto',60,1],['yo','torpe',3,1]]})},
+  'jared-serrett':{attrs:['inteligencia','destreza'],pro:'Deja un hueco a propósito: si el rival ataca, esquiva y cobra.',con:'Si calcula mal, el golpe se lo lleva él.',act:()=>({type:'guardia',style:'contra',bonus:4,riposte:1.55,takes:1.35,idle:'espera',win:[['yo','impulso',2,1]]})},
+  'gareth-gardener':{attrs:['constitucion'],pro:'Se planta: durante 3 turnos recibe mucho menos daño y nada le quita la postura.',con:'No puede esquivar ni perseguir, y pega un poco menos.',act:()=>({type:'calma',clean:true,soak:.5,gain:[['yo','raiz',42,3]]})},
+  'ceryse-gardener':{attrs:['carisma','inteligencia'],own:true,pro:'Su perro muerde la bota del rival y no lo suelta.',con:'Mientras el perro está ocupado, ella se cubre peor.',act:()=>({type:'truco',bonus:5,shot:.6,fx:[['rival','lento',5,2],['rival','torpe',4,2]],after:[['yo','salvaje',2,2]]})},
+  'lucian-hightower':{attrs:['destreza','constitucion'],pro:'Desvía en el último instante golpes que parecían certeros, y sigue en guardia.',con:'Es defensa pura: no hiere a nadie.',act:()=>({type:'guardia',style:'bloqueo',bonus:9,idle:'carga',win:[['yo','guardia',35,2],['yo','impulso',4,2]]})},
+  'boros-durrandon':{attrs:['fuerza','constitucion'],pro:'Aguanta sin retroceder y responde con un hachazo que derriba.',con:'Siempre le cuesta una herida.',act:(me,foe,his)=>his.type==='golpe'?{type:'guardia',style:'aguante',bonus:3,riposte:1.6,sure:true}:{type:'golpe',bonus:2,mult:1.25,cost:6}},
+  'isabella-durrandon':{attrs:['destreza','sabiduria'],pro:'Amaga, se mete en la guardia y clava la daga en el hueco de la armadura.',con:'Quien ya le vio el truco no cae tan fácil.',act:me=>({type:'golpe',bonus:4-5*me.uses,mult:1.45,pierce:['bloqueo','aguante']})},
+  'tyene-nymeros-martell':{attrs:['destreza','inteligencia'],own:true,pro:'El veneno le adormece las piernas: 3 turnos casi sin poder esquivar.',con:'Solo funciona si logra cortar piel.',act:()=>({type:'golpe',bonus:2,mult:1,hit:[['rival','lento',6,3],['rival','torpe',3,2]]})},
+  'danica-dayne-nymeros-martell':{attrs:['destreza','carisma'],own:true,pro:'Enreda al rival con el látigo, lo saca de su postura y entra con la daga.',con:'Si el rival es más fuerte y aguanta el tirón, la arrastra a ella.',act:(me,foe)=>({type:'golpe',bonus:3,mult:1.3,hit:[['rival','torpe',3,1],['rival','expuesto',15,1]],miss:foe.attrs.fuerza-me.attrs.fuerza>=4?[['yo','desarmado',30,1],['yo','torpe',3,1]]:[]})},
+  'aella-dayne':{attrs:['inteligencia','destreza'],own:true,pro:'Un corte basta: el veneno le baja la vida durante 4 turnos.',con:'El corte es pequeño, y contra un rival bien cubierto cuesta encontrar la junta.',act:(me,foe,his)=>({type:'golpe',bonus:his.style==='bloqueo'?-2:4,mult:.6,hit:[['rival','veneno',7,4],['rival','torpe',2,2]]})},
+  'nymeria-dayne':{attrs:['sabiduria'],pro:'Sabe lo que el rival va a hacer y responde justo a eso.',con:'Si está desequilibrada o provocada, no lo ve bien.',act:(me,foe,his)=>{const bonus=hasFx(me,'torpe','provocado')?-4:3;return his.type==='golpe'?{type:'guardia',style:'contra',bonus,riposte:1.25,takes:1}:{type:'golpe',bonus,mult:1.3,pierce:['bloqueo','aguante','esquiva','contra']};}},
+  npc:{attrs:['fuerza','destreza'],best:true,pro:'Junta todas sus fuerzas en un golpe.',con:'Si falla, queda abierto.',act:()=>({type:'golpe',bonus:1,mult:1.5,miss:[['yo','expuesto',25,1]]})}
+};
+// Ajuste fino del daño para que los 30 ganen parecido en Parejo. Sale de simular miles de duelos.
+const duelPar={'arion-belaerys':1.08,'vhaella-belaerys':0.92,'vaelor-belaerys':0.89,'samael-i-targaryen':0.81,'jaenara-targaryen':1.07,'maelor-velaryon':1.26,'perzyx-blackfyre':1,'vaegon-bolton':1.04,'rek-sai-bolton':0.98,'darian-bolton':0.95,'brandon-i-tully':0.96,'ellyn-tully':0.71,'celia-tully':1.07,'dragna-hoare':1.06,'garrell-greyjoy':0.91,'august-arryn':0.85,'rylandd-reyne':1.5,'margaret-reyne':0.93,'nartex-lannister':1.15,'arlet-lannister':1.08,'jared-serrett':1.33,'gareth-gardener':1.27,'ceryse-gardener':1.25,'lucian-hightower':1.25,'boros-durrandon':0.85,'isabella-durrandon':0.87,'tyene-nymeros-martell':1.04,'danica-dayne-nymeros-martell':0.83,'aella-dayne':0.78,'nymeria-dayne':0.82};
+const skillName=side=>side.npc?'Golpe de maestro':findHero(side.hero)?.skill?.[0]||'Habilidad especial';
+// Rivales de práctica: del que apenas sabe agarrar la espada al que adivina lo que vas a hacer.
+const duelNpcs=[
+  {name:'Recluta',title:'Nivel 1 · Apenas sabe sostener la espada',attr:9,bonus:-3,wit:0},
+  {name:'Guardia',title:'Nivel 2 · Conoce lo básico',attr:11,bonus:-1,wit:.3},
+  {name:'Caballero errante',title:'Nivel 3 · Ha ganado sus duelos',attr:13,bonus:0,wit:.55},
+  {name:'Campeón de torneos',title:'Nivel 4 · Lee a su rival',attr:14,bonus:2,wit:.8},
+  {name:'Leyenda del acero',title:'Nivel 5 · No perdona un error',attr:16,bonus:3,wit:1}
+];
+const duelModes={parejo:'Parejo',cancion:'La canción de los héroes'};
+const duelPlaces=['el patio de armas de un castillo','la arena de un torneo, ya sin público','un claro del bosque, junto al camino','la orilla de un río, sobre la grava','las ruinas de un septo sin techo','un muelle vacío al amanecer','la plaza de una aldea, con las puertas cerradas','una loma seca sobre el campamento'];
+function hasFx(side,...ids){return side.fx.some(f=>ids.includes(f.id));}
+const fxSum=(side,id)=>side.fx.filter(f=>f.id===id).reduce((n,f)=>n+f.n,0);
+const duelist=(heroId,game,mode)=>{
+  const hero=findHero(heroId), stats=progressAt(game||{xp:0}), song=mode==='cancion';
+  const attrs={...hero.attrs};
+  if(song)for(const key of stats.breaks)attrs[key]++;
+  // En Parejo todos son nivel 1 con el mismo equipo.
+  const worn=game?.equipped||{};
+  return {hero:heroId,name:hero.name,house:hero.house,attrs,level:song?stats.level:1,weapon:song?worn.arma||'':'',armor:song?worn.armadura||'':'',
+    hp:100,fx:[],wait:0,uses:0,shown:false,missed:0,last:null,streak:0,pick:null,edge:0,force:1,par:duelPar[heroId]||1};
+};
+function duelNpc(level){
+  const kind=duelNpcs[level-1], attrs=Object.fromEntries(Object.keys(attributes).map(key=>[key,kind.attr]));
+  return {hero:null,npc:level,name:kind.name,house:null,attrs,level:1,weapon:'',armor:'',hp:100,fx:[],wait:0,uses:0,shown:false,missed:0,last:null,streak:0,pick:null,edge:kind.bonus,force:1};
+}
+// En «La canción de los héroes» el nivel mueve los dados y el equipo mueve el daño, sin llegar a decidirlo solo.
+function weighSides([a,b]){
+  for(const [me,foe] of [[a,b],[b,a]]){
+    if(me.npc || foe.npc)continue;
+    const level=(20+me.level)/(20+foe.level), steel=(100+gearPercent(me.weapon))/(100+gearPercent(foe.armor)), base=(100+gearPercent(foe.weapon))/(100+gearPercent(me.armor));
+    me.edge=between(Math.round((me.level-foe.level)/6),-5,5);
+    me.force=between(Math.sqrt(level)*Math.sqrt(steel/base),.7,1.45);
+  }
+}
+function newDuel({mode,sides,place=duelPlaces[0]}){
+  weighSides(sides);
+  return {mode,sides,place,turn:0,log:[],over:null};
+}
+const adultDuel=d=>d.sides.every(s=>s.npc || grownUp(s.hero));
+// Por qué no se puede usar un botón ahora. Vacío si se puede.
+function duelBlock(d,index,move){
+  const me=d.sides[index];
+  if(typeof move!=='string' || !Object.hasOwn(duelMoves,move))return 'Elige una acción.';
+  if(move==='seduccion' && (!me.hero && !me.npc || !adultDuel(d)))return 'Solo entre héroes de 18 años o más.';
+  if(move==='especial'){
+    if(me.wait>0)return me.wait===1?'Vuelve en 1 turno.':'Vuelve en '+me.wait+' turnos.';
+    const skill=duelSkills[me.hero]||duelSkills.npc;
+    if(skill.when && !skill.when(me))return 'Todavía no: '+skill.con.split(',')[0].toLowerCase()+'.';
+  }
+  return '';
+}
+const guardStyles={defender:{type:'guardia',style:'bloqueo',bonus:6},esquivar:{type:'guardia',style:'esquiva',bonus:6},aguantar:{type:'guardia',style:'aguante',bonus:0},contra:{type:'guardia',style:'contra',bonus:3,riposte:1.35,takes:1.1}};
+const trickKinds={distraccion:[['rival','torpe',5,2],['yo','impulso',3,1]],provocacion:[['rival','provocado',35,2],['yo','impulso',2,1]],seduccion:[['rival','duda',45,2],['yo','impulso',2,1]]};
+const plainAct=move=>move==='atacar'?{type:'golpe',bonus:0,mult:1}:guardStyles[move]?{...guardStyles[move]}:{type:'truco',bonus:0,fx:trickKinds[move]};
+function duelActs(d){
+  const [a,b]=d.sides, first=side=>side.pick==='especial'?{type:'golpe'}:plainAct(side.pick);
+  // Las habilidades que miran al rival ven lo que él eligió, no su habilidad.
+  const act=(me,foe)=>me.pick!=='especial'?plainAct(me.pick):{special:true,...(duelSkills[me.hero]||duelSkills.npc).act(me,foe,foe.pick==='especial'?{type:peek(foe,me,d),style:''}:first(foe),d)};
+  return [act(a,b),act(b,a)];
+}
+// Tipo de la habilidad del rival, para no llamarse una a otra sin fin.
+function peek(side,other,d){return (duelSkills[side.hero]||duelSkills.npc).act(side,other,{type:'golpe',style:''},d).type;}
+function sideMod(me,act){
+  const skill=duelSkills[me.hero]||duelSkills.npc;
+  return me.pick==='especial'?attrMod(me.attrs,skill.attrs,skill.best):attrMod(me.attrs,duelMoves[me.pick].attrs,duelMoves[me.pick].best);
+}
+function duelTurn(d,roll){
+  const die=()=>1+Math.min(19,Math.floor(roll()*20)), sides=d.sides, acts=duelActs(d), beats=[];
+  const res=sides.map((me,i)=>{
+    const act=acts[i], repeat=me.last===me.pick && me.pick!=='especial'?Math.min(6,2*me.streak):0;
+    let mod=sideMod(me,act)+me.edge+(act.bonus||0)-fxSum(me,'torpe')+fxSum(me,'advertido')-repeat;
+    if(act.type!=='guardia')mod+=fxSum(me,'impulso');
+    else mod-=fxSum(me,'salvaje')+(hasFx(me,'provocado')?5:0);
+    if(act.style==='esquiva')mod-=fxSum(me,'lento')+(hasFx(me,'raiz')?8:0);
+    if(act.style==='contra')mod-=Math.ceil(fxSum(me,'lento')/2);
+    const n=die();
+    return {die:n,mod,total:n+mod,hurt:0,heal:0,gains:[],how:''};
+  });
+  const gain=(i,list=[])=>{for(const [who,id,n,t] of list)res[who==='yo'?i:1-i].gains.push({id,n,t});};
+  // Se salva por ágil o por duro, lo que mejor tenga.
+  const guardOf=side=>9+Math.max(duelMod(side.attrs.destreza),duelMod(side.attrs.constitucion))-(hasFx(side,'provocado')?3:0)-(hasFx(side,'expuesto')?2:0);
+  // Cuánto quita un golpe que entra.
+  const blow=(i,mult,margin,crit)=>{
+    const me=sides[i], foe=sides[1-i];
+    let hurt=(26+Math.min(12,Math.max(0,margin))*.85)*mult*me.force*(me.par||1)*(crit?1.5:1)*fooled[i];
+    // A partir del turno 12 el cansancio abre las guardias y el duelo se decide.
+    hurt*=1+.05*Math.max(0,d.turn-11);
+    hurt*=1+fxSum(me,'furia')/100;
+    if(hasFx(me,'duda'))hurt*=.55;
+    hurt*=1-Math.min(60,fxSum(me,'desarmado'))/100;
+    if(hasFx(me,'raiz'))hurt*=.85;
+    hurt*=1+Math.min(70,fxSum(foe,'expuesto'))/100;
+    if(hasFx(foe,'provocado'))hurt*=1.35;
+    if(hasFx(foe,'salvaje'))hurt*=1.12;
+    hurt*=1-Math.min(60,fxSum(foe,'guardia')+fxSum(foe,'raiz'))/100;
+    return Math.max(1,hurt);
+  };
+  const land=(i,hurt,how,extra={})=>{res[1-i].hurt+=hurt;beats.push({who:i,how,hurt:Math.round(hurt),...extra});};
+  const swing=(i,act,r,again=false)=>{
+    const j=1-i, his=acts[j], other=res[j], crit=r.die===20, flop=r.die===1, style=his.type==='guardia' && !(act.pierce||[]).includes(his.style)?his.style:'';
+    const miss=how=>{
+      if(act.again && !again){
+        const n=die(), next={...r,die:n,total:n+r.mod+act.again};
+        beats.push({who:i,how:'corrige'});r.die2=n;
+        return swing(i,{...act,again:0},next,true);
+      }
+      beats.push({who:i,how});r.how='falla';gain(i,act.miss);
+      if(flop)gain(i,[['yo','expuesto',20,1]]);
+    };
+    const soak=his.soak||1;
+    if(flop)return miss('pifia');
+    if(!style){
+      const wall=guardOf(sides[j]), pierced=his.type==='guardia' && !crit;
+      if(!crit && r.total<wall)return miss('falla');
+      land(i,blow(i,act.mult*soak,r.total-wall,crit),crit?'perfecto':'acierta',pierced?{pierced:his.style}:{});r.how='acierta';gain(i,act.hit);
+      return;
+    }
+    const diff=r.total-other.total, saved=other.die===20;
+    if(style==='aguante'){
+      const share=saved?.1:other.die===1?1:other.total>=16?.15:other.total>=10?.32:.5;
+      land(i,blow(i,act.mult*share,6,crit),'aguantado');r.how='acierta';other.how='aguanta';
+      gain(i,act.hit);
+      if(!his.riposte)gain(j,[['yo','impulso',4,1],['yo','furia',45,1]]);
+      return;
+    }
+    const through=!saved && (crit || other.die===1 || diff>0);
+    if(style==='bloqueo'){
+      if(through){land(i,blow(i,act.mult*.6,diff,crit),'rompe');r.how='acierta';other.how='cede';gain(i,act.hit);}
+      else{miss('bloqueado');other.how='bloquea';gain(j,[['yo','impulso',3,1]]);if(!his.special)gain(j,[['rival','torpe',2,1]]);gain(j,his.win);}
+      return;
+    }
+    if(style==='esquiva'){
+      if(through){land(i,blow(i,act.mult,diff,crit),crit?'perfecto':'alcanza');r.how='acierta';other.how='cede';gain(i,act.hit);}
+      else{miss('esquivado');other.how='esquiva';gain(j,[['yo','impulso',4,1],['yo','furia',20,1]]);gain(j,his.win);}
+      return;
+    }
+    // Contraataque: o lo lee, o lo paga.
+    if(through){land(i,blow(i,act.mult*(his.takes||1),diff,crit),'sorprende');r.how='acierta';other.how='cede';gain(i,act.hit);}
+    else{miss('leido');other.how='contraataca';land(j,blow(j,his.riposte,-diff,saved),'devuelve');gain(j,his.win);}
+  };
+  // Los trucos van primero: si salen, el golpe del rival de este mismo turno también pierde fuerza.
+  const fooled=[1,1];
+  for(const i of [0,1]){
+    const act=acts[i], r=res[i], foe=sides[1-i];
+    if(act.type!=='truco')continue;
+    const will=9+duelMod(foe.attrs.sabiduria)+fxSum(foe,'advertido')+(sides[i].tricks?.[sides[i].pick]||0), done=r.die===20 || (r.die!==1 && r.total>=will);
+    r.how=done?'convence':'falla';
+    beats.push({who:i,how:done?'convence':'no cuela'});
+    if(done){
+      fooled[1-i]=.45;
+      gain(i,(act.fx||[]).map(([w,id,n,t])=>[w,id,n,r.die===20?t+1:t]));
+    }else{gain(i,act.fail);if(r.die===1)gain(i,[['yo','expuesto',20,1]]);}
+  }
+  for(const i of [0,1]){
+    const act=acts[i], r=res[i];
+    if(act.heal)r.heal+=act.heal;
+    if(act.cost)r.hurt+=act.cost;
+    if(act.type==='golpe')swing(i,act,r);
+  }
+  for(const i of [0,1]){
+    const act=acts[i], r=res[i], his=acts[1-i], foe=sides[1-i];
+    if(act.type==='truco' && act.shot && r.how==='convence')land(i,blow(i,act.shot,2,false),'aprovecha');
+    if(act.type==='guardia'){
+      const hit=his.type==='golpe';
+      if(hit && act.riposte && act.sure && r.die!==1)land(i,blow(i,act.riposte,3,r.die===20),'responde');
+      if(!hit){
+        r.how=act.idle==='carga'?'prepara':'espera';beats.push({who:i,how:r.how});
+        if(act.idle==='carga')gain(i,act.win);
+        if(!act.special && act.style!=='contra'){r.heal+=8;gain(i,[['yo','impulso',2,1]]);}
+        if(act.idle==='espera')r.keep=true;
+      }
+      if(act.shot && r.how!=='cede' && r.die!==1){
+        const wall=guardOf(foe);
+        if(r.total>=wall || r.die===20)land(i,blow(i,act.shot,r.total-wall,r.die===20),'dispara');
+      }
+    }
+    if(act.type==='calma'){r.how='se repone';beats.push({who:i,how:act.heal?'repone':'planta'});}
+    gain(i,act.gain);gain(i,act.after);
+  }
+  // Lo que duraba un turno se acaba; lo nuevo empieza en el siguiente.
+  const before=sides.map(s=>s.hp), raw=[0,0];
+  sides.forEach((me,i)=>{
+    const act=acts[i], r=res[i], poison=fxSum(me,'veneno');
+    if(poison && !act.clean){r.poison=poison;beats.push({who:1-i,how:'veneno',hurt:poison});}
+    // Nadie cae de un solo golpe estando entero.
+    r.hurt=Math.min(duelRules.top,r.hurt);
+    raw[i]=me.hp+r.heal-r.hurt-(act.clean?0:poison);
+    me.hp=Math.max(0,Math.min(100,Math.round(raw[i])));
+    if(raw[i]>0 && me.hp<1)me.hp=1;
+    const rooted=hasFx(me,'raiz') || r.gains.some(g=>g.id==='raiz'), bad=['torpe','expuesto','lento','provocado','duda'];
+    me.fx=(act.clean?me.fx.filter(f=>!bad.includes(f.id) && f.id!=='veneno'):me.fx).map(f=>({...f,t:f.t-1})).filter(f=>f.t>0);
+    for(const g of r.gains){
+      if(rooted && bad.includes(g.id))continue;
+      const same=me.fx.find(f=>f.id===g.id);
+      if(same){same.t=Math.max(same.t,g.t);same.n=Math.max(same.n,g.n);}else me.fx.push({...g});
+    }
+    me.streak=me.last===me.pick?me.streak+1:1;me.last=me.pick;
+    if(me.pick==='especial'){me.shown=true;if(!r.keep){me.uses++;me.wait=duelRules.special-1;}}
+    else if(me.wait>0)me.wait--;
+    // Un truco que ya se vio cuesta más cada vez.
+    if(acts[i].type==='truco' && me.pick!=='especial')me.tricks={...me.tricks,[me.pick]:(me.tricks?.[me.pick]||0)+1};
+  });
+  d.turn++;
+  const entry={n:d.turn,sides:sides.map((me,i)=>({move:me.pick,die:res[i].die,die2:res[i].die2,mod:res[i].mod,total:res[i].total,how:res[i].how,lost:Math.max(0,before[i]-me.hp),won:Math.max(0,me.hp-before[i]),hp:me.hp,...(acts[i].copied?{copied:true}:{})})),beats,text:null,author:''};
+  d.log.push(entry);
+  for(const me of sides){me.pick=null;}
+  const [a,b]=sides;
+  if(a.hp<=0 || b.hp<=0)d.over={winner:a.hp<=0 && b.hp<=0?(raw[0]===raw[1]?null:raw[0]>raw[1]?0:1):a.hp>0?0:1,why:'vida'};
+  else if(d.turn>=duelRules.turns)d.over={winner:a.hp===b.hp?null:a.hp>b.hp?0:1,why:'turnos'};
+  return entry;
+}
+// Cuánto vale cada estado, en puntos de vida, para quien lo lleva.
+const fxWorth={impulso:1.2,furia:.15,guardia:.13,raiz:.12,advertido:.8,torpe:-1.3,expuesto:-.16,provocado:-.22,duda:-.15,veneno:-1,lento:-.5,salvaje:-.6,desarmado:-.15};
+const sideWorth=s=>s.hp+s.fx.reduce((n,f)=>n+fxWorth[f.id]*f.n*f.t,0);
+// El rival de práctica prueba mentalmente varias salidas y, según su nivel, acierta más o menos.
+function npcPick(d,index,roll){
+  const me=d.sides[index], foe=d.sides[1-index], wit=duelNpcs[me.npc-1].wit, mine=Object.keys(duelMoves).filter(m=>!duelBlock(d,index,m)), any=list=>list[Math.min(list.length-1,Math.floor(roll()*list.length))];
+  if(roll()>=wit)return roll()<.45?'atacar':any(mine);
+  const his=Object.keys(duelMoves).filter(m=>!duelBlock(d,1-index,m)), habit=d.log.map(t=>t.sides[1-index].move).filter(m=>his.includes(m)).slice(-6);
+  let best=mine[0], top=-Infinity;
+  for(const move of mine){
+    let sum=0;
+    for(let k=0;k<14;k++){
+      const copy=structuredClone({...d,log:[]});
+      copy.sides[index].pick=move;
+      copy.sides[1-index].pick=habit.length && roll()<.55?any(habit):roll()<.35?'atacar':any(his);
+      duelTurn(copy,roll);
+      sum+=sideWorth(copy.sides[index])-sideWorth(copy.sides[1-index])+(copy.over?.winner===index?30:copy.over?.winner===1-index?-30:0);
+    }
+    if(sum>top){top=sum;best=move;}
+  }
+  return best;
+}
+// ----- Lo que pasó, en palabras. Sirve a la IA como hechos y a la página si la IA no está.
+const duelHarm=n=>n<=0?'apenas un roce':n<8?'un roce':n<18?'una herida leve':n<30?'una herida':n<44?'una herida seria':'un golpe tremendo';
+const duelHealth=hp=>hp>=88?'casi sin daño':hp>=62?'con algunos golpes encima':hp>=38?'con heridas y cansancio':hp>=16?'muy mal':hp>0?'a punto de caer':'fuera de combate, ya no puede seguir';
+const duelWords={
+  acierta:['{A} atacó y acertó: {h} para {B}.','{A} encontró el hueco y le dejó a {B} {h}.','El acero de {A} llegó a su sitio: {h} para {B}.'],
+  perfecto:['{A} clavó un golpe perfecto: {h} para {B}.','A {A} le salió el golpe que todos sueñan: {h} para {B}.'],
+  falla:['{A} atacó y falló.','El golpe de {A} solo cortó el aire.','{A} lanzó el golpe y {B} ya no estaba allí.'],
+  pifia:['{A} atacó muy mal y perdió el equilibrio.','A {A} le falló el pie en el peor momento y quedó al descubierto.'],
+  bloqueado:['{A} atacó, pero {B} lo bloqueó.','{B} puso la guardia a tiempo y el golpe de {A} murió ahí.'],
+  esquivado:['{A} atacó, pero {B} lo esquivó.','{B} se apartó por un dedo y el golpe de {A} pasó de largo.'],
+  leido:['{A} atacó, pero {B} le leyó el golpe.','{B} vio venir el golpe de {A} antes de que saliera.'],
+  rompe:['{A} le rompió la guardia a {B}: {h}.','{B} se cubrió, pero la fuerza de {A} pudo más: {h}.'],
+  alcanza:['{B} quiso esquivar, pero {A} lo alcanzó igual: {h}.','{B} se movió tarde y {A} le dejó {h}.'],
+  sorprende:['{B} quiso contraatacar, llegó tarde y recibió {h}.','{A} fue más rápido que el contraataque de {B}: {h}.'],
+  devuelve:['{A} devolvió el golpe: {h} para {B}.','{A} respondió en el mismo movimiento y le dejó a {B} {h}.'],
+  responde:['{A} respondió al momento: {h} para {B}.','Todavía con el golpe encima, {A} le cobró a {B} {h}.'],
+  aguantado:['{B} aguantó a pie firme el golpe de {A}: {h}.','{B} recibió el golpe de {A} sin dar un paso atrás: {h}.'],
+  distraccion:['{A} distrajo a {B}, que perdió el ritmo.','Un gesto de {A} bastó para que {B} mirara donde no debía.'],
+  provocacion:['{A} provocó a {B}, que perdió la calma.','Las palabras de {A} hicieron daño, y {B} empezó a pelear con rabia.'],
+  seduccion:['{A} logró que {B} dudara y bajara la guardia.','{A} sonrió, y {B} tardó un instante de más en volver a la pelea.'],
+  especial:['{A} usó su habilidad «{s}» y funcionó.'],
+  'no cuela':['{A} lo intentó con {m}, pero {B} no cayó.','{B} no hizo caso a {m} de {A}.'],
+  aprovecha:['{A} aprovechó el momento: {h} para {B}.'],
+  dispara:['{A} hirió a {B} sin dejar de moverse: {h}.'],
+  espera:['{A} esperó un golpe que no llegó.','{A} se quedó en guardia, pero nadie fue a buscar la pelea.'],
+  prepara:['{A} se cubrió y preparó el siguiente golpe.'],
+  repone:['{A} respiró hondo, se repuso y recuperó la calma.'],
+  planta:['{A} se plantó en el sitio. No hay quien lo mueva de ahí.'],
+  corrige:['{A} falló el primer intento y corrigió al momento.'],
+  veneno:['El veneno siguió debilitando a {B}.']
+};
+const tryWords={distraccion:'la distracción',provocacion:'la provocación',seduccion:'la seducción',especial:'su habilidad'};
+// En la pelea basta el nombre de pila.
+const callName=side=>side.npc?(side.name.startsWith('Leyenda')?'la ':'el ')+side.name.toLowerCase():side.name.split(' ')[0];
+const wholeName=side=>side.npc?callName(side):side.name;
+const upper=text=>text.replace(/^(—?)(\p{L})/u,(all,dash,c)=>dash+c.toUpperCase());
+function duelSentence(d,entry,beat,variant=0){
+  const me=d.sides[beat.who], foe=d.sides[1-beat.who], move=entry.sides[beat.who].move, key=beat.how==='convence'?move:beat.how, list=duelWords[key]||duelWords.especial;
+  return upper(list[variant%list.length].replaceAll('{A}',callName(me)).replaceAll('{B}',callName(foe)).replaceAll('{h}',duelHarm(beat.hurt||0)).replaceAll('{s}',skillName(me)).replaceAll('{m}',tryWords[move]||'eso').replaceAll(' a el ',' al ').replaceAll(' de el ',' del '));
+}
+// Hechos de un turno para la IA, sin cifras.
+function duelFacts(d,entry){
+  const lines=[], [a,b]=d.sides, chose=i=>{const s=d.sides[i], t=entry.sides[i], move=t.move;return upper(wholeName(s))+' eligió '+(move==='especial'?'su movimiento propio «'+skillName(s)+'»':duelMoves[move].name.toLowerCase())+(t.die===20?' y le salió perfecto':t.die===1?' y le salió fatal':'')+'.';};
+  lines.push(chose(0),chose(1),'LO QUE PASÓ, EN ESTE ORDEN:',...entry.beats.map(beat=>'- '+duelSentence(d,entry,beat)));
+  for(const s of d.sides){const bad=s.fx.filter(f=>['torpe','expuesto','provocado','duda','veneno','lento','desarmado'].includes(f.id)).map(f=>duelStates[f.id].toLowerCase());if(bad.length)lines.push(upper(wholeName(s))+' queda así: '+bad.join(', ')+'.');}
+  lines.push('CÓMO ESTÁN AHORA: '+d.sides.map((s,i)=>upper(wholeName(s))+', '+duelHealth(entry.sides[i].hp)).join('. ')+'.');
+  if(d.over && entry===d.log.at(-1))lines.push('EL DUELO TERMINA AQUÍ: '+duelEnd(d));
+  return lines.join('\n');
+}
+const duelEnd=d=>{
+  const {winner,why}=d.over, won=winner===null?null:d.sides[winner], lost=winner===null?null:d.sides[1-winner];
+  if(!won)return 'empate, ninguno pudo con el otro.';
+  return wholeName(won)+' gana'+({vida:': '+wholeName(lost)+' ya no puede seguir.',rinde:': '+wholeName(lost)+' se rinde.',ausente:': '+wholeName(lost)+' abandona el duelo.',turnos:' por aguantar mejor.'}[why]||'.');
+};
+// Texto de reserva: el mismo turno contado por la página.
+function duelText(d,entry){
+  if(!entry.n)return wholeName(d.sides[0])+' y '+wholeName(d.sides[1])+' se miden en '+d.place+'. Nadie dice nada. Los dos saben a qué vinieron.';
+  const text=entry.beats.map((beat,i)=>duelSentence(d,entry,beat,entry.n+i+beat.who)).join(' ');
+  return text+(d.over && entry===d.log.at(-1)?' '+duelEnd(d).replace(/^./,c=>c.toUpperCase()):'');
+}
+function duelSummary(d){
+  const hits=d.log.flatMap(e=>e.beats.filter(b=>b.hurt).map(b=>({...b,n:e.n,e}))), top=hits.sort((a,b)=>b.hurt-a.hurt)[0], turns=d.log.length;
+  return [wholeName(d.sides[0])+' y '+wholeName(d.sides[1])+' se midieron en '+d.place+'.',top?'El golpe más fuerte: '+duelSentence(d,top.e,top):'','El duelo duró '+turns+(turns===1?' turno: ':' turnos: ')+duelEnd(d)].filter(Boolean).join(' ');
+}
 // ===== Guarniciones, defensas, puestos y espías =====
 // Cada casa puede tener 3 vigías y 3 campamentos. Tardan una hora en estar listos.
 const postRules={vigia:3,campamento:3,hours:1,sight:90,...settings.posts};
@@ -7390,12 +7918,12 @@ function kingdomView(hero,rows,now=Date.now()){
       .map(m=>({hero:p.hero,load:loadList(m,p),person:m.person}))):[]
   };
 }
-return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
+return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
+const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={
@@ -11316,11 +11844,11 @@ get('#fight-hero').addEventListener('click',()=>player?accountHome():openAuth(fa
 const fights={
   guerra:{title:'Guerra',icon:'banner',text:'Desde aquí invades a otra casa. Tu ejército viaja, y la batalla se juega en Discord.',actions:[['Invadir una casa',()=>openLand()]]},
   saqueos:{title:'Saqueos',icon:'raider-axes',text:'Asalta a un grupo que vuelve con botín, o defiende tu aldea cuando lleguen los saqueadores.',
-    actions:[['Asaltar a un grupo que vuelve',()=>{renderRaids();showView('active');refreshAccount(true);}],['Defender mi aldea',()=>openHomeDefense()]]},
-  duelo:{title:'Duelo',icon:'swords',text:'Los duelos entre héroes todavía no están abiertos. Llegarán en una próxima actualización.',actions:[]}
+    actions:[['Asaltar a un grupo que vuelve',()=>{renderRaids();showView('active');refreshAccount(true);}],['Defender mi aldea',()=>openHomeDefense()]]}
 };
 for(const button of fightMenu.querySelectorAll('[data-fight]'))button.addEventListener('click',()=>{
   if(button.dataset.fight==='inventario')return showInventory();
+  if(button.dataset.fight==='duelo' && player)return openDuel();
   if(!player?.hero)return accountHome();
   const fight=fights[button.dataset.fight];
   sections.fight=[fight.title,fight.icon];
@@ -12577,6 +13105,360 @@ function showMine(on,castle=null){
   paintBoard();
   if(!castle)get('#board-title').focus({preventScroll:true});
 }
+// ===== Duelos =====
+const duelBox=get('#duel'), duelPage=get('#duel-page'), duelArena=get('#duel-arena'), duelLog=get('#duel-log'), duelHead=get('#duel-title');
+let duelNow=null, duelView='menu', duelTimer=0, duelLeft=0, duelLeftAt=0, duelChosen=null, duelBusy=false, duelDrawn='', duelLocal=null, duelMine=null, duelNewsTimer=0, duelArmed=false, duelTyping=0, duelRolling=0;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const goodStates=['impulso','furia','guardia','raiz','advertido'];
+function duelSay(text,good=false){
+  const news=get('#duel-news');
+  news.textContent=text;news.hidden=!text;news.classList.toggle('is-good',good);
+  clearTimeout(duelNewsTimer);
+  if(text)duelNewsTimer=setTimeout(()=>{news.hidden=true;},6000);
+}
+// ----- Pedidos al servidor. En la copia sin conexión solo existe la práctica.
+async function duelAsk(input){
+  if(soloLocal)return localDuel(input);
+  const res=await fetch('/api/duelo',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Expediciones':'1'},body:JSON.stringify(input)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw Object.assign(new Error(data.error||'No se pudo conectar. Inténtalo de nuevo.'),{status:res.status});
+  return data;
+}
+function localDuel(input){
+  const show=()=>{
+    const d=duelLocal, me=d.sides[0];
+    return {duel:{id:'local',rev:d.rev,kind:'npc',mode:'parejo',phase:d.over?'fin':'elige',you:0,left:null,watching:0,gone:[false,false],place:d.place,turn:d.turn,over:d.over,closing:d.closing||null,tale:null,intro:d.intro,
+      sides:d.sides.map(s=>({...s,ready:false})),log:d.log,pick:null,blocks:Object.fromEntries(Object.keys(duelMoves).map(m=>[m,duelBlock(d,0,m)]).filter(([,why])=>why))}};
+  };
+  if(input.op==='npc'){
+    duelLocal=newDuel({mode:'parejo',sides:[duelist(player.hero,null,'parejo'),duelNpc(input.level)],place:duelPlaces[Math.floor(Math.random()*duelPlaces.length)]});
+    duelLocal.rev=1;duelLocal.intro={text:duelText(duelLocal,{n:0}),author:''};
+    return show();
+  }
+  if(input.op==='mio')return {mine:duelLocal && !duelLocal.over?'local':null};
+  if(input.op==='ver' && duelLocal)return input.rev===duelLocal.rev?{same:true,left:null,watching:0,gone:[false,false]}:show();
+  if(input.op==='elegir' && duelLocal){
+    const why=duelBlock(duelLocal,0,input.move);
+    if(why)throw new Error(why);
+    duelLocal.sides[0].pick=input.move;duelLocal.sides[1].pick=npcPick(duelLocal,1,Math.random);
+    const entry=duelTurn(duelLocal,Math.random);entry.text=duelText(duelLocal,entry);duelLocal.rev++;
+    return show();
+  }
+  if(input.op==='rendir' && duelLocal){duelLocal.over={winner:1,why:'rinde'};duelLocal.closing=duelEnd(duelLocal).replace(/^./,c=>c.toUpperCase());duelLocal.rev++;return show();}
+  throw new Error('Los duelos entre jugadores solo funcionan en la página en línea.');
+}
+// ----- Pantallas del menú
+const duelBtn=(label,run,main=true)=>{const b=textNode('button',label,'action'+(main?'':' secondary'));b.type='button';b.addEventListener('click',run);return b;};
+function duelOption(icon,title,text,run,main=false,extra=''){
+  const item=document.createElement('li'), b=document.createElement('button');
+  b.type='button';b.className='duel-option'+(main?' is-main':'');
+  b.append(shopSymbol(icon),textNode('strong',title),textNode('small',text));
+  if(extra)b.append(textNode('em',extra));
+  b.addEventListener('click',run);item.append(b);return item;
+}
+function duelScreen(view,title,...nodes){
+  duelView=view;duelNow=view==='arena'?duelNow:null;duelChosen=null;duelArmed=false;
+  duelHead.textContent=title;
+  duelPage.hidden=false;duelArena.hidden=true;get('#duel-yield').hidden=true;
+  duelPage.replaceChildren(...nodes);duelPage.scrollTop=0;
+  duelHead.focus({preventScroll:true});
+}
+const duelList=items=>{const list=textNode('ul','','duel-options');list.append(...items);return list;};
+async function duelRun(job){
+  if(duelBusy)return;
+  duelBusy=true;duelSay('');
+  try{return await job();}
+  catch(e){duelSay(e.message);if(e.status===401)refreshAccount();}
+  finally{duelBusy=false;}
+}
+const enterDuel=data=>{if(data?.duel)takeDuel(data.duel);};
+function duelMenu(){
+  duelScreen('menu','Duelo');
+  const hero=findHero(player?.hero), list=[];
+  if(duelMine)list.push(duelOption('mv-atacar','Volver a tu duelo','Tienes una pelea en marcha.',()=>duelRun(async()=>enterDuel(await duelAsk({op:'ver',id:duelMine}))),true));
+  list.push(duelOption('npc-helm','Duelo contra NPC','Para practicar. Cinco niveles de dificultad.',duelLevels),
+    duelOption('swords','Crear lobby','Abre una sala y pásale el código a tu rival.',duelCreate),
+    duelOption('duel-key','Meter código','Entra a la sala que creó otro jugador.',duelJoin),
+    duelOption('mv-distraccion','Espectar','Mira los duelos que se están peleando ahora.',duelLive),
+    duelOption('book','Crónicas','Los duelos entre héroes que ya terminaron.',duelTales));
+  duelPage.replaceChildren(textNode('p',hero?'Peleas con '+hero.name+'. Los dos eligen a la vez, se tira un d20 y la IA lo cuenta.':'Elige un héroe para pelear. Mirar y leer se puede sin héroe.','small'),duelList(list));
+  duelAsk({op:'mio'}).then(({mine})=>{if(duelView==='menu' && mine!==duelMine){duelMine=mine;duelMenu();}}).catch(()=>{});
+}
+const needHero=()=>{if(player?.hero)return true;if(player)accountHome();else openAuth(false);return false;};
+function duelLevels(){
+  if(!needHero())return;
+  duelScreen('npc','Duelo contra NPC',textNode('p','Los dos pelean en nivel 1 y con el mismo equipo. No sale en las crónicas.','small'),
+    duelList(duelNpcs.map((npc,i)=>{const [level,text]=npc.title.split(' · ');return duelOption('npc-helm',npc.name,text+'.',()=>duelRun(async()=>enterDuel(await duelAsk({op:'npc',level:i+1}))),false,level);})));
+}
+function duelCreate(){
+  if(!needHero())return;
+  const texts={parejo:'Todos en nivel 1 y con el mismo equipo. Decide cómo peleas.',cancion:'Cada héroe con su nivel y su equipo de ahora mismo.'}, icons={parejo:'mv-defender',cancion:'mv-especial'};
+  duelScreen('crear','Crear lobby',textNode('p','Elige cómo se pelea. Después te doy el código para tu rival.','small'),
+    duelList(Object.entries(duelModes).map(([mode,name])=>duelOption(icons[mode],name,texts[mode],()=>duelRun(async()=>enterDuel(await duelAsk({op:'crear',mode})))))));
+}
+function duelJoin(){
+  if(!needHero())return;
+  const form=document.createElement('form'), field=document.createElement('input'), go=textNode('button','Entrar al duelo','action');
+  Object.assign(field,{id:'duel-join-code',className:'duel-code',maxLength:8,autocomplete:'off',spellcheck:false,autocapitalize:'characters'});
+  field.setAttribute('aria-label','Código de la sala');go.type='submit';
+  form.append(field,go);
+  form.addEventListener('submit',event=>{event.preventDefault();const code=field.value.trim();if(!code)return duelSay('Escribe el código que te pasaron.');duelRun(async()=>enterDuel(await duelAsk({op:'entrar',code})));});
+  duelScreen('entrar','Meter código',textNode('p','Escribe el código que te pasó quien creó la sala. El duelo empieza en cuanto entras.','small'),form);
+  field.focus();
+}
+const heroFace=(id,cls='')=>{const img=document.createElement('img'), hero=findHero(id);img.src=hero?.image||'';img.alt='';img.className=cls;img.style.objectPosition=hero?.focus||'';return img;};
+function duelMatch(sides,text,run,winner=undefined){
+  const item=document.createElement('li'), b=document.createElement('button');
+  b.type='button';b.className='duel-match';
+  const side=(s,i)=>{const span=document.createElement('span');span.append(heroFace(s.hero,winner===1-i?'is-out':''),textNode('strong',findHero(s.hero)?.name||s.name));return span;};
+  b.append(side(sides[0],0),textNode('b','contra'),side(sides[1],1),textNode('small',text));
+  b.addEventListener('click',run);item.append(b);return item;
+}
+async function duelLive(quiet=false){
+  if(quiet!==true)duelScreen('lista','Espectar',textNode('p','Buscando duelos…','small'));
+  try{
+    const {duels}=await duelAsk({op:'lista'});
+    if(duelView!=='lista')return;
+    duelPage.replaceChildren(textNode('p',duels.length?'Toca un duelo para mirarlo.':'Ahora mismo nadie está peleando. Esta lista se actualiza sola.','small'),
+      duelList(duels.map(d=>duelMatch(d.sides,duelModes[d.mode]+' · Turno '+(d.turn+1)+' · Vida '+d.sides.map(s=>s.hp+' %').join(' y ')+(d.watching?' · '+d.watching+' mirando':''),()=>duelRun(async()=>enterDuel(await duelAsk({op:'ver',id:d.id})))))));
+  }catch(e){if(duelView==='lista')duelPage.replaceChildren(textNode('p',e.message,'small'));}
+}
+const duelResult=(over,sides)=>over.winner===null?'Empate':'Ganó '+sides[over.winner].name+({rinde:' por rendición',ausente:' por abandono'}[over.why]||'');
+async function duelTales(){
+  duelScreen('cronicas','Crónicas de duelo',textNode('p','Abriendo las crónicas…','small'));
+  try{
+    const {tales}=await duelAsk({op:'cronicas'});
+    if(duelView!=='cronicas')return;
+    duelPage.replaceChildren(textNode('p',tales.length?'Solo los duelos entre héroes. Toca uno para leerlo.':'Todavía no hay duelos terminados entre héroes.','small'),
+      duelList(tales.map(t=>duelMatch(t.sides,duelResult(t.over,t.sides)+' · '+t.turns+(t.turns===1?' turno':' turnos')+' · '+dates.format(t.at),()=>duelTale(t.id),t.over.winner===null?undefined:t.over.winner))));
+  }catch(e){if(duelView==='cronicas')duelPage.replaceChildren(textNode('p',e.message,'small'));}
+}
+async function duelTale(id){
+  duelScreen('cronica','Crónicas de duelo',textNode('p','Abriendo la crónica…','small'));
+  try{
+    const {tale:t}=await duelAsk({op:'cronica',id});
+    if(duelView!=='cronica')return;
+    const whole=document.createElement('details');
+    whole.append(textNode('summary','Leer la pelea entera'),textNode('p',t.intro?.text||'','duel-tale'),...t.log.map(e=>textNode('p',e.text,'duel-tale')),...(t.closing?[textNode('p',t.closing,'duel-tale')]:[]));
+    duelPage.replaceChildren(textNode('h3',t.tale.title||t.sides.map(s=>s.name).join(' contra ')),
+      textNode('p',duelResult(t.over,t.sides)+' · '+duelModes[t.mode]+' · '+t.turns+(t.turns===1?' turno':' turnos')+' · '+dates.format(t.at),'small'),
+      ...t.tale.body.split(/\n+/).map(text=>textNode('p',text,'duel-tale')),...(t.tale.writing?[textNode('p','La IA todavía está escribiendo la crónica completa.','small')]:[]),whole,duelBtn('Volver a las crónicas',duelTales,false));
+  }catch(e){if(duelView==='cronica')duelPage.replaceChildren(textNode('p',e.message,'small'),duelBtn('Volver a las crónicas',duelTales,false));}
+}
+// ----- La sala y la pelea
+function takeDuel(duel){
+  duelNow=duel;duelLeft=duel.left;duelLeftAt=performance.now();
+  if(duel.you>=0)duelMine=duel.phase==='fin'?null:duel.id;
+  if(duel.phase==='espera'){if(duelView!=='sala')duelRoom();}
+  else{
+    if(duelView!=='arena'){duelView='arena';duelDrawn='';duelChosen=null;duelArmed=false;duelLog.replaceChildren();duelPage.hidden=true;duelArena.hidden=false;duelHead.textContent=duel.you>=0?'Duelo':'Espectando';get('#duel-sides').replaceChildren();duelHead.focus({preventScroll:true});}
+    drawDuel();
+  }
+  pollDuel();
+}
+function duelRoom(){
+  const {code,mode}=duelNow, copy=duelBtn('Copiar código',async()=>{const done=await copyText(code);duelSay(done?'Código copiado. Pásaselo a tu rival.':'No se pudo copiar. Escríbelo a mano.',done);});
+  const keep=duelNow;
+  duelScreen('sala','Tu sala',textNode('h3',duelModes[mode]),textNode('p','Pásale este código a tu rival. Lo escribe en Duelo, en «Meter código».','small'),textNode('strong',code,'duel-code'),copy,
+    textNode('div','','duel-wait'),textNode('p','Esperando a tu rival. El duelo empieza en cuanto entre.','small'),
+    duelBtn('Cerrar la sala',()=>duelRun(async()=>{await duelAsk({op:'cancelar',id:keep.id});duelMine=null;duelMenu();}),false));
+  duelNow=keep;
+}
+function pollDuel(){
+  clearTimeout(duelTimer);
+  if(duelBox.hidden || soloLocal)return;
+  const wait=duelView==='sala'?2500:duelView==='arena'?(duelNow?.phase==='fin'?(duelNow.tale?.writing?5000:0):duelNow?.you>=0?1700:2500):duelView==='lista'?6000:0;
+  if(wait)duelTimer=setTimeout(checkDuel,document.hidden?wait*2:wait);
+}
+async function checkDuel(){
+  if(duelView==='lista'){await duelLive(true);return pollDuel();}
+  const id=duelNow?.id, rev=duelNow?.rev;
+  if(!id || duelBusy)return pollDuel();
+  try{
+    const data=await duelAsk({op:'ver',id,rev});
+    if(duelNow?.id!==id)return;
+    // Una respuesta vieja no pisa lo que ya llegó por otro lado.
+    if(duelNow.rev!==rev)return pollDuel();
+    if(data.same){
+      duelLeft=data.left;duelLeftAt=performance.now();
+      if(duelNow.watching!==data.watching || String(duelNow.gone)!==String(data.gone)){Object.assign(duelNow,{watching:data.watching,gone:data.gone});if(duelView==='arena')drawDuel();}
+    }else return takeDuel(data.duel);
+  }catch(e){
+    if(e.status===404 && duelNow?.id===id && duelNow.phase!=='fin'){duelMine=null;const lobby=duelView==='sala';duelMenu();duelSay(lobby?'La sala se cerró porque nadie entró.':'El duelo se cerró porque los dos dejaron de jugar.');return;}
+  }
+  pollDuel();
+}
+function fighterCard(side,i){
+  const card=textNode('div','','fighter'+(i?' is-right':'')), face=textNode('div','','face'), life=textNode('div','','life');
+  if(side.npc)face.append(shopSymbol('npc-helm'));else{face.append(heroFace(side.hero));const crest=crestOf(side.house);crest.setAttribute('class','crest');face.append(crest);}
+  life.setAttribute('role','img');life.append(textNode('i','','loss'),textNode('i','','left'),textNode('span',''));
+  card.append(face,textNode('strong',side.name),textNode('span','','from'),life,textNode('div','','states'));
+  return card;
+}
+function drawDuel(){
+  const d=duelNow, cards=get('#duel-sides'), mine=d.you>=0?d.sides[d.you]:null;
+  if(!cards.children.length)cards.append(...d.sides.map(fighterCard));
+  const rolled=drawLog(d);
+  if(rolled)duelRolling=performance.now()+950;
+  const rest=duelRolling-performance.now(), later=job=>rest>0?setTimeout(()=>{if(duelNow===d && duelView==='arena')job();},rest):job();
+  // Los dados ruedan primero; la vida y el resultado cambian cuando se detienen.
+  later(()=>d.sides.forEach((s,i)=>{
+    const card=cards.children[i], life=card.querySelector('.life'), before=Number(card.dataset.hp??100);
+    card.dataset.hp=s.hp;
+    for(const bar of life.querySelectorAll('i'))bar.style.transform='scaleX('+s.hp/100+')';
+    life.dataset.mood=s.hp>55?'alto':s.hp>25?'medio':'bajo';life.lastChild.textContent=s.hp+' %';life.setAttribute('aria-label','Vida de '+s.name+': '+s.hp+' %');
+    card.querySelector('.from').textContent=(s.npc?'Rival de práctica · Nivel '+s.npc:'Casa '+s.house)+(d.mode==='cancion'?' · Nivel '+s.level:'')+(i===d.you?' · Tú':'');
+    if(s.hp<before && !calm()){card.classList.remove('is-hurt');void card.offsetWidth;card.classList.add('is-hurt');}
+    card.classList.toggle('is-down',s.hp<=0);
+    card.querySelector('.states').replaceChildren(...s.fx.map(f=>textNode('span',duelStates[f.id]+(f.t>1?' · '+f.t:''),goodStates.includes(f.id)?'is-good':'')),
+      ...(d.phase==='elige' && s.ready?[textNode('span','Ya eligió','is-ready')]:[]),...(d.gone[i] && d.phase!=='fin' && !s.npc?[textNode('span','Sin conexión')]:[]));
+  }));
+  get('#duel-info').textContent=duelModes[d.mode]+' · '+d.place.replace(/^./,c=>c.toUpperCase())+(d.watching?' · '+d.watching+' mirando':'');
+  const yieldButton=get('#duel-yield');
+  yieldButton.hidden=d.you<0 || d.phase==='fin';yieldButton.textContent=duelArmed?'¿Seguro? Rendirse':'Rendirse';
+  if(d.phase==='fin')later(()=>drawDock(d,mine));else drawDock(d,mine);
+}
+// Cada turno: los dados arriba y el texto de la IA debajo.
+function drawLog(d){
+  const near=duelLog.scrollHeight-duelLog.scrollTop-duelLog.clientHeight<90 || !duelLog.children.length, first=!duelLog.children.length, last=d.log.at(-1)||d.intro;
+  let rolled=false;
+  const beat=(key,entry)=>{
+    let node=duelLog.querySelector('[data-beat="'+key+'"]');
+    const fresh=!node;
+    if(fresh){
+      node=textNode('div','','duel-beat');node.dataset.beat=key;
+      if(entry.sides){
+        const rolls=textNode('div','','duel-rolls');
+        if(!first && !calm())rolled=true;
+        rolls.append(rollCard(d,entry,0,first),textNode('b','Turno '+entry.n),rollCard(d,entry,1,first));node.append(rolls);
+      }
+      node.append(textNode('p',''));duelLog.append(node);
+    }
+    const p=node.lastChild;
+    if(entry.text){if(p.dataset.done!=='1'){p.dataset.done='1';p.className='';const whole=first && last!==entry, go=()=>typeOut(p,entry.text,whole);if(fresh && rolled && entry.sides){p.textContent='';setTimeout(go,950);}else go();}}
+    else if(!p.childNodes.length)p.append(textNode('span','La IA está narrando','duel-writing'));
+  };
+  if(d.intro)beat('0',d.intro);
+  for(const entry of d.log)beat(entry.n,entry);
+  if(d.closing)beat('fin',{text:d.closing});
+  if(near)duelLog.scrollTop=duelLog.scrollHeight;
+  return rolled;
+}
+const howWords={acierta:'Acierta',falla:'Falla',cede:'No le salió',bloquea:'Lo bloquea',esquiva:'Lo esquiva',contraataca:'Lo devuelve',aguanta:'Aguanta',convence:'Funciona',espera:'Nadie atacó',prepara:'Se prepara','se repone':'Se repone'};
+function rollCard(d,entry,i,still){
+  const t=entry.sides[i], box=textNode('div','','duel-roll'+(['falla','cede'].includes(t.how)?' is-bad':'')), die=textNode('div','','die'), tint=t.die===20?'is-top':t.die===1?'is-low':'', face=textNode('b',String(t.die)), text=document.createElement('div');
+  die.append(shopSymbol('die-20'),face);
+  text.append(textNode('span',t.move==='especial'?skillName(d.sides[i]):duelMoves[t.move].name),textNode('small',t.die+(t.mod<0?' − '+-t.mod:' + '+t.mod)+' = '+t.total+' · '+(howWords[t.how]||'')+(t.lost?' · −'+t.lost+' de vida':t.won?' · +'+t.won+' de vida':'')));
+  box.append(die,text);
+  if(still || calm()){if(tint)die.classList.add(tint);}
+  else{
+    // El dado gira un momento antes de mostrar lo que salió.
+    die.classList.add('is-rolling');text.style.visibility='hidden';
+    const spin=setInterval(()=>{face.textContent=String(1+Math.floor(Math.random()*20));},70);
+    setTimeout(()=>{clearInterval(spin);face.textContent=String(t.die);die.classList.remove('is-rolling');if(tint)die.classList.add(tint);text.style.visibility='';},900);
+  }
+  return box;
+}
+function typeOut(node,text,whole){
+  clearInterval(duelTyping);
+  for(const p of duelLog.querySelectorAll('p[data-full]')){p.textContent=p.dataset.full;p.removeAttribute('data-full');}
+  if(whole || calm()){node.textContent=text;return;}
+  let n=0;node.dataset.full=text;node.textContent='';
+  duelTyping=setInterval(()=>{
+    n+=3;node.textContent=text.slice(0,n);
+    if(duelLog.scrollHeight-duelLog.scrollTop-duelLog.clientHeight<90)duelLog.scrollTop=duelLog.scrollHeight;
+    if(n>=text.length){clearInterval(duelTyping);node.removeAttribute('data-full');}
+  },24);
+}
+const withAnd=list=>list.join(/^I/.test(list.at(-1))?' e ':' y ');
+const attrNames=keys=>keys.map(k=>attributes[k]?.name||attributes[k]||k);
+function moveInfo(d,move){
+  const me=d.sides[d.you], skill=duelSkills[me.hero]||duelSkills.npc;
+  if(move==='especial')return {name:skillName(me),attrs:attrNames(skill.attrs),hint:skill.pro+' Riesgo: '+skill.con.charAt(0).toLowerCase()+skill.con.slice(1)};
+  const m=duelMoves[move];
+  return {name:m.name,attrs:m.best?['Fuerza o Destreza']:attrNames(m.attrs),hint:m.hint};
+}
+function drawDock(d,mine){
+  const moves=get('#duel-moves'), hint=get('#duel-hint'), can=!!mine && d.phase==='elige' && !d.pick;
+  if(!can)duelChosen=null;
+  if(d.phase==='fin'){
+    const end=textNode('div','','duel-end'), row=textNode('div','','row');
+    end.append(textNode('strong',d.over.winner===null?'Empate':d.you<0?'Gana '+d.sides[d.over.winner].name:d.over.winner===d.you?'Victoria':'Derrota'));
+    if(d.kind==='npc')row.append(duelBtn('Otra vez',()=>{const level=d.sides[1].npc;duelRun(async()=>{const data=await duelAsk({op:'npc',level});duelView='';enterDuel(data);});}));
+    if(d.tale)row.append(duelBtn('Leer la crónica',()=>duelTale(d.id)));
+    row.append(duelBtn('Volver al menú',duelMenu,false));end.append(row);
+    moves.replaceChildren();get('#duel-turn').textContent='';hint.replaceChildren(end);get('#duel-left').style.transform='scaleX(0)';moves.dataset.stamp='';
+    return;
+  }
+  if(!mine){moves.replaceChildren();moves.dataset.stamp='';hint.textContent='Estás mirando. Los botones son solo de quienes pelean.';return duelTick();}
+  const stamp=JSON.stringify([d.id,d.turn,d.phase,d.pick,duelChosen,d.blocks]);
+  if(moves.dataset.stamp!==stamp){
+    moves.dataset.stamp=stamp;
+    const held=document.activeElement?.dataset?.move;
+    moves.replaceChildren(...Object.keys(duelMoves).map(move=>{
+      const info=moveInfo(d,move), b=document.createElement('button'), why=d.blocks?.[move];
+      b.type='button';b.dataset.move=move;b.disabled=!can || !!why;b.setAttribute('aria-pressed',String(duelChosen===move));
+      if(d.pick===move)b.classList.add('is-sent');
+      b.title=why||info.hint;
+      b.append(shopSymbol('mv-'+move),textNode('span',move==='aguantar'?'Aguantar':move==='contra'?'Contraatacar':move==='especial'?'Especial':info.name),textNode('small',move==='especial' && mine.wait?why:move==='seduccion' && why?'Solo adultos':withAnd(info.attrs)));
+      if(why && move==='especial' && mine.wait)b.lastChild.style.display='block';
+      b.addEventListener('click',()=>{if(duelChosen===move)return sendMove();duelChosen=move;drawDock(duelNow,mine);});
+      return b;
+    }));
+    if(held)moves.querySelector('[data-move="'+held+'"]')?.focus({preventScroll:true});
+    if(duelChosen){
+      const info=moveInfo(d,duelChosen);
+      hint.replaceChildren(textNode('span',info.name+' ('+withAnd(info.attrs)+'). '+info.hint),duelBtn('Confirmar',sendMove));
+    }else hint.replaceChildren(textNode('span',can?'Toca una acción para ver qué hace. El rival no ve lo que eliges.':d.pick?'Elegiste '+moveInfo(d,d.pick).name+'.':'Lee lo que pasó. Enseguida se abre el turno siguiente.'));
+  }
+  duelTick();
+}
+function duelTick(){
+  const d=duelNow;
+  if(!d || duelView!=='arena' || d.phase==='fin')return;
+  const line=get('#duel-turn'), bar=get('#duel-left');
+  if(d.phase==='narra'){line.textContent=d.log.length?'La IA está narrando el turno '+d.log.length+'…':'El duelo está por empezar…';bar.style.transform='scaleX(0)';return;}
+  const left=duelLeft===null?null:Math.max(0,duelLeft-(performance.now()-duelLeftAt));
+  bar.style.transform='scaleX('+(left===null?1:Math.min(1,left/(duelRules.choose*1000)))+')';
+  const clock=left===null?'':' · 0:'+String(Math.min(60,Math.ceil(left/1000))).padStart(2,'0').replace('60','59');
+  line.textContent=(d.you<0?'Turno '+(d.turn+1)+'. Los dos están eligiendo':d.pick?'Turno '+(d.turn+1)+'. Esperando a tu rival':'Turno '+(d.turn+1)+'. Elige tu acción')+clock;
+}
+function sendMove(){
+  const move=duelChosen, d=duelNow;
+  if(!move || !d || d.pick)return;
+  duelRun(async()=>{const data=await duelAsk({op:'elegir',id:d.id,turn:d.turn,move});duelChosen=null;enterDuel(data);}).then(()=>{if(duelNow && duelView==='arena')drawDuel();});
+}
+function openDuel(){
+  if(panel.open)panel.close();
+  home.hidden=true;duelBox.hidden=false;
+  duelMenu();pollDuel();
+}
+function hideDuel(){
+  clearTimeout(duelTimer);clearInterval(duelTyping);
+  duelNow=null;duelView='menu';duelBox.hidden=true;home.hidden=false;
+  fightMenu.querySelector('[data-fight=duelo]')?.focus({preventScroll:true});
+}
+function duelBack(){
+  if(duelView==='menu')return hideDuel();
+  if(duelView==='cronica')return duelTales();
+  if(duelView==='arena' && duelNow?.you<0)return duelLive();
+  if(duelView==='arena' && duelNow?.phase!=='fin'){duelMenu();return duelSay('El duelo sigue. Si no eliges a tiempo, tu héroe se defiende solo.');}
+  duelMenu();
+}
+get('#leave-duel').addEventListener('click',duelBack);
+get('#duel-yield').addEventListener('click',()=>{
+  if(!duelArmed){duelArmed=true;get('#duel-yield').textContent='¿Seguro? Rendirse';setTimeout(()=>{duelArmed=false;if(duelNow && duelNow.phase!=='fin')get('#duel-yield').textContent='Rendirse';},4000);return;}
+  duelArmed=false;const id=duelNow?.id;
+  duelRun(async()=>enterDuel(await duelAsk({op:'rendir',id})));
+});
+document.addEventListener('keydown',event=>{
+  if(duelBox.hidden || panel.open || event.target.matches?.('input'))return;
+  if(event.key==='Escape'){event.preventDefault();return duelBack();}
+  const n=Number(event.key);
+  if(duelView==='arena' && n>=1 && n<=9)get('#duel-moves').children[n-1]?.click();
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden && !duelBox.hidden)checkDuel();});
+setInterval(()=>{if(!duelBox.hidden && !document.hidden)duelTick();},250);
 function openBoard(){
   if(panel.open)panel.close();
   home.hidden=true;board.hidden=false;
@@ -12987,6 +13869,7 @@ async function refreshAccount(loud=false) {
     if (!same && old && !staff) {
       if (!atlas.hidden) hideAtlas();
       if (!board.hidden) hideBoard();
+      if (!duelBox.hidden) hideDuel();
       if (player) accountHome(); else openAuth(false);
       accountError(sessionMessage);
     } else if(!get('#limit').hidden && changed) {

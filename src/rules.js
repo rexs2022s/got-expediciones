@@ -2644,6 +2644,360 @@ function starterGear(heroId){
     ...(houseKingdom[heroHouseOf(heroId)]==='Valyria'?{armadura:'Armadura pseudo valyria'}:{armadura:rulers.has(heroId)?'Armadura de calidad 5':'Armadura de calidad 4'})};
 }
 const renamedBeasts={'Cría de kraken':'Calamar ancla'};
+// ===== Duelos =====
+// Cada turno los dos eligen sin ver al otro, tiran un d20 y la página decide. La IA solo lo cuenta.
+const duelRules={choose:60,special:5,misses:3,turns:40,names:60,...settings.duel,top:55};
+const duelMoves={
+  atacar:{name:'Atacar',attrs:['fuerza','destreza'],best:true,hint:'Golpe directo.'},
+  defender:{name:'Defenderse',attrs:['fuerza'],hint:'Bloquea. Si aguanta la guardia, casi no recibe daño.'},
+  esquivar:{name:'Esquivar',attrs:['destreza'],hint:'Evita todo el golpe o lo recibe entero. Si sale, ataca mejor después.'},
+  aguantar:{name:'Aguantar un golpe',attrs:['constitucion'],hint:'Recibe el golpe reducido y el siguiente ataque pega más.'},
+  contra:{name:'Contraatacar',attrs:['destreza','inteligencia'],hint:'Si el rival ataca y lo lee bien, le devuelve el golpe. Si no ataca, pierde el turno.'},
+  especial:{name:'Habilidad especial',attrs:[],hint:'La de tu héroe. Una vez cada '+duelRules.special+' turnos.'},
+  distraccion:{name:'Distracción',attrs:['inteligencia'],hint:'El rival tira peor en el próximo turno.'},
+  provocacion:{name:'Provocación',attrs:['carisma','sabiduria'],hint:'El rival se enfada: en el próximo turno se cubre mal y recibe más daño.'},
+  seduccion:{name:'Seducción',attrs:['carisma'],hint:'El rival baja la guardia: en el próximo turno pega la mitad.'}
+};
+const between=(n,low,high)=>Math.max(low,Math.min(high,n));
+const duelMod=value=>Math.floor((value-10)/2);
+// Con dos atributos cuenta el promedio.
+const attrMod=(attrs,keys,best=false)=>duelMod(best?Math.max(...keys.map(k=>attrs[k])):Math.floor(keys.reduce((n,k)=>n+attrs[k],0)/keys.length));
+// Estados: qué se lee en pantalla.
+const duelStates={torpe:'Desequilibrado',impulso:'Con impulso',expuesto:'Expuesto',provocado:'Provocado',duda:'Duda',veneno:'Envenenado',lento:'Piernas trabadas',desarmado:'Medio desarmado',furia:'Con furia',salvaje:'Sin guardia',guardia:'En guardia',raiz:'Plantado',advertido:'Prevenido'};
+// Habilidad de cada héroe: con qué tira, qué gana y qué arriesga. «act» dice cómo se resuelve.
+const duelSkills={
+  'arion-belaerys':{attrs:['destreza','inteligencia'],pro:'Si el rival ataca, lo esquiva y golpea a la vez, muy fuerte.',con:'Si lo lee mal, recibe el golpe de lleno.',act:()=>({type:'guardia',style:'contra',bonus:4,riposte:1.75,takes:1.5,idle:'espera'})},
+  'vhaella-belaerys':{attrs:['destreza'],pro:'Se escabulle y dispara en movimiento: evita el golpe y hiere.',con:'Si le han trabado las piernas o la provocaron, falla mucho más.',act:me=>({type:'guardia',style:'esquiva',bonus:hasFx(me,'lento','provocado','torpe')?-4:4,shot:.95})},
+  'vaelor-belaerys':{attrs:['destreza','sabiduria'],pro:'Si el rival está ocupado atacando o hablando, entra por el flanco.',con:'Si el rival se está cubriendo, no encuentra el hueco.',act:(me,foe,his)=>his.type==='guardia'?{type:'golpe',bonus:-3,mult:1}:{type:'golpe',bonus:5,mult:1.5}},
+  'samael-i-targaryen':{attrs:['fuerza'],pro:'Rompe la guardia: de nada sirve cubrirse, y el rival queda expuesto.',con:'Si lo esquivan, queda abierto.',act:(me,foe,his)=>({type:'golpe',bonus:3,mult:1.25,pierce:['bloqueo','aguante'],hit:[['rival','expuesto',30,1]],miss:[['yo','expuesto',35,1]]})},
+  'jaenara-targaryen':{attrs:['sabiduria'],pro:'Corrige a tiempo: se quita los males, se repone un poco y tira mejor.',con:'No hace daño ese turno.',act:()=>({type:'calma',heal:16,clean:true,soak:.6,gain:[['yo','impulso',4,2]]})},
+  'maelor-velaryon':{attrs:['fuerza','sabiduria'],pro:'Retrocede, y si el rival avanza lo recibe con todo el hacha.',con:'Si el rival no muerde el anzuelo, gasta la habilidad en vano.',act:()=>({type:'guardia',style:'contra',bonus:5,riposte:1.9,takes:1.15,idle:'gasta'})},
+  'perzyx-blackfyre':{attrs:['destreza','inteligencia'],pro:'Repite contra el rival la habilidad que ya le vio usar.',con:'Si aún no la ha visto, o depende de venenos, animales o armas raras, solo es un buen golpe.',act:(me,foe,his,d)=>{const seen=foe.shown && duelSkills[foe.hero];return seen && !seen.own && foe.hero!==me.hero?{...seen.act(me,foe,his,d),copied:true}:{type:'golpe',bonus:3,mult:1.3};}},
+  'vaegon-bolton':{attrs:['destreza'],pro:'Si hiere, se enciende y pega más durante 3 turnos.',con:'Mientras persigue, se cubre peor.',act:(me,foe)=>({type:'golpe',bonus:foe.hp<100?3:0,mult:1.1,hit:[['yo','furia',25,3],['yo','salvaje',3,3]]})},
+  'rek-sai-bolton':{attrs:['destreza','constitucion'],pro:'Pelea con frenesí: pega mucho más durante 3 turnos, sobre todo si está herido.',con:'No se cubre: recibe más daño y casi no puede defenderse.',act:me=>({type:'golpe',bonus:2,mult:1.1,gain:[['yo','furia',me.hp<=60?50:30,3],['yo','salvaje',6,3]]})},
+  'darian-bolton':{attrs:['carisma','sabiduria'],pro:'Su dulzura hace dudar al rival, y ella aprovecha para clavar a Espina.',con:'Cada vez que la repite, funciona peor.',act:me=>({type:'truco',bonus:4-5*me.uses,shot:1,fx:[['rival','duda',50,1],['rival','torpe',3,1]]})},
+  'brandon-i-tully':{attrs:['sabiduria','constitucion'],pro:'Cansa a su presa: cuanto más dura la pelea, más fuerte golpea.',con:'Al principio casi no sirve.',act:(me,foe,his,d)=>({type:'golpe',bonus:Math.min(6,Math.floor(d.turn/2)-1),mult:Math.min(1.8,1+.07*d.turn),hit:[['rival','torpe',2,2]]})},
+  'ellyn-tully':{attrs:['destreza'],pro:'Si falla la primera flecha, corrige el pulso y la segunda sale mejor.',con:'Si falla las dos, el orgullo la desconcentra.',act:()=>({type:'golpe',bonus:1,mult:1.3,again:5,miss:[['yo','torpe',4,1]]})},
+  'celia-tully':{attrs:['destreza','inteligencia'],pro:'Clava la flecha delante del rival y lo frena en seco.',con:'Protege más de lo que hiere, y luego queda peor cubierta.',act:()=>({type:'guardia',style:'bloqueo',bonus:6,shot:.45,win:[['rival','lento',5,2],['rival','torpe',3,1]],after:[['yo','salvaje',2,1]]})},
+  'dragna-hoare':{attrs:['fuerza','constitucion'],pro:'Quien la ataca lo paga: siempre responde con el hacha.',con:'No evita la herida.',act:()=>({type:'guardia',style:'aguante',bonus:2,riposte:1.45,sure:true,idle:'espera'})},
+  'garrell-greyjoy':{attrs:['constitucion'],when:me=>me.hp<=45,pro:'Cuando cualquiera estaría acabado, se levanta, se repone y pega mucho más.',con:'Solo con 45 % de vida o menos, y ya no se defiende.',act:()=>({type:'golpe',bonus:3,mult:1.2,heal:24,gain:[['yo','furia',30,3],['yo','salvaje',6,3]]})},
+  'august-arryn':{attrs:['destreza','carisma'],own:true,pro:'Napolitano se lanza a la cara del rival y August entra con la espada.',con:'Contra un rival bien cubierto, el halcón no llega.',act:(me,foe,his)=>({type:'golpe',bonus:his.style==='bloqueo'?-3:4,mult:1.25,hit:[['rival','torpe',3,1]]})},
+  'rylandd-reyne':{attrs:['fuerza','carisma'],pro:'Se cubre tras el escudo y prepara un solo golpe con todo para el turno siguiente.',con:'Si le rompen la guardia, pierde la calma y ese golpe.',act:()=>({type:'guardia',style:'bloqueo',bonus:5,idle:'carga',win:[['yo','impulso',5,1],['yo','furia',80,1]]})},
+  'margaret-reyne':{attrs:['inteligencia','carisma'],own:true,pro:'Ya había comprado a alguien: el rival nota la copa y la correa floja.',con:'Si descubren el soborno, el rival queda prevenido.',act:me=>({type:'truco',bonus:3-4*me.uses,fx:[['rival','veneno',7,3],['rival','torpe',3,2]],fail:[['rival','advertido',3,1]]})},
+  'nartex-lannister':{attrs:['inteligencia'],pro:'Le cierra las salidas: durante 3 turnos el rival esquiva y se cubre peor.',con:'Si el plan se le cae, se queda sin saber qué hacer.',act:()=>({type:'truco',bonus:2,shot:.55,fx:[['rival','lento',5,3],['rival','expuesto',20,3]],fail:[['yo','torpe',4,1]]})},
+  'arlet-lannister':{attrs:['destreza','carisma'],pro:'Si le sale, es el golpe más fuerte de todos.',con:'Si falla, queda totalmente expuesto.',act:()=>({type:'golpe',bonus:-1,mult:2.1,miss:[['yo','expuesto',60,1],['yo','torpe',3,1]]})},
+  'jared-serrett':{attrs:['inteligencia','destreza'],pro:'Deja un hueco a propósito: si el rival ataca, esquiva y cobra.',con:'Si calcula mal, el golpe se lo lleva él.',act:()=>({type:'guardia',style:'contra',bonus:4,riposte:1.55,takes:1.35,idle:'espera',win:[['yo','impulso',2,1]]})},
+  'gareth-gardener':{attrs:['constitucion'],pro:'Se planta: durante 3 turnos recibe mucho menos daño y nada le quita la postura.',con:'No puede esquivar ni perseguir, y pega un poco menos.',act:()=>({type:'calma',clean:true,soak:.5,gain:[['yo','raiz',42,3]]})},
+  'ceryse-gardener':{attrs:['carisma','inteligencia'],own:true,pro:'Su perro muerde la bota del rival y no lo suelta.',con:'Mientras el perro está ocupado, ella se cubre peor.',act:()=>({type:'truco',bonus:5,shot:.6,fx:[['rival','lento',5,2],['rival','torpe',4,2]],after:[['yo','salvaje',2,2]]})},
+  'lucian-hightower':{attrs:['destreza','constitucion'],pro:'Desvía en el último instante golpes que parecían certeros, y sigue en guardia.',con:'Es defensa pura: no hiere a nadie.',act:()=>({type:'guardia',style:'bloqueo',bonus:9,idle:'carga',win:[['yo','guardia',35,2],['yo','impulso',4,2]]})},
+  'boros-durrandon':{attrs:['fuerza','constitucion'],pro:'Aguanta sin retroceder y responde con un hachazo que derriba.',con:'Siempre le cuesta una herida.',act:(me,foe,his)=>his.type==='golpe'?{type:'guardia',style:'aguante',bonus:3,riposte:1.6,sure:true}:{type:'golpe',bonus:2,mult:1.25,cost:6}},
+  'isabella-durrandon':{attrs:['destreza','sabiduria'],pro:'Amaga, se mete en la guardia y clava la daga en el hueco de la armadura.',con:'Quien ya le vio el truco no cae tan fácil.',act:me=>({type:'golpe',bonus:4-5*me.uses,mult:1.45,pierce:['bloqueo','aguante']})},
+  'tyene-nymeros-martell':{attrs:['destreza','inteligencia'],own:true,pro:'El veneno le adormece las piernas: 3 turnos casi sin poder esquivar.',con:'Solo funciona si logra cortar piel.',act:()=>({type:'golpe',bonus:2,mult:1,hit:[['rival','lento',6,3],['rival','torpe',3,2]]})},
+  'danica-dayne-nymeros-martell':{attrs:['destreza','carisma'],own:true,pro:'Enreda al rival con el látigo, lo saca de su postura y entra con la daga.',con:'Si el rival es más fuerte y aguanta el tirón, la arrastra a ella.',act:(me,foe)=>({type:'golpe',bonus:3,mult:1.3,hit:[['rival','torpe',3,1],['rival','expuesto',15,1]],miss:foe.attrs.fuerza-me.attrs.fuerza>=4?[['yo','desarmado',30,1],['yo','torpe',3,1]]:[]})},
+  'aella-dayne':{attrs:['inteligencia','destreza'],own:true,pro:'Un corte basta: el veneno le baja la vida durante 4 turnos.',con:'El corte es pequeño, y contra un rival bien cubierto cuesta encontrar la junta.',act:(me,foe,his)=>({type:'golpe',bonus:his.style==='bloqueo'?-2:4,mult:.6,hit:[['rival','veneno',7,4],['rival','torpe',2,2]]})},
+  'nymeria-dayne':{attrs:['sabiduria'],pro:'Sabe lo que el rival va a hacer y responde justo a eso.',con:'Si está desequilibrada o provocada, no lo ve bien.',act:(me,foe,his)=>{const bonus=hasFx(me,'torpe','provocado')?-4:3;return his.type==='golpe'?{type:'guardia',style:'contra',bonus,riposte:1.25,takes:1}:{type:'golpe',bonus,mult:1.3,pierce:['bloqueo','aguante','esquiva','contra']};}},
+  npc:{attrs:['fuerza','destreza'],best:true,pro:'Junta todas sus fuerzas en un golpe.',con:'Si falla, queda abierto.',act:()=>({type:'golpe',bonus:1,mult:1.5,miss:[['yo','expuesto',25,1]]})}
+};
+// Ajuste fino del daño para que los 30 ganen parecido en Parejo. Sale de simular miles de duelos.
+const duelPar={'arion-belaerys':1.08,'vhaella-belaerys':0.92,'vaelor-belaerys':0.89,'samael-i-targaryen':0.81,'jaenara-targaryen':1.07,'maelor-velaryon':1.26,'perzyx-blackfyre':1,'vaegon-bolton':1.04,'rek-sai-bolton':0.98,'darian-bolton':0.95,'brandon-i-tully':0.96,'ellyn-tully':0.71,'celia-tully':1.07,'dragna-hoare':1.06,'garrell-greyjoy':0.91,'august-arryn':0.85,'rylandd-reyne':1.5,'margaret-reyne':0.93,'nartex-lannister':1.15,'arlet-lannister':1.08,'jared-serrett':1.33,'gareth-gardener':1.27,'ceryse-gardener':1.25,'lucian-hightower':1.25,'boros-durrandon':0.85,'isabella-durrandon':0.87,'tyene-nymeros-martell':1.04,'danica-dayne-nymeros-martell':0.83,'aella-dayne':0.78,'nymeria-dayne':0.82};
+const skillName=side=>side.npc?'Golpe de maestro':findHero(side.hero)?.skill?.[0]||'Habilidad especial';
+// Rivales de práctica: del que apenas sabe agarrar la espada al que adivina lo que vas a hacer.
+const duelNpcs=[
+  {name:'Recluta',title:'Nivel 1 · Apenas sabe sostener la espada',attr:9,bonus:-3,wit:0},
+  {name:'Guardia',title:'Nivel 2 · Conoce lo básico',attr:11,bonus:-1,wit:.3},
+  {name:'Caballero errante',title:'Nivel 3 · Ha ganado sus duelos',attr:13,bonus:0,wit:.55},
+  {name:'Campeón de torneos',title:'Nivel 4 · Lee a su rival',attr:14,bonus:2,wit:.8},
+  {name:'Leyenda del acero',title:'Nivel 5 · No perdona un error',attr:16,bonus:3,wit:1}
+];
+const duelModes={parejo:'Parejo',cancion:'La canción de los héroes'};
+const duelPlaces=['el patio de armas de un castillo','la arena de un torneo, ya sin público','un claro del bosque, junto al camino','la orilla de un río, sobre la grava','las ruinas de un septo sin techo','un muelle vacío al amanecer','la plaza de una aldea, con las puertas cerradas','una loma seca sobre el campamento'];
+function hasFx(side,...ids){return side.fx.some(f=>ids.includes(f.id));}
+const fxSum=(side,id)=>side.fx.filter(f=>f.id===id).reduce((n,f)=>n+f.n,0);
+const duelist=(heroId,game,mode)=>{
+  const hero=findHero(heroId), stats=progressAt(game||{xp:0}), song=mode==='cancion';
+  const attrs={...hero.attrs};
+  if(song)for(const key of stats.breaks)attrs[key]++;
+  // En Parejo todos son nivel 1 con el mismo equipo.
+  const worn=game?.equipped||{};
+  return {hero:heroId,name:hero.name,house:hero.house,attrs,level:song?stats.level:1,weapon:song?worn.arma||'':'',armor:song?worn.armadura||'':'',
+    hp:100,fx:[],wait:0,uses:0,shown:false,missed:0,last:null,streak:0,pick:null,edge:0,force:1,par:duelPar[heroId]||1};
+};
+function duelNpc(level){
+  const kind=duelNpcs[level-1], attrs=Object.fromEntries(Object.keys(attributes).map(key=>[key,kind.attr]));
+  return {hero:null,npc:level,name:kind.name,house:null,attrs,level:1,weapon:'',armor:'',hp:100,fx:[],wait:0,uses:0,shown:false,missed:0,last:null,streak:0,pick:null,edge:kind.bonus,force:1};
+}
+// En «La canción de los héroes» el nivel mueve los dados y el equipo mueve el daño, sin llegar a decidirlo solo.
+function weighSides([a,b]){
+  for(const [me,foe] of [[a,b],[b,a]]){
+    if(me.npc || foe.npc)continue;
+    const level=(20+me.level)/(20+foe.level), steel=(100+gearPercent(me.weapon))/(100+gearPercent(foe.armor)), base=(100+gearPercent(foe.weapon))/(100+gearPercent(me.armor));
+    me.edge=between(Math.round((me.level-foe.level)/6),-5,5);
+    me.force=between(Math.sqrt(level)*Math.sqrt(steel/base),.7,1.45);
+  }
+}
+function newDuel({mode,sides,place=duelPlaces[0]}){
+  weighSides(sides);
+  return {mode,sides,place,turn:0,log:[],over:null};
+}
+const adultDuel=d=>d.sides.every(s=>s.npc || grownUp(s.hero));
+// Por qué no se puede usar un botón ahora. Vacío si se puede.
+function duelBlock(d,index,move){
+  const me=d.sides[index];
+  if(typeof move!=='string' || !Object.hasOwn(duelMoves,move))return 'Elige una acción.';
+  if(move==='seduccion' && (!me.hero && !me.npc || !adultDuel(d)))return 'Solo entre héroes de 18 años o más.';
+  if(move==='especial'){
+    if(me.wait>0)return me.wait===1?'Vuelve en 1 turno.':'Vuelve en '+me.wait+' turnos.';
+    const skill=duelSkills[me.hero]||duelSkills.npc;
+    if(skill.when && !skill.when(me))return 'Todavía no: '+skill.con.split(',')[0].toLowerCase()+'.';
+  }
+  return '';
+}
+const guardStyles={defender:{type:'guardia',style:'bloqueo',bonus:6},esquivar:{type:'guardia',style:'esquiva',bonus:6},aguantar:{type:'guardia',style:'aguante',bonus:0},contra:{type:'guardia',style:'contra',bonus:3,riposte:1.35,takes:1.1}};
+const trickKinds={distraccion:[['rival','torpe',5,2],['yo','impulso',3,1]],provocacion:[['rival','provocado',35,2],['yo','impulso',2,1]],seduccion:[['rival','duda',45,2],['yo','impulso',2,1]]};
+const plainAct=move=>move==='atacar'?{type:'golpe',bonus:0,mult:1}:guardStyles[move]?{...guardStyles[move]}:{type:'truco',bonus:0,fx:trickKinds[move]};
+function duelActs(d){
+  const [a,b]=d.sides, first=side=>side.pick==='especial'?{type:'golpe'}:plainAct(side.pick);
+  // Las habilidades que miran al rival ven lo que él eligió, no su habilidad.
+  const act=(me,foe)=>me.pick!=='especial'?plainAct(me.pick):{special:true,...(duelSkills[me.hero]||duelSkills.npc).act(me,foe,foe.pick==='especial'?{type:peek(foe,me,d),style:''}:first(foe),d)};
+  return [act(a,b),act(b,a)];
+}
+// Tipo de la habilidad del rival, para no llamarse una a otra sin fin.
+function peek(side,other,d){return (duelSkills[side.hero]||duelSkills.npc).act(side,other,{type:'golpe',style:''},d).type;}
+function sideMod(me,act){
+  const skill=duelSkills[me.hero]||duelSkills.npc;
+  return me.pick==='especial'?attrMod(me.attrs,skill.attrs,skill.best):attrMod(me.attrs,duelMoves[me.pick].attrs,duelMoves[me.pick].best);
+}
+function duelTurn(d,roll){
+  const die=()=>1+Math.min(19,Math.floor(roll()*20)), sides=d.sides, acts=duelActs(d), beats=[];
+  const res=sides.map((me,i)=>{
+    const act=acts[i], repeat=me.last===me.pick && me.pick!=='especial'?Math.min(6,2*me.streak):0;
+    let mod=sideMod(me,act)+me.edge+(act.bonus||0)-fxSum(me,'torpe')+fxSum(me,'advertido')-repeat;
+    if(act.type!=='guardia')mod+=fxSum(me,'impulso');
+    else mod-=fxSum(me,'salvaje')+(hasFx(me,'provocado')?5:0);
+    if(act.style==='esquiva')mod-=fxSum(me,'lento')+(hasFx(me,'raiz')?8:0);
+    if(act.style==='contra')mod-=Math.ceil(fxSum(me,'lento')/2);
+    const n=die();
+    return {die:n,mod,total:n+mod,hurt:0,heal:0,gains:[],how:''};
+  });
+  const gain=(i,list=[])=>{for(const [who,id,n,t] of list)res[who==='yo'?i:1-i].gains.push({id,n,t});};
+  // Se salva por ágil o por duro, lo que mejor tenga.
+  const guardOf=side=>9+Math.max(duelMod(side.attrs.destreza),duelMod(side.attrs.constitucion))-(hasFx(side,'provocado')?3:0)-(hasFx(side,'expuesto')?2:0);
+  // Cuánto quita un golpe que entra.
+  const blow=(i,mult,margin,crit)=>{
+    const me=sides[i], foe=sides[1-i];
+    let hurt=(26+Math.min(12,Math.max(0,margin))*.85)*mult*me.force*(me.par||1)*(crit?1.5:1)*fooled[i];
+    // A partir del turno 12 el cansancio abre las guardias y el duelo se decide.
+    hurt*=1+.05*Math.max(0,d.turn-11);
+    hurt*=1+fxSum(me,'furia')/100;
+    if(hasFx(me,'duda'))hurt*=.55;
+    hurt*=1-Math.min(60,fxSum(me,'desarmado'))/100;
+    if(hasFx(me,'raiz'))hurt*=.85;
+    hurt*=1+Math.min(70,fxSum(foe,'expuesto'))/100;
+    if(hasFx(foe,'provocado'))hurt*=1.35;
+    if(hasFx(foe,'salvaje'))hurt*=1.12;
+    hurt*=1-Math.min(60,fxSum(foe,'guardia')+fxSum(foe,'raiz'))/100;
+    return Math.max(1,hurt);
+  };
+  const land=(i,hurt,how,extra={})=>{res[1-i].hurt+=hurt;beats.push({who:i,how,hurt:Math.round(hurt),...extra});};
+  const swing=(i,act,r,again=false)=>{
+    const j=1-i, his=acts[j], other=res[j], crit=r.die===20, flop=r.die===1, style=his.type==='guardia' && !(act.pierce||[]).includes(his.style)?his.style:'';
+    const miss=how=>{
+      if(act.again && !again){
+        const n=die(), next={...r,die:n,total:n+r.mod+act.again};
+        beats.push({who:i,how:'corrige'});r.die2=n;
+        return swing(i,{...act,again:0},next,true);
+      }
+      beats.push({who:i,how});r.how='falla';gain(i,act.miss);
+      if(flop)gain(i,[['yo','expuesto',20,1]]);
+    };
+    const soak=his.soak||1;
+    if(flop)return miss('pifia');
+    if(!style){
+      const wall=guardOf(sides[j]), pierced=his.type==='guardia' && !crit;
+      if(!crit && r.total<wall)return miss('falla');
+      land(i,blow(i,act.mult*soak,r.total-wall,crit),crit?'perfecto':'acierta',pierced?{pierced:his.style}:{});r.how='acierta';gain(i,act.hit);
+      return;
+    }
+    const diff=r.total-other.total, saved=other.die===20;
+    if(style==='aguante'){
+      const share=saved?.1:other.die===1?1:other.total>=16?.15:other.total>=10?.32:.5;
+      land(i,blow(i,act.mult*share,6,crit),'aguantado');r.how='acierta';other.how='aguanta';
+      gain(i,act.hit);
+      if(!his.riposte)gain(j,[['yo','impulso',4,1],['yo','furia',45,1]]);
+      return;
+    }
+    const through=!saved && (crit || other.die===1 || diff>0);
+    if(style==='bloqueo'){
+      if(through){land(i,blow(i,act.mult*.6,diff,crit),'rompe');r.how='acierta';other.how='cede';gain(i,act.hit);}
+      else{miss('bloqueado');other.how='bloquea';gain(j,[['yo','impulso',3,1]]);if(!his.special)gain(j,[['rival','torpe',2,1]]);gain(j,his.win);}
+      return;
+    }
+    if(style==='esquiva'){
+      if(through){land(i,blow(i,act.mult,diff,crit),crit?'perfecto':'alcanza');r.how='acierta';other.how='cede';gain(i,act.hit);}
+      else{miss('esquivado');other.how='esquiva';gain(j,[['yo','impulso',4,1],['yo','furia',20,1]]);gain(j,his.win);}
+      return;
+    }
+    // Contraataque: o lo lee, o lo paga.
+    if(through){land(i,blow(i,act.mult*(his.takes||1),diff,crit),'sorprende');r.how='acierta';other.how='cede';gain(i,act.hit);}
+    else{miss('leido');other.how='contraataca';land(j,blow(j,his.riposte,-diff,saved),'devuelve');gain(j,his.win);}
+  };
+  // Los trucos van primero: si salen, el golpe del rival de este mismo turno también pierde fuerza.
+  const fooled=[1,1];
+  for(const i of [0,1]){
+    const act=acts[i], r=res[i], foe=sides[1-i];
+    if(act.type!=='truco')continue;
+    const will=9+duelMod(foe.attrs.sabiduria)+fxSum(foe,'advertido')+(sides[i].tricks?.[sides[i].pick]||0), done=r.die===20 || (r.die!==1 && r.total>=will);
+    r.how=done?'convence':'falla';
+    beats.push({who:i,how:done?'convence':'no cuela'});
+    if(done){
+      fooled[1-i]=.45;
+      gain(i,(act.fx||[]).map(([w,id,n,t])=>[w,id,n,r.die===20?t+1:t]));
+    }else{gain(i,act.fail);if(r.die===1)gain(i,[['yo','expuesto',20,1]]);}
+  }
+  for(const i of [0,1]){
+    const act=acts[i], r=res[i];
+    if(act.heal)r.heal+=act.heal;
+    if(act.cost)r.hurt+=act.cost;
+    if(act.type==='golpe')swing(i,act,r);
+  }
+  for(const i of [0,1]){
+    const act=acts[i], r=res[i], his=acts[1-i], foe=sides[1-i];
+    if(act.type==='truco' && act.shot && r.how==='convence')land(i,blow(i,act.shot,2,false),'aprovecha');
+    if(act.type==='guardia'){
+      const hit=his.type==='golpe';
+      if(hit && act.riposte && act.sure && r.die!==1)land(i,blow(i,act.riposte,3,r.die===20),'responde');
+      if(!hit){
+        r.how=act.idle==='carga'?'prepara':'espera';beats.push({who:i,how:r.how});
+        if(act.idle==='carga')gain(i,act.win);
+        if(!act.special && act.style!=='contra'){r.heal+=8;gain(i,[['yo','impulso',2,1]]);}
+        if(act.idle==='espera')r.keep=true;
+      }
+      if(act.shot && r.how!=='cede' && r.die!==1){
+        const wall=guardOf(foe);
+        if(r.total>=wall || r.die===20)land(i,blow(i,act.shot,r.total-wall,r.die===20),'dispara');
+      }
+    }
+    if(act.type==='calma'){r.how='se repone';beats.push({who:i,how:act.heal?'repone':'planta'});}
+    gain(i,act.gain);gain(i,act.after);
+  }
+  // Lo que duraba un turno se acaba; lo nuevo empieza en el siguiente.
+  const before=sides.map(s=>s.hp), raw=[0,0];
+  sides.forEach((me,i)=>{
+    const act=acts[i], r=res[i], poison=fxSum(me,'veneno');
+    if(poison && !act.clean){r.poison=poison;beats.push({who:1-i,how:'veneno',hurt:poison});}
+    // Nadie cae de un solo golpe estando entero.
+    r.hurt=Math.min(duelRules.top,r.hurt);
+    raw[i]=me.hp+r.heal-r.hurt-(act.clean?0:poison);
+    me.hp=Math.max(0,Math.min(100,Math.round(raw[i])));
+    if(raw[i]>0 && me.hp<1)me.hp=1;
+    const rooted=hasFx(me,'raiz') || r.gains.some(g=>g.id==='raiz'), bad=['torpe','expuesto','lento','provocado','duda'];
+    me.fx=(act.clean?me.fx.filter(f=>!bad.includes(f.id) && f.id!=='veneno'):me.fx).map(f=>({...f,t:f.t-1})).filter(f=>f.t>0);
+    for(const g of r.gains){
+      if(rooted && bad.includes(g.id))continue;
+      const same=me.fx.find(f=>f.id===g.id);
+      if(same){same.t=Math.max(same.t,g.t);same.n=Math.max(same.n,g.n);}else me.fx.push({...g});
+    }
+    me.streak=me.last===me.pick?me.streak+1:1;me.last=me.pick;
+    if(me.pick==='especial'){me.shown=true;if(!r.keep){me.uses++;me.wait=duelRules.special-1;}}
+    else if(me.wait>0)me.wait--;
+    // Un truco que ya se vio cuesta más cada vez.
+    if(acts[i].type==='truco' && me.pick!=='especial')me.tricks={...me.tricks,[me.pick]:(me.tricks?.[me.pick]||0)+1};
+  });
+  d.turn++;
+  const entry={n:d.turn,sides:sides.map((me,i)=>({move:me.pick,die:res[i].die,die2:res[i].die2,mod:res[i].mod,total:res[i].total,how:res[i].how,lost:Math.max(0,before[i]-me.hp),won:Math.max(0,me.hp-before[i]),hp:me.hp,...(acts[i].copied?{copied:true}:{})})),beats,text:null,author:''};
+  d.log.push(entry);
+  for(const me of sides){me.pick=null;}
+  const [a,b]=sides;
+  if(a.hp<=0 || b.hp<=0)d.over={winner:a.hp<=0 && b.hp<=0?(raw[0]===raw[1]?null:raw[0]>raw[1]?0:1):a.hp>0?0:1,why:'vida'};
+  else if(d.turn>=duelRules.turns)d.over={winner:a.hp===b.hp?null:a.hp>b.hp?0:1,why:'turnos'};
+  return entry;
+}
+// Cuánto vale cada estado, en puntos de vida, para quien lo lleva.
+const fxWorth={impulso:1.2,furia:.15,guardia:.13,raiz:.12,advertido:.8,torpe:-1.3,expuesto:-.16,provocado:-.22,duda:-.15,veneno:-1,lento:-.5,salvaje:-.6,desarmado:-.15};
+const sideWorth=s=>s.hp+s.fx.reduce((n,f)=>n+fxWorth[f.id]*f.n*f.t,0);
+// El rival de práctica prueba mentalmente varias salidas y, según su nivel, acierta más o menos.
+function npcPick(d,index,roll){
+  const me=d.sides[index], foe=d.sides[1-index], wit=duelNpcs[me.npc-1].wit, mine=Object.keys(duelMoves).filter(m=>!duelBlock(d,index,m)), any=list=>list[Math.min(list.length-1,Math.floor(roll()*list.length))];
+  if(roll()>=wit)return roll()<.45?'atacar':any(mine);
+  const his=Object.keys(duelMoves).filter(m=>!duelBlock(d,1-index,m)), habit=d.log.map(t=>t.sides[1-index].move).filter(m=>his.includes(m)).slice(-6);
+  let best=mine[0], top=-Infinity;
+  for(const move of mine){
+    let sum=0;
+    for(let k=0;k<14;k++){
+      const copy=structuredClone({...d,log:[]});
+      copy.sides[index].pick=move;
+      copy.sides[1-index].pick=habit.length && roll()<.55?any(habit):roll()<.35?'atacar':any(his);
+      duelTurn(copy,roll);
+      sum+=sideWorth(copy.sides[index])-sideWorth(copy.sides[1-index])+(copy.over?.winner===index?30:copy.over?.winner===1-index?-30:0);
+    }
+    if(sum>top){top=sum;best=move;}
+  }
+  return best;
+}
+// ----- Lo que pasó, en palabras. Sirve a la IA como hechos y a la página si la IA no está.
+const duelHarm=n=>n<=0?'apenas un roce':n<8?'un roce':n<18?'una herida leve':n<30?'una herida':n<44?'una herida seria':'un golpe tremendo';
+const duelHealth=hp=>hp>=88?'casi sin daño':hp>=62?'con algunos golpes encima':hp>=38?'con heridas y cansancio':hp>=16?'muy mal':hp>0?'a punto de caer':'fuera de combate, ya no puede seguir';
+const duelWords={
+  acierta:['{A} atacó y acertó: {h} para {B}.','{A} encontró el hueco y le dejó a {B} {h}.','El acero de {A} llegó a su sitio: {h} para {B}.'],
+  perfecto:['{A} clavó un golpe perfecto: {h} para {B}.','A {A} le salió el golpe que todos sueñan: {h} para {B}.'],
+  falla:['{A} atacó y falló.','El golpe de {A} solo cortó el aire.','{A} lanzó el golpe y {B} ya no estaba allí.'],
+  pifia:['{A} atacó muy mal y perdió el equilibrio.','A {A} le falló el pie en el peor momento y quedó al descubierto.'],
+  bloqueado:['{A} atacó, pero {B} lo bloqueó.','{B} puso la guardia a tiempo y el golpe de {A} murió ahí.'],
+  esquivado:['{A} atacó, pero {B} lo esquivó.','{B} se apartó por un dedo y el golpe de {A} pasó de largo.'],
+  leido:['{A} atacó, pero {B} le leyó el golpe.','{B} vio venir el golpe de {A} antes de que saliera.'],
+  rompe:['{A} le rompió la guardia a {B}: {h}.','{B} se cubrió, pero la fuerza de {A} pudo más: {h}.'],
+  alcanza:['{B} quiso esquivar, pero {A} lo alcanzó igual: {h}.','{B} se movió tarde y {A} le dejó {h}.'],
+  sorprende:['{B} quiso contraatacar, llegó tarde y recibió {h}.','{A} fue más rápido que el contraataque de {B}: {h}.'],
+  devuelve:['{A} devolvió el golpe: {h} para {B}.','{A} respondió en el mismo movimiento y le dejó a {B} {h}.'],
+  responde:['{A} respondió al momento: {h} para {B}.','Todavía con el golpe encima, {A} le cobró a {B} {h}.'],
+  aguantado:['{B} aguantó a pie firme el golpe de {A}: {h}.','{B} recibió el golpe de {A} sin dar un paso atrás: {h}.'],
+  distraccion:['{A} distrajo a {B}, que perdió el ritmo.','Un gesto de {A} bastó para que {B} mirara donde no debía.'],
+  provocacion:['{A} provocó a {B}, que perdió la calma.','Las palabras de {A} hicieron daño, y {B} empezó a pelear con rabia.'],
+  seduccion:['{A} logró que {B} dudara y bajara la guardia.','{A} sonrió, y {B} tardó un instante de más en volver a la pelea.'],
+  especial:['{A} usó su habilidad «{s}» y funcionó.'],
+  'no cuela':['{A} lo intentó con {m}, pero {B} no cayó.','{B} no hizo caso a {m} de {A}.'],
+  aprovecha:['{A} aprovechó el momento: {h} para {B}.'],
+  dispara:['{A} hirió a {B} sin dejar de moverse: {h}.'],
+  espera:['{A} esperó un golpe que no llegó.','{A} se quedó en guardia, pero nadie fue a buscar la pelea.'],
+  prepara:['{A} se cubrió y preparó el siguiente golpe.'],
+  repone:['{A} respiró hondo, se repuso y recuperó la calma.'],
+  planta:['{A} se plantó en el sitio. No hay quien lo mueva de ahí.'],
+  corrige:['{A} falló el primer intento y corrigió al momento.'],
+  veneno:['El veneno siguió debilitando a {B}.']
+};
+const tryWords={distraccion:'la distracción',provocacion:'la provocación',seduccion:'la seducción',especial:'su habilidad'};
+// En la pelea basta el nombre de pila.
+const callName=side=>side.npc?(side.name.startsWith('Leyenda')?'la ':'el ')+side.name.toLowerCase():side.name.split(' ')[0];
+const wholeName=side=>side.npc?callName(side):side.name;
+const upper=text=>text.replace(/^(—?)(\p{L})/u,(all,dash,c)=>dash+c.toUpperCase());
+function duelSentence(d,entry,beat,variant=0){
+  const me=d.sides[beat.who], foe=d.sides[1-beat.who], move=entry.sides[beat.who].move, key=beat.how==='convence'?move:beat.how, list=duelWords[key]||duelWords.especial;
+  return upper(list[variant%list.length].replaceAll('{A}',callName(me)).replaceAll('{B}',callName(foe)).replaceAll('{h}',duelHarm(beat.hurt||0)).replaceAll('{s}',skillName(me)).replaceAll('{m}',tryWords[move]||'eso').replaceAll(' a el ',' al ').replaceAll(' de el ',' del '));
+}
+// Hechos de un turno para la IA, sin cifras.
+function duelFacts(d,entry){
+  const lines=[], [a,b]=d.sides, chose=i=>{const s=d.sides[i], t=entry.sides[i], move=t.move;return upper(wholeName(s))+' eligió '+(move==='especial'?'su movimiento propio «'+skillName(s)+'»':duelMoves[move].name.toLowerCase())+(t.die===20?' y le salió perfecto':t.die===1?' y le salió fatal':'')+'.';};
+  lines.push(chose(0),chose(1),'LO QUE PASÓ, EN ESTE ORDEN:',...entry.beats.map(beat=>'- '+duelSentence(d,entry,beat)));
+  for(const s of d.sides){const bad=s.fx.filter(f=>['torpe','expuesto','provocado','duda','veneno','lento','desarmado'].includes(f.id)).map(f=>duelStates[f.id].toLowerCase());if(bad.length)lines.push(upper(wholeName(s))+' queda así: '+bad.join(', ')+'.');}
+  lines.push('CÓMO ESTÁN AHORA: '+d.sides.map((s,i)=>upper(wholeName(s))+', '+duelHealth(entry.sides[i].hp)).join('. ')+'.');
+  if(d.over && entry===d.log.at(-1))lines.push('EL DUELO TERMINA AQUÍ: '+duelEnd(d));
+  return lines.join('\n');
+}
+const duelEnd=d=>{
+  const {winner,why}=d.over, won=winner===null?null:d.sides[winner], lost=winner===null?null:d.sides[1-winner];
+  if(!won)return 'empate, ninguno pudo con el otro.';
+  return wholeName(won)+' gana'+({vida:': '+wholeName(lost)+' ya no puede seguir.',rinde:': '+wholeName(lost)+' se rinde.',ausente:': '+wholeName(lost)+' abandona el duelo.',turnos:' por aguantar mejor.'}[why]||'.');
+};
+// Texto de reserva: el mismo turno contado por la página.
+function duelText(d,entry){
+  if(!entry.n)return wholeName(d.sides[0])+' y '+wholeName(d.sides[1])+' se miden en '+d.place+'. Nadie dice nada. Los dos saben a qué vinieron.';
+  const text=entry.beats.map((beat,i)=>duelSentence(d,entry,beat,entry.n+i+beat.who)).join(' ');
+  return text+(d.over && entry===d.log.at(-1)?' '+duelEnd(d).replace(/^./,c=>c.toUpperCase()):'');
+}
+function duelSummary(d){
+  const hits=d.log.flatMap(e=>e.beats.filter(b=>b.hurt).map(b=>({...b,n:e.n,e}))), top=hits.sort((a,b)=>b.hurt-a.hurt)[0], turns=d.log.length;
+  return [wholeName(d.sides[0])+' y '+wholeName(d.sides[1])+' se midieron en '+d.place+'.',top?'El golpe más fuerte: '+duelSentence(d,top.e,top):'','El duelo duró '+turns+(turns===1?' turno: ':' turnos: ')+duelEnd(d)].filter(Boolean).join(' ');
+}
 // ===== Guarniciones, defensas, puestos y espías =====
 // Cada casa puede tener 3 vigías y 3 campamentos. Tardan una hora en estar listos.
 const postRules={vigia:3,campamento:3,hours:1,sight:90,...settings.posts};
@@ -3062,12 +3416,12 @@ function kingdomView(hero,rows,now=Date.now()){
       .map(m=>({hero:p.hero,load:loadList(m,p),person:m.person}))):[]
   };
 }
-return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
+return { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
+const { bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={

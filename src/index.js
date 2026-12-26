@@ -10,6 +10,7 @@ import * as R from './rules.js';
 import { Unb, UnbError } from './unb.js';
 import { writeTale } from './cronista.js';
 import { writePlan } from './defensa.js';
+import { Duels } from './duelos.js';
 
 const SESSION_COOKIE = 'sid';
 const STATE_COOKIE = 'oauth_state';
@@ -62,6 +63,7 @@ export default {
     try {
       if (url.pathname === '/api/cuenta') return await account(request, env, url);
       if (url.pathname === '/api/defensa') return await account(request, env, url, 'defense');
+      if (url.pathname === '/api/duelo') return await account(request, env, url, 'duel');
       if (url.pathname === '/auth/discord') return startLogin(request, env, url);
       if (url.pathname === '/auth/callback') return await finishLogin(request, env, url);
       if (url.pathname === '/api/prueba' && env.TEST_HOOKS === '1') return await testHook(request, env, url);
@@ -94,7 +96,8 @@ async function account(request, env, url, kind = 'account') {
   try { input = JSON.parse(text); } catch { return json({ error: 'Petición no válida.' }, 400); }
   if (!input || typeof input !== 'object' || Array.isArray(input) || (kind === 'account' && typeof input.action !== 'string')) return json({ error: 'Petición no válida.' }, 400);
   const token = cookies(request)[SESSION_COOKIE] || '';
-  const result = kind === 'defense' ? await realmOf(env).defense(input, token) : await realmOf(env).account(input, token);
+  const realm = realmOf(env);
+  const result = kind === 'defense' ? await realm.defense(input, token) : kind === 'duel' ? await realm.duel(input, token) : await realm.account(input, token);
   const headers = result.logout ? { 'Set-Cookie': cookie(SESSION_COOKIE, '', 0) } : {};
   return json(result.body, result.status || 200, headers);
 }
@@ -244,6 +247,7 @@ export class Realm extends DurableObject {
       this.sql.exec('CREATE INDEX IF NOT EXISTS chronicles_house ON chronicles (house, at)');
       this.sql.exec('CREATE INDEX IF NOT EXISTS chronicles_next ON chronicles (next)');
       this.sql.exec('CREATE TABLE IF NOT EXISTS chronicle_notes (key TEXT PRIMARY KEY, value TEXT)');
+      this.duels = new Duels(this);
       try {
         await this.pastChronicles();
         // Si cambió la IA (se añadió la clave de Claude, o por fin hay una), lo pendiente se intenta ya.
@@ -580,6 +584,15 @@ export class Realm extends DurableObject {
     const houses = Object.fromEntries([...this.sql.exec(`SELECT house, COUNT(*) AS n FROM chronicles WHERE ${seen} GROUP BY house`, house)].map(row => [row.house, Number(row.n)]));
     return { houses, items: [...this.sql.exec(`SELECT * FROM chronicles WHERE ${seen} ORDER BY at DESC LIMIT 4`, house)].map(card) };
   }
+
+  // ---------- Duelos ----------
+  // Tampoco pasa por la cola: la sala guarda su propio estado y no toca la partida de nadie.
+  async duel(input, token) {
+    const player = await this.sessionPlayer(token);
+    const viewer = player || (token ? 'visita:' + (await sha256(token)).slice(0, 16) : 'visita');
+    return this.duels.handle(input, player, viewer);
+  }
+  now() { return Date.now(); }
 
   // ---------- Defensas ----------
   // No pasa por la cola de acciones: la IA tarda varios segundos y el juego sigue. No guarda nada: lo guarda el jugador al confirmar.
