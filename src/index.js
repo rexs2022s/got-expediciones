@@ -250,6 +250,7 @@ export class Realm extends DurableObject {
       this.duels = new Duels(this);
       try {
         await this.pastChronicles();
+        this.renameWorms();
         // Si cambió la IA (se añadió la clave de Claude, o por fin hay una), lo pendiente se intenta ya.
         const engine = env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'gemma' : '';
         if (engine && this.note('ia') !== engine) {
@@ -555,6 +556,17 @@ export class Realm extends DurableObject {
   }
 
   // Lo que ve quien abre la sección. Las secretas solo salen, y solo se cuentan, para su propia casa.
+  // El gusano de fuego ahora es el dragón valyrio: las crónicas ya guardadas usan el nombre nuevo. Las del Wyrm no cambian.
+  renameWorms() {
+    if (this.note('dragones')) return;
+    const swap = text => text && text.replace(/gusanos de fuego/g, 'dragones valyrios').replace(/gusano de fuego/g, 'dragón valyrio')
+      .replace(/Gusanos de fuego/g, 'Dragones valyrios').replace(/Gusano de fuego/g, 'Dragón valyrio')
+      .replace(/gusanos/g, 'dragones').replace(/gusano/g, 'dragón').replace(/Gusanos/g, 'Dragones').replace(/Gusano/g, 'Dragón');
+    const rows = [...this.sql.exec("SELECT id, tale, title, body FROM chronicles WHERE kind != 'jefe' AND (tale LIKE '%gusano%' OR title LIKE '%gusano%' OR body LIKE '%gusano%')")];
+    for (const row of rows) this.sql.exec('UPDATE chronicles SET tale = ?, title = ?, body = ? WHERE id = ?', swap(row.tale), swap(row.title), swap(row.body), row.id);
+    this.setNote('dragones', String(rows.length));
+  }
+
   async chronicles(query, token) {
     const id = await this.sessionPlayer(token), house = R.findHero(this.rows.get(id)?.hero)?.house || '';
     const seen = '(secret = 0 OR house = ?)';
