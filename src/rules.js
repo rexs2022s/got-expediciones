@@ -89,15 +89,20 @@ const powerScale = {facil:1/2, media:1/1.5, normal:1, dificil:1.5, mortal:2};
 // Los saqueadores son bandas pequeñas: piden la mitad (1,500 en Normal) y la defensa dura 3 horas.
 const defensePower = settings.defensePower ?? 1500;
 const defenseHours = settings.defenseHours ?? 3;
-// Todas las expediciones piden un 15 % más y pagan un 20 % más. Donde salen grifos o dragones, otro 25 % de dificultad y de premio.
+// Todas las expediciones piden un 15 % más y pagan un 20 % más. Donde salen grifos o dragones pagan otro 25 % y la referencia es Mortal:
+// la más fácil de ellas pide 18,000, la más dura 25,000 y las demás quedan entre las dos.
 // Cada casa distinta a la de quien dirige el grupo sube la dificultad un 10 %.
-const questRules={need:1.15,pay:1.2,rare:1.25,house:.1,bossPay:1.3,...settings.questRules};
+const questRules={need:1.15,pay:1.2,rare:1.25,rareMortal:[18000,25000],house:.1,bossPay:1.3,...settings.questRules};
 const isRareQuest = target => zoneBeasts(target).some(name=>rareBeasts.includes(name));
 const questPay = target => missionById(target?.id) ? questRules.pay*(isRareQuest(target)?questRules.rare:1) : 1;
 const questXp = target => bossById(target?.id) ? questRules.bossPay : questPay(target);
 const otherHouses = heroes => Math.max(0,new Set(heroes.map(heroHouseOf).filter(Boolean)).size-1);
+const rareScale = target => {
+  const bases=missions.filter(isRareQuest).map(m=>missionPower[m.id]), low=Math.min(...bases), high=Math.max(...bases), [from,to]=questRules.rareMortal, base=missionPower[target.id];
+  return (from+(to-from)*(high>low?(base-low)/(high-low):0))/(powerScale.mortal*base);
+};
 const missionNeed = (target,difficulty,others=0) => {
-  const scale=missionById(target?.id)?questRules.need*(isRareQuest(target)?questRules.rare:1)*(1+questRules.house*others):1;
+  const scale=missionById(target?.id)?(isRareQuest(target)?rareScale(target):questRules.need)*(1+questRules.house*others):1;
   return Math.round((missionPower[target?.id] ?? (target?.defense ? defensePower : 1500))*(powerScale[difficulty] ?? powerScale.media)*scale/10)*10;
 };
 const powerRange = difficulty => {
@@ -1322,6 +1327,8 @@ function takeFromHouse(rows,edit,heroId,group,item,count){
   return count-left;
 }
 
+// Regalos de quien dirige el rol: llegan una sola vez y quien los recibe les pone nombre.
+const masterGifts=settings.masterGifts ?? [{id:'smilodon-maelor',hero:'maelor-velaryon',species:'Dientes de sable'}];
 const newJourney = () => ({xp:0, breaks:[], raid:null,bag:emptyBag(),receipt:null});
 const findHero = id => heroes.find(h => h.id === id);
 const usedMessage = 'Otro jugador ya eligió a este héroe. Elige uno disponible.';
@@ -1538,7 +1545,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
   // Devolver un regalo, o recuperar uno que todavía no aceptaron.
   if(action==='dropGift'){
     const holder=rows.find(p=>(p.game?.gifts||[]).some(g=>g.id===input.gift)), gift=holder?.game.gifts.find(g=>g.id===input.gift);
-    ensurePlayer(gift && (holder.id===actor.id || gift.from===actor.hero),'Ese regalo ya no está.');
+    ensurePlayer(gift?.from && (holder.id===actor.id || gift.from===actor.hero),'Ese regalo ya no está.');
     const giver=byHero(gift.from)||holder, {species,level,xp,stats}=gift, back={id:crypto.randomUUID(),species,name:gift.name||species,level,xp,stats,clock:Date.now()};
     const edits=new Map(), edit=row=>{if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game}});return edits.get(row.id);};
     const from=edit(holder), to=edit(giver);
@@ -1981,7 +1988,7 @@ const bossClosed='Entrada disponible del domingo a las 00:00 al lunes a las 00:0
 const bossById=id=>bosses.find(b=>b.id===id);
 const bossShut=boss=>boss?.every?'El '+boss.name+' despierta un domingo sí y otro no. '+bossClosed:bossClosed;
 // Un jefe pide el doble de su vida. Cada casa sugerida puede llevar un héroe, y cada héroe lo vence una vez por domingo.
-const bossRules={need:2.6,fire:250,gold:13000,...settings.bossRules};
+const bossRules={need:5.2,fire:250,gold:13000,...settings.bossRules};
 const crewMax=target=>Math.max(3,bossById(target?.id||target)?.houses||0);
 const bossBeaten=(game,id,now=Date.now())=>!!bossById(id) && now-(game?.bossesAt?.[id]||0)<4*864e5;
 const goldOf=(target,difficulty)=>bossById(target?.id)?bossById(target.id).gold??bossRules.gold:Math.round(difficulties[difficulty].gold*questPay(target));
@@ -3760,6 +3767,12 @@ function marchTick(rows,now=Date.now()){
           copy.game=ravenTo(copy.game,'Tenías dos dragones por error. Se quedó solo Saelith.');
         }
       }
+    }
+    for(const {id,hero,species} of masterGifts)if(row.hero===hero && !(book.row(row.id).game.given||[]).includes(id)){
+      const copy=edit(row);
+      copy.game.given=[...(copy.game.given||[]),id];
+      copy.game.gifts=[...(copy.game.gifts||[]),{id:crypto.randomUUID(),at:Date.now(),species,level:1,xp:0,stats:{}}];
+      copy.game=ravenTo(copy.game,'Recibiste una bestia: '+species+'. Ábrela en Equipo y bestias y ponle nombre.');
     }
     // El último resultado también usa el nombre nuevo de la bestia.
     if(book.row(row.id).game.receipt?.beasts?.some(name=>Object.hasOwn(renamedBeasts,name))){
