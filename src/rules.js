@@ -1760,7 +1760,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now(),
   if(!forced)ensurePlayer(now>=home,'La incursión todavía no ha vuelto.');
   const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
   const won=past?past.won:forced?input.won:roll()*100<snapshot.chance;
-  const victoryRate=past?past.rate:won?roll()*victoryLossCap(snapshot.total,snapshot.need):0;
+  const victoryRate=past?past.rate:won && !snapshot.sure?roll()*victoryLossCap(snapshot.total,snapshot.need):0;
   const kits=Object.fromEntries(members.map(p=>[p.hero,{...emptyKit(),...raid.kits?.[p.hero]}]));
   const effects=Object.fromEntries(members.map(p=>[p.hero,kitEffects(kits[p.hero].items)]));
   const passives=Object.fromEntries(members.map(p=>[p.hero,passiveEffects(heroHouseOf(p.hero),mission)]));
@@ -3735,6 +3735,8 @@ function mapTick(rows,book,now){
   }
   watchTick(rows,book,now,roll);
 }
+// Compensación única: solo cuenta para lo que salió antes de esta hora (27 de diciembre, 3:03 a. m. de Panamá).
+const sureWin={before:Date.UTC(2026,11,27,8,3),over:75};
 function marchTick(rows,now=Date.now()){
   readBonds(rows);
   const book=ledgerBook(rows), {edit}=book;
@@ -3754,6 +3756,11 @@ function marchTick(rows,now=Date.now()){
         const worn=copy.game.equipped?.arma;
         if(!worn || worn===old)copy.game.equipped={...copy.game.equipped,arma:best};
       }
+    }
+    const running=row.game.raid;
+    if(running?.power && !running.waiting && !running.turned && !running.result && !running.power.sure && (!running.kind || running.kind==='defense') && running.date<sureWin.before && running.power.chance>sureWin.over){
+      const copy=edit(row);
+      copy.game.raid={...copy.game.raid,power:{...copy.game.raid.power,chance:100,sure:true}};
     }
     // Bestias que cambiaron de nombre: quien ya tenía una la conserva con su nivel.
     for(const [old,name] of Object.entries(renamedBeasts)){
