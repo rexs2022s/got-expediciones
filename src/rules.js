@@ -146,7 +146,7 @@ const missions = [
   {id:'oeste',type:'Rescate',name:'Tierras del Oeste',region:'Poniente',x:184,y:570,art:4,
    title:'Los golpes bajo la mina',
    intro:'Los mineros atrapados golpean la roca para guiarte. Entra por la galería vieja y enfréntate al minotauro que custodia la salida.',
-   beasts:['Minotauro','Dientes de sable']},
+   beasts:['Grifo','Minotauro','Dientes de sable']},
   {id:'hierro',type:'Abordaje',ship:true,name:'Islas del Hierro',region:'Poniente',x:177,y:446,art:3,
    title:'La campana sumergida',
    intro:'Cada vez que suena la campana del pecio, los Profundos arrastran a otro isleño al agua. Aborda el casco durante la bajamar y corta la cadena.',
@@ -162,15 +162,15 @@ const missions = [
   {id:'dorne',type:'Reconquista',name:'Dorne',region:'Poniente',x:319,y:713,art:4,
    title:'El pozo de piedra roja',
    intro:'Una partida de orcos ha cerrado el único pozo del desfiladero. Sigue el cauce seco, burla al minotauro de la entrada y devuelve el agua a la caravana.',
-   beasts:['Minotauro','Orco']},
+   beasts:['Basilisco de arena','Minotauro','Orco']},
   {id:'paramo',type:'Recuperación',name:'Páramo Blanco',region:'Essos y más allá',x:294,y:58,art:5,
    title:'El corazón del glaciar',
    intro:'Un dragón de hielo duerme sobre las tiendas de una expedición perdida. Cruza las grietas, recupera el diario del capitán y escapa antes de que despierte.',
    beasts:['Dragón de hielo'],rare:'Hielo eterno'},
   {id:'valyria',type:'Búsqueda de tesoro',ship:true,name:'Valyria',region:'Essos y más allá',x:677,y:711,art:6,
    title:'Las forjas de la Perdición',
-   intro:'Una fragua sigue encendida bajo las ruinas. Enfréntate a los gusanos de fuego y busca los lingotes del último herrero antes de que el dragón valyrio cierre el paso.',
-   beasts:['Dragón valyrio','Gusano de fuego','Drake valyrio','Cocatriz valyria','Kirin valyrio'],rare:'Acero pseudo valyrio',amount:[2,5],landing:true},
+   intro:'Una fragua sigue encendida bajo las ruinas. Enfréntate a los drakes y busca los lingotes del último herrero antes de que el dragón valyrio cierre el paso.',
+   beasts:['Dragón valyrio','Drake valyrio','Cocatriz valyria','Kirin valyrio','Basilisco'],rare:'Acero pseudo valyrio',amount:[2,5],landing:true},
   {id:'dothraki',type:'Persecución',name:'Mar Dothraki',region:'Essos y más allá',x:809,y:429,art:7,
    title:'La carrera contra el viento',
    intro:'Los centauros se llevaron la manada al amanecer. Corta su avance en la garganta del río y recupera los caballos antes de que alcancen la hierba alta.',
@@ -200,8 +200,8 @@ const missionById = id => missions.find(m=>m.id===id);
 const missionPoint = m => ({chart:'atlas',x:m.x,y:m.y});
 // Probabilidad de cada bestia en nivel normal. Los demás niveles usan el multiplicador de la dificultad.
 const beastOdds = {'Sátiro guerrero':18,'Orco':16,'Sirenas':15,'Los Profundos':15,'Centauro':14,'Ciervo gigante':12,'Lobo huargo':10,
-  'Dientes de sable':9,'Minotauro':16,'Gigante norteño':5,'Mamut':4,'Gusano de fuego':3,
-  'Cocatriz valyria':8,'Kirin valyrio':5,'Drake valyrio':4,'Hipocampo':10,'Calamar ancla':6,'Tortuga gigante':5};
+  'Dientes de sable':9,'Minotauro':16,'Gigante norteño':5,'Mamut':4,'Basilisco':8,'Basilisco de arena':5,
+  'Cocatriz valyria':8,'Kirin valyrio':24,'Drake valyrio':4,'Hipocampo':10,'Calamar ancla':6,'Tortuga gigante':5};
 // Grifos y dragones tienen su propia escala, de fácil a mortal.
 const rareOdds = {facil:.4,media:.9,normal:1.5,dificil:8.25,mortal:15};
 const rareBeasts = ['Grifo','Dragón valyrio','Dragón de hielo'];
@@ -263,9 +263,9 @@ const shopGroups = (() => {
   add('epico', 'shop-ram', 'Espolón de hierro', '+30 % de daño en misiones con barco.', 6500);
   add('epico', 'shop-fire', 'Fuego valyrio', 'Quita 250 de vida a un jefe (500 de poder pedido). Máximo 2 por pelea.', 8750);
   add('epico', 'shop-map', 'Mapa de las forjas', 'Eleva al 25 % la probabilidad de conseguir acero en Valyria.', 5000, 'Fijo');
-  add('epico', 'shop-claw', 'Reclamo de bestias', 'Multiplica por 5 la probabilidad de conseguir grifos, dragones o el gusano de fuego.', 7500, 'Fijo');
+  add('epico', 'shop-claw', 'Reclamo de bestias', 'Multiplica por 5 la probabilidad de conseguir grifos o dragones.', 7500, 'Fijo');
   add('legendario', 'shop-map', 'Mapa de las forjas', 'Eleva al 50 % la probabilidad de conseguir acero en Valyria.', 10000, 'Fijo');
-  add('legendario', 'shop-claw', 'Reclamo de bestias', 'Multiplica por 10 la probabilidad de conseguir grifos, dragones o el gusano de fuego, hasta un 75 %.', 15000, 'Fijo');
+  add('legendario', 'shop-claw', 'Reclamo de bestias', 'Multiplica por 10 la probabilidad de conseguir grifos o dragones, hasta un 75 %.', 15000, 'Fijo');
   add('legendario', 'shop-revive', 'Beso de fuego', 'Si el héroe cae, se levanta con su equipo.', 19500);
   add('legendario', 'shop-heart', 'Trofeo del alfa', 'Si vencen a un jefe y a tu casa no le toca un corazón de alfa, consigues uno. Solo se gasta si hizo falta.', 25000, 'Fijo');
   add('mistico', 'shop-horn', 'Cuerno ancestral', 'Garantiza una bestia a tu elección en dificultad difícil o mortal.', 50000, 'Fijo');
@@ -324,11 +324,11 @@ function victoryLoot(mission, difficulty, mods={}) {
     return {gold,gear:gearNames(difficulties[difficulty].level),beasts:[],material:bars?steel.normal:null,amount:bars};
   }
   const roll = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
-  // Cebo para las bestias normales; Reclamo para grifos, dragones y gusano de fuego; Cuerno: una bestia segura.
+  // Cebo para las bestias normales; Reclamo para grifos y dragones; Cuerno: una bestia segura.
   const chanceOf=name=>{
     let chance=beastChance(mission,name,difficulty);
     if(mods.native && mission.beasts?.includes(name))chance*=nativeOdds;
-    if(flyingBeasts.includes(name) || name==='Gusano de fuego'){
+    if(flyingBeasts.includes(name)){
       if(mods.rare)chance*=mods.rare;
       if(mods.rareCap)chance=Math.min(chance,mods.rareCap);
     }else if(mods.bait)chance*=mods.bait;
@@ -559,6 +559,9 @@ const beastKinds={
     tiers:[[1,30],[31,60],[61,90]],xp:[[15,1,45],[45,2,75],[75,3,165]],days:[7,7,7],points:level=>2*level,power:[80,160,250],noShip:true,battle:50,boss:700,ridden:true},
   infanteria:{name:'Bestia de infantería',species:['Dientes de sable','Lobo huargo','Basilisco'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
     tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[20,40],battle:25,boss:200},
+  // El basilisco de Dorne pega más que los demás.
+  arena:{name:'Bestia del desierto',species:['Basilisco de arena'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[35,70],battle:25,boss:200},
   carga:{name:'Animal de carga',species:['Ciervo gigante'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
     tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>2*level,power:[20,40],battle:25,boss:200,ridden:true},
   corredora:{name:'Montura rápida',species:['Cocatriz valyria'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
@@ -685,8 +688,8 @@ function itemFits(id,target,difficulty){
   if(kind==='shop-horn')return !!creatures.length && ['dificil','mortal'].includes(difficulty);
   if(kind==='shop-map')return target?.rare===steel.pseudo;
   if(kind==='shop-pick')return ['Vidriagón','Hielo eterno','Perla negra'].includes(target?.rare);
-  if(kind==='paw')return creatures.some(c=>!rareBeasts.includes(c)&&c!=='Gusano de fuego');
-  if(kind==='shop-claw')return creatures.some(c=>rareBeasts.includes(c)||c==='Gusano de fuego');
+  if(kind==='paw')return creatures.some(c=>!rareBeasts.includes(c));
+  if(kind==='shop-claw')return creatures.some(c=>rareBeasts.includes(c));
   return true;
 }
 function kitEffects(items=[]){
@@ -1319,7 +1322,7 @@ const staleMessage = 'Tu cuenta cambió en otra pestaña o dispositivo. Revisa l
 // Las invitaciones se leen desde la partida del creador y no reservan al invitado.
 const mapActions=['guard','unguard','savePlan','post','unpost','fleetMode','spy','askTribute','answerTribute','dropTribute'];
 const bondActions=['askPact','answerPact','dropPact','askWedding','answerWedding','dropWedding','holdWedding'];
-const partyActions=['startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','turnRaid','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','sellGear','ambush',
+const partyActions=['startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','turnRaid','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','giveBeast','takeGift','dropGift','nameBeast','sellGear','ambush',
   'travel','travelBack','raven','readRavens','sendAid','recallAid','invade','joinInvasion','declineInvasion','leaveInvasion','launchInvasion','cancelInvasion','endWar','declareLosses',...bondActions,...mapActions];
 const raidLeader=raid=>raid?.leader||raid?.heroes?.[0];
 const raidHouse=(raid,id)=>raid?.houses?.[id] || (id===raidLeader(raid) && raid?.house) || findHero(id)?.house;
@@ -1362,6 +1365,7 @@ function raidPlan(member,input,asStaff){
   ensurePlayer(typeof input.difficulty==='string' && Object.hasOwn(difficulties,input.difficulty),'Elige la dificultad.');
   return {mission:mission.id,destination:mission.name,house,party:'Casa '+house,point:missionPoint(mission),difficulty:input.difficulty};
 }
+const beastName=text=>typeof text==='string'?text.trim().replace(/\s+/g,' ').slice(0,30):'';
 function partyChanges(rows,input,asStaff=false,revolts=[]){
   if(marchActions.includes(input.action))return marchChanges(rows,input);
   const actor=rows.find(p=>p.id===input.player);
@@ -1384,7 +1388,9 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
   if(action==='sellGear'){
     const price=sellPrice(input.item), count=Number(input.count), stock=houseStock(actor.hero,rows);
     ensurePlayer(price,'Eso no se puede vender.');
-    ensurePlayer(Number.isInteger(count) && count>=1 && (stock.gear[input.item]||0)-(stock.worn[input.item]||0)>=count,'La casa no tiene tantas piezas libres.');
+    const slot=gearSlots.find(slot=>actor.game.equipped?.[slot]===input.item), loose=(stock.gear[input.item]||0)-(stock.worn[input.item]||0);
+    ensurePlayer(Number.isInteger(count) && count>=1 && loose+(slot?1:0)>=count,'La casa no tiene tantas piezas libres.');
+    ensurePlayer(count<=loose || !actor.game.raid,'La llevas puesta en una partida. Espera a que vuelva tu héroe.');
     const edits=new Map();
     const edit=row=>{
       if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});
@@ -1393,6 +1399,8 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     const copy=edit(actor);
     ensurePlayer(takeFromHouse(rows,edit,actor.hero,'gear',input.item,count)===count,'La casa no tiene tantas piezas libres.');
     copy.game.bag.gold+=price*count;
+    // Si vendes la que llevas, te la quitas.
+    if(count>loose)copy.game.equipped={...copy.game.equipped,[slot]:null};
     return [...edits.values()];
   }
   if(action==='trainBeast'){
@@ -1455,7 +1463,8 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
       if(index>=0)stable[index]={...stable[index],count:stable[index].count+count};
       else stable.push({id:crypto.randomUUID(),species,count,xp:0});
     }else{
-      const name=String(input.name||'').trim().replace(/\s+/g,' ').slice(0,30)||species;
+      const name=beastName(input.name)||species;
+      ensurePlayer(beastName(input.name) || !isRidden(species),'Ponle un nombre a tu montura.');
       stable.push({id:crypto.randomUUID(),species,name,level:1,xp:0,stats:{},clock:Date.now()});
     }
     return changedBags(mates).map(row=>row.id===actor.id?{...row,game:{...row.game,stable}}:row);
@@ -1475,6 +1484,66 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     const bag=openBag(actor.game.bag);
     bag.beasts={...bag.beasts,[entry.species]:(bag.beasts[entry.species]||0)+count};
     return [change(actor,{stable,bag})];
+  }
+  // Dar una montura a otro jugador. Queda apartada hasta que la acepte y le ponga nombre.
+  if(action==='giveBeast'){
+    const target=rows.find(p=>p.hero && p.hero===input.to);
+    ensurePlayer(target && findHero(target.hero),'Elige a un héroe que tenga jugador.');
+    ensurePlayer(target.id!==actor.id,'Esa montura ya es tuya.');
+    ensurePlayer((target.game.gifts||[]).length<20,'Ese jugador tiene demasiados regalos sin abrir.');
+    const gift={id:crypto.randomUUID(),from:actor.hero,at:Date.now(),level:1,xp:0,stats:{}};
+    let edited;
+    if(input.beast){
+      const stable=[...stableOf(actor.hero,actor.game)], index=stable.findIndex(entry=>entry.id===input.beast), entry=stable[index];
+      ensurePlayer(entry,'Esa bestia no está en tu establo.');
+      ensurePlayer(!entry.signature,'Las bestias de tu ficha no se pueden dar.');
+      ensurePlayer(isRidden(entry.species),'Solo se pueden dar monturas.');
+      ensurePlayer(!beastAway(actor,entry.id) && !kitBeasts(actor.game.raid?.kits?.[actor.hero]).includes(entry.id),entry.name+' está fuera. Espera a que vuelva.');
+      const grown=growBeast(entry,Date.now(),growthRate(actor.hero,entry.species));
+      stable.splice(index,1);
+      Object.assign(gift,{species:grown.species,level:grown.level,xp:grown.xp,stats:grown.stats||{},name:entry.name});
+      edited=[change(actor,{stable})];
+    }else{
+      const species=input.species, stock=houseStock(actor.hero,rows), mates=houseBags(rows,input);
+      ensurePlayer(typeof species==='string' && isRidden(species),'Solo se pueden dar monturas.');
+      ensurePlayer((stock.beasts[species]||0)>=1,'La casa no tiene esa montura libre.');
+      const mate=mates.find(m=>m.bag.beasts[species]>0);
+      mate.used=true;
+      mate.bag.beasts={...mate.bag.beasts};
+      if(mate.bag.beasts[species]>1)mate.bag.beasts[species]--;else delete mate.bag.beasts[species];
+      gift.species=species;
+      edited=changedBags(mates);
+    }
+    const base=edited.find(row=>row.id===target.id), row=base||{...target,revision:target.revision+1}, others=edited.filter(row=>row.id!==target.id);
+    const game={...row.game,gifts:[...(row.game.gifts||[]),gift]};
+    return [...others,{...row,game:ravenTo(game,findHero(actor.hero).name+' te da una montura: '+gift.species+'. Ábrela en Equipo y bestias y ponle nombre.')}];
+  }
+  if(action==='takeGift'){
+    const gift=(actor.game.gifts||[]).find(g=>g.id===input.gift), name=beastName(input.name);
+    ensurePlayer(gift,'Ese regalo ya no está.');
+    ensurePlayer(name,'Ponle un nombre a tu montura.');
+    const {species,level,xp,stats}=gift;
+    return [change(actor,{gifts:actor.game.gifts.filter(g=>g.id!==gift.id),stable:[...stableOf(actor.hero,actor.game),{id:crypto.randomUUID(),species,name,level,xp,stats,clock:Date.now()}]})];
+  }
+  // Devolver un regalo, o recuperar uno que todavía no aceptaron.
+  if(action==='dropGift'){
+    const holder=rows.find(p=>(p.game?.gifts||[]).some(g=>g.id===input.gift)), gift=holder?.game.gifts.find(g=>g.id===input.gift);
+    ensurePlayer(gift && (holder.id===actor.id || gift.from===actor.hero),'Ese regalo ya no está.');
+    const giver=byHero(gift.from)||holder, {species,level,xp,stats}=gift, back={id:crypto.randomUUID(),species,name:gift.name||species,level,xp,stats,clock:Date.now()};
+    const edits=new Map(), edit=row=>{if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game}});return edits.get(row.id);};
+    const from=edit(holder), to=edit(giver);
+    from.game.gifts=from.game.gifts.filter(g=>g.id!==gift.id);
+    to.game.stable=[...stableOf(giver.hero,to.game),back];
+    if(holder.id===actor.id && giver.id!==actor.id)to.game=ravenTo(to.game,findHero(actor.hero).name+' te devolvió la montura: '+species+'. Está en tu establo.');
+    return [...edits.values()];
+  }
+  // Las monturas que llegaron sin nombre se pueden nombrar una vez.
+  if(action==='nameBeast'){
+    const stable=[...stableOf(actor.hero,actor.game)], index=stable.findIndex(entry=>entry.id===input.beast), entry=stable[index], name=beastName(input.name);
+    ensurePlayer(entry && !entry.signature && isRidden(entry.species) && entry.name===entry.species,'Esa montura ya tiene nombre.');
+    ensurePlayer(name,'Ponle un nombre a tu montura.');
+    stable[index]={...entry,name};
+    return [change(actor,{stable})];
   }
   if(action==='startTournament'){
     ensurePlayer(!actor.game.raid,'Tu héroe ya está participando en otra actividad.');
@@ -2681,12 +2750,12 @@ function starterGear(heroId){
   return {arma:valyrianArms.has(heroId)?'Arma pseudo valyria':'Arma de calidad 4',
     ...(houseKingdom[heroHouseOf(heroId)]==='Valyria'?{armadura:'Armadura pseudo valyria'}:{armadura:rulers.has(heroId)?'Armadura de calidad 5':'Armadura de calidad 4'})};
 }
-const renamedBeasts={'Cría de kraken':'Calamar ancla'};
+const renamedBeasts={'Cría de kraken':'Calamar ancla','Gusano de fuego':'Dragón valyrio'};
 // ===== Duelos =====
 // Cada turno los dos eligen sin ver al otro, tiran un d20 y la página decide. La IA solo lo cuenta.
 const duelRules={choose:60,special:5,misses:3,turns:40,names:60,...settings.duel,top:55};
 const duelMoves={
-  atacar:{name:'Atacar',attrs:['fuerza','destreza'],best:true,hint:'Golpe directo.'},
+  atacar:{name:'Atacar',attrs:['fuerza'],hint:'Golpe directo.'},
   defender:{name:'Defenderse',attrs:['fuerza'],hint:'Bloquea. Si aguanta la guardia, casi no recibe daño.'},
   esquivar:{name:'Esquivar',attrs:['destreza'],hint:'Evita todo el golpe o lo recibe entero. Si sale, ataca mejor después.'},
   aguantar:{name:'Aguantar un golpe',attrs:['constitucion'],hint:'Recibe el golpe reducido y el siguiente ataque pega más.'},
@@ -2738,7 +2807,7 @@ const duelSkills={
   npc:{attrs:['fuerza','destreza'],best:true,pro:'Junta todas sus fuerzas en un golpe.',con:'Si falla, queda abierto.',act:()=>({type:'golpe',bonus:1,mult:1.5,miss:[['yo','expuesto',25,1]]})}
 };
 // Ajuste fino del daño para que los 30 ganen parecido en Parejo. Sale de simular miles de duelos.
-const duelPar={'bennar-royce':0.93,'arion-belaerys':1.08,'vhaella-belaerys':0.92,'vaelor-belaerys':0.89,'samael-i-targaryen':0.81,'jaenara-targaryen':1.07,'maelor-velaryon':1.26,'perzyx-blackfyre':1,'vaegon-bolton':1.04,'rek-sai-bolton':0.98,'darian-bolton':0.95,'brandon-i-tully':0.96,'ellyn-tully':0.71,'celia-tully':1.07,'dragna-hoare':1.06,'garrell-greyjoy':0.91,'august-arryn':0.85,'rylandd-reyne':1.5,'margaret-reyne':0.93,'nartex-lannister':1.15,'arlet-lannister':1.08,'jared-serrett':1.33,'gareth-gardener':1.27,'ceryse-gardener':1.25,'lucian-hightower':1.25,'boros-durrandon':0.85,'isabella-durrandon':0.87,'tyene-nymeros-martell':1.04,'danica-dayne-nymeros-martell':0.83,'aella-dayne':0.78,'nymeria-dayne':0.82};
+const duelPar={'arion-belaerys':1.15,'vhaella-belaerys':1.03,'vaelor-belaerys':0.9,'samael-i-targaryen':0.73,'jaenara-targaryen':1.3,'maelor-velaryon':1.04,'perzyx-blackfyre':0.96,'vaegon-bolton':1,'rek-sai-bolton':0.98,'darian-bolton':1.06,'brandon-i-tully':0.85,'ellyn-tully':0.76,'celia-tully':1.18,'dragna-hoare':1,'garrell-greyjoy':0.83,'august-arryn':0.86,'rylandd-reyne':1.33,'margaret-reyne':1.38,'nartex-lannister':1.09,'arlet-lannister':0.99,'bennar-royce':0.84,'jared-serrett':1.5,'gareth-gardener':1.17,'ceryse-gardener':1.14,'lucian-hightower':1.15,'boros-durrandon':0.78,'isabella-durrandon':0.97,'tyene-nymeros-martell':1.01,'danica-dayne-nymeros-martell':0.92,'aella-dayne':0.81,'nymeria-dayne':0.81};
 const skillName=side=>side.npc?'Golpe de maestro':findHero(side.hero)?.skill?.[0]||'Habilidad especial';
 // Rivales de práctica: del que apenas sabe agarrar la espada al que adivina lo que vas a hacer.
 const duelNpcs=[
@@ -3830,6 +3899,7 @@ function kingdomView(hero,rows,now=Date.now()){
     ...(hero?ownMap(hero,rows,now):{}),
     // Quién es aliado de quién y quién está casado es público. Las propuestas, solo de los interesados.
     bonds:bondBook,
+    sentGifts:hero?rows.flatMap(p=>(p.game?.gifts||[]).filter(g=>g.from===hero && p.hero!==hero).map(g=>({id:g.id,to:p.hero,species:g.species,level:g.level}))):[],
     speaker:hero?speakerOf(heroHouseOf(hero),rows):null,
     offers:hero?offersOf(rows).filter(o=>o.kind==='alianza'?[o.from,o.to].includes(heroHouseOf(hero)):[o.by,o.to].includes(hero))
       .map(({row,...o})=>({...o,...(o.kind==='alianza' && o.to===heroHouseOf(hero)?{answer:speakerOf(o.to,rows)===hero}:{}),...(o.kind==='boda' && o.status==='aceptada'?{ready:weddingReady(o,rows)}:{})})):[],
