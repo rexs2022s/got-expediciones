@@ -92,7 +92,7 @@ const defenseHours = settings.defenseHours ?? 3;
 // Todas las expediciones piden un 15 % más y pagan un 20 % más. Donde salen grifos o dragones pagan otro 25 % y la referencia es Mortal:
 // la más fácil de ellas pide 18,000, la más dura 25,000 y las demás quedan entre las dos.
 // Cada casa distinta a la de quien dirige el grupo sube la dificultad un 10 %.
-const questRules={need:1.15,pay:1.2,rare:1.25,rareMortal:[18000,25000],house:.1,bossPay:1.3,...settings.questRules};
+const questRules={need:1.15,pay:1.2,rare:1.25,rareMortal:[18000,25000],bonus:{facil:1000,media:2000,normal:3000,dificil:4000,mortal:5000},house:.1,bossPay:1.3,...settings.questRules};
 const isRareQuest = target => zoneBeasts(target).some(name=>rareBeasts.includes(name));
 const questPay = target => missionById(target?.id) ? questRules.pay*(isRareQuest(target)?questRules.rare:1) : 1;
 const questXp = target => bossById(target?.id) ? questRules.bossPay : questPay(target);
@@ -104,6 +104,12 @@ const rareScale = target => {
 const missionNeed = (target,difficulty,others=0) => {
   const scale=missionById(target?.id)?(isRareQuest(target)?rareScale(target):questRules.need)*(1+questRules.house*others):1;
   return Math.round((missionPower[target?.id] ?? (target?.defense ? defensePower : 1500))*(powerScale[difficulty] ?? powerScale.media)*scale/10)*10;
+};
+// El oro de una victoria: el poder que pide la expedición más un extra por dificultad.
+const questGold = (target,difficulty,others=0) => missionNeed(target,difficulty,others)+(questRules.bonus[difficulty]??0);
+const goldRange = difficulty => {
+  const values=missions.map(m=>questGold(m,difficulty));
+  return [Math.min(...values),Math.max(...values)];
 };
 const powerRange = difficulty => {
   const values=missions.map(m=>missionNeed(m,difficulty));
@@ -342,7 +348,7 @@ function victoryLoot(mission, difficulty, mods={}) {
   // Cebo para las bestias normales; Reclamo para grifos y dragones; Cuerno: una bestia segura.
   const chanceOf=name=>{
     let chance=beastChance(mission,name,difficulty);
-    if(mods.native && mission.beasts?.includes(name))chance*=nativeOdds;
+    if(mods.native && zoneBeasts(mission).includes(name))chance*=nativeOdds;
     if(flyingBeasts.includes(name)){
       if(mods.rare)chance*=mods.rare;
       if(mods.rareCap)chance=Math.min(chance,mods.rareCap);
@@ -358,7 +364,7 @@ function victoryLoot(mission, difficulty, mods={}) {
   const material=mission.rare && roll()*100 < odds ? mission.rare : null;
   // Premio propio del destino: oro de más, un barco o caballos.
   const prize=mission.prize && roll()*100<mission.prize.odds?mission.prize:null;
-  return {gold:Math.round(goldOf(mission,difficulty)*(1+(prize?.gold||0)/100)),gear:gearNames(difficulties[difficulty].level),beasts,material,
+  return {gold:Math.round((mods.pay ?? goldOf(mission,difficulty))*(1+(prize?.gold||0)/100)),gear:gearNames(difficulties[difficulty].level),beasts,material,
     ...(prize?{prize:prize.name+' · '+prize.note,...(prize.units?{units:prize.units}:{})}:{}),
     amount:material ? least+Math.floor(roll()*(most-least+1)) : 0};
 }
@@ -963,7 +969,7 @@ const kingdomCrafts={
   Valle:{name:'Guardianes de las montañas',text:'+20 % de experiencia cuando defienden su tierra de los saqueadores o su reino está en guerra.',siegeXp:20},
   Tormenta:{name:'Arcos de la tormenta',text:'Sus arqueros dan +10 % de poder.',archers:10},
   Oeste:{name:'Jinetes del Oeste',text:'La caballería vale 2 de poder en vez de 1.5.',cavalry:4/3},
-  Dominio:{name:'Tierra de reclutas',text:'Sus reclutas ganan el doble de experiencia.',recruitXp:2},
+  Dominio:{name:'Tierra de reclutas',text:'Sus reclutables ganan el doble de experiencia, ganen o pierdan.',recruitXp:2},
   'Ríos':{name:'Cruce de caminos',text:'Repiten una expedición tras 2 días de descanso en vez de 3.',restCut:1},
   'Islas del Hierro':{name:'El precio del hierro',text:'+25 % de poder cuando asaltan a quien vuelve de una expedición.',ambush:25},
   Dorne:{name:'Cazadores del desierto',text:'+10 % de poder contra bestias voladoras.',flying:10},
@@ -976,7 +982,7 @@ const housePassives={
   Lannister:{name:'Siempre paga sus deudas',text:'+5 % de oro en todo, que se suma al del Oeste.',gold:5},
   Reyne:{name:'Minas de Castamere',text:'×1.5 de probabilidad de materiales.',material:1.5},
   Serrett:{name:'Escudos de plata',text:'Si pierden, su héroe tiene 10 % menos de probabilidad de caer (por ejemplo, 30 % en vez de 40 %).',fall:10},
-  Gardener:{name:'Crecer fuerte',text:'Todos los reclutas que lleven dan +5 % de poder.',recruits:5},
+  Gardener:{name:'Crecer fuerte',text:'Todos los reclutables que lleven dan +5 % de poder.',recruits:5},
   Hightower:{name:'Iluminamos el camino',text:'+5 % de experiencia.',xp:5},
   Durrandon:{name:'Nuestra es la furia',text:'Cuando ganan, pierden un 25 % menos de tropas.',victoryLoss:.75},
   Tully:{name:'Familia, deber, honor',text:'Su resonancia cuenta un OC de más.',resonance:1},
@@ -1105,6 +1111,10 @@ function memberPower(row,kit,target,days,ctx={}){
     }
     army+=count*each;
   }
+  if(Object.values(kit.recruits||{}).some(n=>n>0)){
+    const {craft}=passivesOf(heroHouseOf(row?.hero));
+    if(craft.recruitXp)pfx.names.push(craft.name);
+  }
   for(const [id,count] of Object.entries(kit.recruits||{})){
     const group=stable.find(entry=>entry.id===id);
     if(group && isRecruit(group.species))army+=count*recruitWorth(group.species,recruitTier(group.xp||0),traits.ship)*(1+pfx.recruits/100);
@@ -1167,7 +1177,7 @@ function partyPower(raid,rows){
     ship ||= part.hasShip;
   }
   const houses=!raid.kind && missionById(raid.mission)?otherHouses(raid.heroes):0, need=powerNeed(target,raid.difficulty,kits,houses);
-  return {total,need,...(houses?{houses}:{}),chance:winChance(total,need),parts,days,ship,...(trip?{trip}:{})};
+  return {total,need,...(!raid.kind && missionById(raid.mission)?{pay:goldOf(target,raid.difficulty,houses)}:{}),...(houses?{houses}:{}),chance:winChance(total,need),parts,days,ship,...(trip?{trip}:{})};
 }
 // Un héroe bien equipado cae menos al perder: 40 % sin equipo, nunca menos de 5 %.
 // Con el Corazón del Wyrm el héroe nunca cae.
@@ -1284,7 +1294,7 @@ function trainedStable(stable,kit,boss,now=Date.now(),heroId=null,duel=false,tri
   for(const [id,count] of Object.entries(kit.recruits||{})){
     const index=next.findIndex(entry=>entry.id===id);
     if(index<0)continue;
-    const group=next[index], gain=Math.max(1,Math.round((boss?recruitRules.boss:recruitRules.battle*(duel?2:1))*fightShare(difficulty,won)*recruitRate));
+    const group=next[index], gain=Math.max(1,Math.round((boss?recruitRules.boss:recruitRules.battle*(duel?2:1))*fightShare(difficulty,won)))*recruitRate;
     const xp=Math.min(recruitRules.cap,(group.xp||0)+gain);
     const moved=Math.min(count,group.count);
     if(moved>=group.count)next[index]={...group,xp};
@@ -1772,7 +1782,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now(),
     const team=members.filter(q=>raid.houses[q.hero]===house);
     const keeper=team.find(q=>findHero(q.hero).house===house)||p;
     const fxs=team.map(q=>effects[q.hero]);
-    const mods={bait:Math.max(0,...fxs.map(f=>f.bait)),rare:Math.max(0,...fxs.map(f=>f.rare)),rareCap:Math.max(0,...fxs.map(f=>f.rareCap)),
+    const mods={pay:promisedGold(mission,raid.difficulty,snapshot),bait:Math.max(0,...fxs.map(f=>f.bait)),rare:Math.max(0,...fxs.map(f=>f.rare)),rareCap:Math.max(0,...fxs.map(f=>f.rareCap)),
       map:Math.max(0,...fxs.map(f=>f.map)),pick:fxs.some(f=>f.pick),horn:team.map(q=>kits[q.hero].horn).find(Boolean)||null,
       native:team.some(q=>passives[q.hero].native),steel:Math.max(1,...team.map(q=>passives[q.hero].steel)),
       material:Math.max(1,...team.map(q=>passives[q.hero].material))};
@@ -1804,7 +1814,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now(),
     const xp=defense?(won||fx.diary?raid.prize.xp:raid.prize.defeatXp):
       kits[p.hero].captain?0:Math.round(raidXp(levelAt(p.game.xp),raid.difficulty,won||fx.diary)*questXp(mission)*(1+(fx.xp+passives[p.hero].xp+warXp(rows,p.hero))/100));
     const gross=won && !defense?Math.round(lots.get(house).loot.gold*(1+(fx.gold+passives[p.hero].gold)/100)):
-      outcome==='retirada'?Math.round((defense?raid.prize.baseGold:goldOf(mission,raid.difficulty))/2):0;
+      outcome==='retirada'?Math.round((defense?raid.prize.baseGold:promisedGold(mission,raid.difficulty,snapshot))/2):0;
     const gold=won && defense?raid.prize.gold:revolt?Math.floor(gross/2):gross;
     return {hero:p.hero,house,xp,gold,outcome,...(revolt && gold?{revolt:true}:{})};
   });
@@ -1991,7 +2001,9 @@ const bossShut=boss=>boss?.every?'El '+boss.name+' despierta un domingo sí y ot
 const bossRules={need:5.2,fire:250,gold:13000,...settings.bossRules};
 const crewMax=target=>Math.max(3,bossById(target?.id||target)?.houses||0);
 const bossBeaten=(game,id,now=Date.now())=>!!bossById(id) && now-(game?.bossesAt?.[id]||0)<4*864e5;
-const goldOf=(target,difficulty)=>bossById(target?.id)?bossById(target.id).gold??bossRules.gold:Math.round(difficulties[difficulty].gold*questPay(target));
+const goldOf=(target,difficulty,others=0)=>bossById(target?.id)?bossById(target.id).gold??bossRules.gold:missionById(target?.id)?questGold(target,difficulty,others):difficulties[difficulty].gold;
+// Lo que se prometió al salir. Las expediciones que salieron antes de este cambio cobran lo de entonces.
+const promisedGold=(target,difficulty,power)=>power?.pay ?? (missionById(target?.id)?Math.round(difficulties[difficulty].gold*questPay(target)):goldOf(target,difficulty));
 const raidTarget=id=>missionById(id)||bossById(id);
 const bossPlace=boss=>boss.zone==='cuello'?'El Cuello':missionById(boss.zone).name;
 const bosses = [
@@ -2302,7 +2314,7 @@ const areAllies=(a,b)=>!!bondBook.allies[a]?.[b];
 const isVassal=(a,b)=>!!vassalsOf[a]?.includes(b) || !!vassalsOf[b]?.includes(a);
 const spouseOf=id=>bondBook.couples[id]||null;
 const alliedLand=(house,realm)=>landOfHouse(house)!==realm && alliesOf(house).some(other=>landOfHouse(other)===realm);
-// Con quién va cada héroe: +20 % por casa aliada, +10 % por vasallo o señor y −20 % si va algún extraño.
+// Con quién va cada héroe: +20 % por casa aliada, +10 % por vasallo o señor. Las casas neutrales no suman ni restan.
 function companyOf(heroId,crew){
   const own=heroHouseOf(heroId), others=[...new Set(crew.map(heroHouseOf))].filter(house=>house && house!==own), notes=[];
   let percent=0, strangers=[];
@@ -2311,7 +2323,7 @@ function companyOf(heroId,crew){
     else if(isVassal(own,house)){percent+=bondRules.vassal;notes.push('Casa '+house+', '+(vassalsOf[own]?.includes(house)?'vasalla':'tu señor')+': +'+bondRules.vassal+' %');}
     else strangers.push(house);
   }
-  if(strangers.length){percent-=bondRules.stranger;notes.push((strangers.length>1?'Casas ':'Casa ')+new Intl.ListFormat('es').format(strangers)+', sin alianza: −'+bondRules.stranger+' %');}
+  if(strangers.length)notes.push((strangers.length>1?'Casas ':'Casa ')+new Intl.ListFormat('es').format(strangers)+', neutral'+(strangers.length>1?'es':'')+(strangers.length>1?': no cambian tu poder':': no cambia tu poder'));
   return {percent,notes};
 }
 // Lo que tarda la ayuda: entre aliados, un 10 % menos.
@@ -3961,12 +3973,12 @@ function kingdomView(hero,rows,now=Date.now()){
       .map(m=>({hero:p.hero,load:loadList(m,p),person:m.person}))):[]
   };
 }
-return { questPay, questXp, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
+return { nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { questPay, questXp, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
+const { nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={
