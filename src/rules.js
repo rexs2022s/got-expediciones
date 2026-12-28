@@ -49,7 +49,7 @@ const heroes = [
   {"id": "boros-durrandon", "name": "Boros Durrandon", "epithet": "La Tormenta Rugiente", "info": [["Edad", "32 años"], ["Género", "Masculino"], ["Casa", "Durrandon"], ["Clase", "Guerrero"], ["Nacionalidad", "Tierras de la Tormenta"], ["Residencia", "Bastión de Tormentas"], ["Cargo", "Rey de la Tormenta"], ["Bestias", "Vindskeri, grifo"]], "attrs": {"fuerza": 18, "destreza": 12, "constitucion": 16, "inteligencia": 8, "sabiduria": 10, "carisma": 14}, "about": ["Enorme, de hombros anchos, pelo negro y ojos azules. Es risueño, le gustan los torneos, los pasteles de manzana y beber disfrazado en las tabernas con sus hombres. Perdió a sus padres en la Bahía de los Naufragios siendo niño, y por eso todavía les tiene recelo a los barcos. Lo crio el maestre Samwell. Fue escudero a los 10 años y caballero a los 14, y a los 18 frenó una invasión dorniense, en la que mató en combate a Lord Doran Manwoody y a Lord Maron Blackmont. Desde entonces defiende su frontera y construye caminos para su pueblo."], "strong": "mide casi dos metros y pelea con hacha.", "weak": "los libros nunca fueron lo suyo; lo que sabe de la guerra lo aprendió peleando.", "skill": ["Después del rayo, el trueno", "Aguanta el golpe sin retroceder y responde con un hachazo capaz de derribar a un hombre. Siempre le cuesta una herida, y en un barco su viejo miedo le quita firmeza."], "gear": [["Storma brjótr", "hacha de guerra de acero valyrio, a dos manos, con golpes que rompen escudos y guardias."], ["Armadura", "cota de malla y placas oscuras sobre su gambesón negro y amarillo, con el ciervo coronado en el pecho."]], "fight": ["Como en los torneos: busca al rival más fuerte y lo reta de frente. Aguanta, acorta la distancia y termina con un solo golpe bien puesto."], "best": "fuerza", "worst": "inteligencia", "house": "Durrandon", "cls": "Guerrero", "focus": "62% 0%", "image": "", "w": 736, "h": 863},
   {"id": "isabella-durrandon", "name": "Isabella Durrandon", "epithet": "La Tormenta Indómita", "info": [["Edad", "23 años"], ["Género", "Femenino"], ["Casa", "Durrandon"], ["Clase", "Pícaro"], ["Nacionalidad", "Tierras de la Tormenta"], ["Residencia", "Bastión de Tormentas"], ["Cargo", "Princesa de las Tierras de la Tormenta y guerrera"], ["Bestias", "Ninguna por el momento"]], "attrs": {"fuerza": 8, "destreza": 17, "constitucion": 12, "inteligencia": 11, "sabiduria": 15, "carisma": 15}, "about": ["Delgada y ágil, de pelo castaño oscuro con mechones desteñidos y mirada penetrante. Sus padres murieron cuando ella acababa de nacer, así que solo los conoce por lo que otros le contaron. Es terca, orgullosa y de lengua afilada: no acepta órdenes sin cuestionarlas y detesta que la subestimen. Se escapa de las obligaciones de la corte para recorrer a caballo los alrededores del castillo. Discute mucho con su hermano Boros, pero lo quiere y lo respeta, y no permitiría que nadie le hiciera daño. Detrás de esa actitud es leal y más sensible de lo que deja ver."], "strong": "es ligera, ágil y rápida con la daga.", "weak": "no puede ganar un choque de frente contra alguien más grande.", "skill": ["Error tuyo", "Deja que la crean débil. Amaga con la espada corta, se mete en la guardia y clava la daga en el hueco de la armadura. Quien ya le conoce el truco no cae."], "gear": [["Espada corta", "la de sus entrenamientos, para desviar y amagar."], ["Daga", "de empuñadura oscura. Es la que de verdad hay que vigilar."], ["Armadura", "cuero negro reforzado con malla ligera, detalles dorados, botas de montar y capa oscura."]], "fight": ["No se queda quieta ni choca de frente. Provoca, esquiva, lee las intenciones del otro y entra cuando se confía."], "best": "destreza", "worst": "fuerza", "house": "Durrandon", "cls": "Pícaro", "focus": "50% 30%", "image": "", "w": 448, "h": 597},
   {"id": "tyene-nymeros-martell", "name": "Tyene Nymeros Martell", "epithet": "", "info": [["Edad", "20 años"], ["Género", "Femenino"], ["Casa", "Nymeros Martell"], ["Clase", "Explorador"], ["Nacionalidad", "Dorniense"], ["Residencia", "Lanza del Sol"], ["Cargo", "Princesa de Dorne y señora de Lanza del Sol"], ["Bestias", "Ninguna"]], "attrs": {"fuerza": 12, "destreza": 16, "constitucion": 14, "inteligencia": 15, "sabiduria": 8, "carisma": 13}, "about": ["Alta, de piel oscura, ojos color miel y pelo café oscuro. Es nieta de Nymeria y Mors Martell, y su padre llegó a Dorne siendo un niño, entre los rhoynar. Admira a su abuela, pero no deja de preguntarse por qué quemó los diez mil barcos, y sueña con recuperar las ciudades perdidas de su pueblo. Los venenos son su especialidad: conoce dosis y antídotos, y un accidente con uno le dio visiones que quiere volver a estudiar. Le encanta bailar. Está orgullosa de ser princesa, aunque a veces quisiera dejarlo todo, comprar un barco y salir a cazar bestias."], "strong": "entrena con lanza y espada desde niña, en pleno desierto.", "weak": "la curiosidad le gana, y prueba cosas peligrosas sin pensar en lo que puede pasar.", "skill": ["Pies de arena", "Su lanza lleva un veneno que adormece las piernas y deja al rival clavado en su sitio. Solo funciona si logra cortar piel."], "gear": [["Lanza de Nymeria", "herencia de su abuela. Larga, ligera y rápida."], ["Espada curva", "ancha, de acero, forjada cuando la nombraron princesa."], ["Armadura", "ligera, al estilo rhoynar, con discos de cobre cosidos sobre telas livianas."]], "fight": ["Como si bailara. Gira alrededor del rival, lo hiere desde lejos y, cuando las piernas no le responden, ataca donde no la alcanza."], "best": "destreza", "worst": "sabiduria", "house": "Martell", "cls": "Explorador", "focus": "50% 8%", "image": "", "w": 736, "h": 952},
-  {"id": "danica-dayne-nymeros-martell", "name": "Danica Dayne Nymeros Martell", "epithet": "La Dama Felina", "info": [["Edad", "20 años"], ["Género", "Femenino"], ["Casa", "Nymeros Martell"], ["Clase", "Pícaro"], ["Nacionalidad", "Dorniense"], ["Residencia", "Lanza del Sol"], ["Cargo", "Dama de compañía de la princesa Tyene"], ["Bestias", "Ninguna"]], "attrs": {"fuerza": 9, "destreza": 17, "constitucion": 10, "inteligencia": 13, "sabiduria": 14, "carisma": 15}, "about": ["Dama de compañía de la princesa Tyene en Lanza del Sol. La llaman la Dama Felina porque juega con su rival como una gata con su presa."], "strong": "pelea como baila, con equilibrio, velocidad y movimientos difíciles de seguir.", "weak": "si un rival más grande la agarra o la obliga a forcejear, lleva las de perder.", "skill": ["Zarpazo", "Desde lejos le enreda el látigo en la muñeca o el tobillo, tira para sacarlo de su postura y, cuando lo tiene cerca y desequilibrado, entra con la daga. Necesita espacio para que el látigo trabaje. Si el rival es más fuerte y aguanta el tirón, puede arrastrarla a ella o quitarle el látigo."], "gear": [["Látigo", "de cuero trenzado. Lo usa para mantener la distancia, enredar y desarmar."], ["Dagas", "finas y curvas, para rematar cuando el rival está cerca."], ["Arco", "de aurocorazón de las Islas del Verano. Puede elegirlo antes del duelo."], ["En duelo", "látigo y una daga."], ["Armadura", "ligera. Cuero morado oscuro con detalles negros bajo sedas dornienses, pensado para moverse y bailar sin estorbo."]], "fight": ["Como una danza. Gira, se escurre, provoca y nunca se queda quieta. Mantiene al rival lejos con el látigo y solo se acerca cuando ya está a su merced."], "best": "destreza", "worst": "fuerza", "house": "Martell", "cls": "Pícaro", "focus": "52% 28%", "image": "", "w": 900, "h": 1072},
+  {"id": "danica-dayne-nymeros-martell", "name": "Danica Dayne Nymeros Martell", "epithet": "La Dama Felina", "info": [["Edad", "20 años"], ["Género", "Femenino"], ["Casa", "Nymeros Martell"], ["Clase", "Pícaro"], ["Nacionalidad", "Dorniense"], ["Residencia", "Lanza del Sol"], ["Cargo", "Dama de compañía de la princesa Tyene"], ["Bestias", "Ninguna"]], "attrs": {"fuerza": 9, "destreza": 17, "constitucion": 10, "inteligencia": 13, "sabiduria": 14, "carisma": 15}, "about": ["Dama de compañía de la princesa Tyene en Lanza del Sol. La llaman la Dama Felina porque juega con su rival como una gata con su presa."], "strong": "pelea como baila, con equilibrio, velocidad y movimientos difíciles de seguir.", "weak": "si un rival más grande la agarra o la obliga a forcejear, lleva las de perder.", "skill": ["Zarpazo", "Desde lejos le enreda el látigo en la muñeca o el tobillo, tira para sacarlo de su postura y, cuando lo tiene cerca y desequilibrado, entra con la daga. Necesita espacio para que el látigo trabaje. Si el rival es más fuerte y aguanta el tirón, puede arrastrarla a ella o quitarle el látigo."], "gear": [["Látigo y daga", "sus armas de combate de siempre. El látigo, de cuero trenzado, mantiene la distancia, enreda y desarma. La daga, fina y curva, remata cuando el rival está cerca."], ["Dos espadas", "su otra opción de combate, al estilo de los Dayne. Elige con cuál pelea antes del duelo."], ["Veneno y antídoto", "siempre los lleva encima. Con el veneno unta sus armas y el antídoto lo guarda para ella."], ["Arco", "de aurocorazón de las Islas del Verano. Lo usa para cazar y practicar."], ["Armadura", "ligera. Cuero negro con detalles plateados bajo sedas dornienses, pensado para moverse y bailar sin estorbo."]], "fight": ["Como una danza. Gira, se escurre, provoca y nunca se queda quieta. Mantiene al rival lejos con el látigo y solo se acerca cuando ya está a su merced."], "best": "destreza", "worst": "fuerza", "house": "Martell", "cls": "Pícaro", "focus": "52% 28%", "image": "", "w": 900, "h": 1072},
   {"id": "aella-dayne", "name": "Aella Dayne", "epithet": "", "info": [["Edad", "26 años"], ["Género", "Femenino"], ["Casa", "Dayne"], ["Clase", "Pícaro"], ["Nacionalidad", "Dorniense"], ["Residencia", "Campoestrella"], ["Cargo", "Señora de Campoestrella"], ["Bestias", "Rakko, serpiente de arena"]], "attrs": {"fuerza": 8, "destreza": 14, "constitucion": 11, "inteligencia": 18, "sabiduria": 14, "carisma": 13}, "about": ["Delgada, de pelo negro ligeramente rizado y ojos lilas. Fue la única hija de sus padres, muy deseada, y creció consentida entre septas y el maestre Alyn, que le enseñó a usar las hierbas. Con el tiempo descubrió que preparar venenos le gustaba todavía más. A los 21 años quedó al frente de Campoestrella, cuando una enfermedad mató a sus padres en un barco rumbo a Lys. Le encanta viajar, pero les teme a los barcos, y detesta el frío desde que enfermó camino a Invernalia. Su mascota es una serpiente de arena, y su prima Nymeria la acompaña como copera y consejera."], "strong": "conoce hierbas, remedios y venenos mejor que muchos maestres.", "weak": "no ganaría un choque directo contra casi nadie.", "skill": ["La mordida de Rakko", "Un corte de su daga basta para que su veneno debilite poco a poco al rival. Tiene que acercarse, y contra una armadura completa debe encontrar una junta."], "gear": [["Albor", "el legendario mandoble de los Dayne, forjado con el metal de una estrella caída. Lo custodia, pero no está entrenada para dominarlo."], ["Daga", "curva y ligera, untada con su veneno."], ["Armadura", "peto ligero de escamas bajo sedas dornienses en lila y blanco."]], "fight": ["No busca ganar por fuerza. Conversa, distrae, hace un corte pequeño y espera a que el veneno trabaje por ella."], "best": "inteligencia", "worst": "fuerza", "house": "Dayne", "cls": "Pícaro", "focus": "50% 20%", "image": "", "w": 249, "h": 332},
   {"id": "nymeria-dayne", "name": "Nymeria Dayne", "epithet": "", "info": [["Edad", "21 años"], ["Género", "Femenino"], ["Casa", "Dayne"], ["Clase", "Monje"], ["Nacionalidad", "Dorniense"], ["Residencia", "Campoestrella"], ["Cargo", "Copera y consejera de Aella Dayne"], ["Bestias", "Ninguna"]], "attrs": {"fuerza": 11, "destreza": 15, "constitucion": 12, "inteligencia": 14, "sabiduria": 17, "carisma": 9}, "about": ["De piel bronceada, con pecas, pelo negro rizado y ojos violeta que parecen cambiar de brillo según su ánimo. Su familia la envió a Campoestrella para servir, aconsejar y aprender de su prima Aella. Su mirada serena y observadora resulta demasiado seria para algunos, pero con la gente que quiere es muy distinta y le encanta hacerla reír. Conoce bien la historia de Poniente y de sus casas, y colabora en los asuntos políticos. Pinta, borda, caza con arco y maneja la espada ligera. Suele vestir de morado con joyas doradas."], "strong": "observa cada gesto y descubre lo que la gente va a hacer.", "weak": "es reservada y seria, y a quien no la conoce le cuesta confiar en ella.", "skill": ["Ya te vi", "Lee gestos y miradas, y sabe lo que harán antes de que lo hagan. Necesita ver bien a su rival; de noche o entre el humo, pelea a ciegas."], "gear": [["Espada ligera", "delgada y rápida, para cortes cortos y precisos."], ["Arco", "el que usa para cazar, para empezar el combate desde lejos."], ["Armadura", "ninguna. Ropa dorniense ligera en morado, con brazales de cuero y detalles dorados."]], "fight": ["Callada y con economía de movimientos. Observa primero, esquiva por poco y responde donde el otro dejó el hueco."], "best": "sabiduria", "worst": "carisma", "house": "Dayne", "cls": "Monje", "focus": "50% 0%", "image": "", "w": 900, "h": 1080}
 ];
@@ -1268,6 +1268,8 @@ function readKit(actor,input,target,difficulty,rows){
 // Experiencia de batalla para la montura y los reclutas que fueron.
 // Contra otros jugadores se gana el doble que contra la página.
 const beastMarching=(row,id)=>(row?.game?.moves||[]).some(move=>move.beasts?.includes(id));
+// La bestia va en la partida de su dueño, aunque todavía no haya salido.
+const beastTaken=(row,id)=>beastMarching(row,id) || kitBeasts(row?.game?.raid?.kits?.[row.hero]).includes(id);
 const beastAway=(row,id)=>beastMarching(row,id) || !!row?.game?.raid && !row.game.raid.waiting && kitBeasts(row.game.raid.kits?.[row.hero]).includes(id);
 // Más difícil, más experiencia. En Normal se gana la base; si pierden, la mitad.
 const beastShare={facil:.4,media:.7,normal:1,dificil:1.5,mortal:2,...settings.beastShare};
@@ -1349,7 +1351,7 @@ const staleMessage = 'Tu cuenta cambió en otra pestaña o dispositivo. Revisa l
 
 // Una partida en espera se guarda en los participantes que ya han aceptado.
 // Las invitaciones se leen desde la partida del creador y no reservan al invitado.
-const mapActions=['guard','unguard','savePlan','post','unpost','fleetMode','spy','askTribute','answerTribute','dropTribute'];
+const mapActions=['guard','unguard','savePlan','post','unpost','checkPost','saveRoute','dropRoute','fleetMode','spy','askTribute','answerTribute','dropTribute'];
 const bondActions=['askPact','answerPact','dropPact','askWedding','answerWedding','dropWedding','holdWedding'];
 const partyActions=['startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','turnRaid','quitRaid','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','giveBeast','takeGift','dropGift','nameBeast','sellGear','ambush',
   'travel','travelBack','raven','readRavens','sendAid','recallAid','invade','joinInvasion','declineInvasion','leaveInvasion','launchInvasion','cancelInvasion','endWar','declareLosses',...bondActions,...mapActions];
@@ -1467,8 +1469,8 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     return [...edits.values()];
   }
   if(action==='adoptBeast'){
-    ensurePlayer(!actor.game.raid,'Espera a que vuelva tu héroe para cambiar su establo.');
     const species=input.species, recruit=isRecruit(species);
+    ensurePlayer(!recruit || !actor.game.raid,'Espera a que vuelva tu héroe para mover sus reclutas.');
     ensurePlayer(recruit || kindOf(species),'Esa bestia no se puede llevar al establo.');
     const count=recruit?Number(input.count):1;
     ensurePlayer(Number.isInteger(count) && count>=1 && count<=10000,'Elige cuántas llevar.');
@@ -1499,12 +1501,12 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     return changedBags(mates).map(row=>row.id===actor.id?{...row,game:{...row.game,stable}}:row);
   }
   if(action==='releaseBeast'){
-    ensurePlayer(!actor.game.raid,'No puedes devolver bestias durante una partida.');
     const stable=[...stableOf(actor.hero,actor.game)];
     const index=stable.findIndex(entry=>entry.id===input.beast);
     ensurePlayer(index>=0,'Esa bestia no está en tu establo.');
     const entry=stable[index];
-    ensurePlayer(!beastMarching(actor,entry.id),entry.name+' está en una marcha. Espera a que vuelva.');
+    ensurePlayer(!isRecruit(entry.species) || !actor.game.raid,'Espera a que vuelva tu héroe para mover sus reclutas.');
+    ensurePlayer(!beastTaken(actor,entry.id),(entry.name||entry.species)+' está fuera. Espera a que vuelva.');
     ensurePlayer(!entry.signature,'Las bestias de tu ficha no se pueden devolver.');
     const count=isRecruit(entry.species)?Number(input.count):1;
     ensurePlayer(Number.isInteger(count) && count>=1 && count<=(entry.count||1),'Elige cuántas devolver.');
@@ -2168,7 +2170,7 @@ const tournamentEnd=raid=>raid.date+(raid.prize?.hours||0)*36e5;
 // ===== Estado del reino =====
 // Cada reino tiene su botón blanco. Desde ahí se mandan cuervos, ayuda e invasiones.
 // La página solo mueve tropas: la guerra se juega en Discord.
-const marchRules={aid:2,invade:6,moves:8,guards:14,crew:5,warDays:7,ravens:12,...settings.marches};
+const marchRules={aid:2,invade:6,moves:8,guards:45,crew:5,warDays:7,ravens:12,...settings.marches};
 const landSpots={'rey-norte':[282,257],'rey-rojas':[401,347],'rey-rios':[263,386],'rey-valle':[330,506],'rey-harrenhal':[337,549],
   'rey-roca':[169,491],'rey-dominio':[224,662],'rey-tormenta':[346,607],'rey-dorne':[267,733],'rey-valyria':[762,661]};
 const lands=tournaments.map(({realm,name,houses,x,y})=>({id:'estado-'+realm.slice(4),realm,name,houses,x:landSpots[realm]?.[0]??x+30,y:landSpots[realm]?.[1]??y}));
@@ -2625,6 +2627,15 @@ function marchChanges(rows,input,now=Date.now()){
   const book=ledgerBook(rows), {edit,out}=book, me=edit(actor), action=input.action;
   if(bondActions.includes(action))return bondChanges(rows,input,book,now);
   if(mapActions.includes(action))return mapChanges(rows,input,book,now);
+  // Camino planeado para una columna: por tierra o, si lleva barcos, por mar.
+  const columnRoute=(goal,units)=>{
+    if(input.route===undefined)return {};
+    const route=routeFor(actor.game,input.route,castleOfHouse(own).id,goal);
+    ensurePlayer(route && route.mode!=='volar','Ese camino no sirve para esta marcha.');
+    ensurePlayer(route.mode!=='barco' || armyUnits.ships.some(u=>units[u.id]>0),'Para ir por mar, manda al menos un barco.');
+    return {via:route.via,...(route.mode==='barco'?{sea:true}:{})};
+  };
+  const longer=(goal,road)=>routeStretch(castleOfHouse(own).id,goal,road.sea?'barco':'caballo',road.via);
   const housePlayers=house=>rows.filter(p=>p.hero && heroHouseOf(p.hero)===house);
   const members=(war,fn)=>{for(const id of war.heroes){
     const row=book.byHero(id), move=row?.game.moves?.find(m=>m.war===war.id);
@@ -2649,15 +2660,18 @@ function marchChanges(rows,input,now=Date.now()){
     ensurePlayer(!army || actor.game.army || from===home,'Tu ejército está en '+landName(home)+'. Vuelve allí para salir con él.');
     const blocked=travelBlock(hero,actor.game,from,to,mode,army);
     ensurePlayer(!blocked,blocked);
-    const way=travelHours(hero,actor.game,start.id,goal.id,mode), id=crypto.randomUUID();
-    me.game.travel={id,from,to,seat:start.id,castle:goal.id,mode,start:now,arrive:now+way*36e5,way,...(army?{army}:{})};
+    const route=input.route===undefined?null:routeFor(actor.game,input.route,start.id,goal.id);
+    ensurePlayer(input.route===undefined || (route && route.mode===mode),'Ese camino no sirve para este viaje.');
+    const way=stretched(travelHours(hero,actor.game,start.id,goal.id,mode),routeStretch(start.id,goal.id,mode,route?.via)), id=crypto.randomUUID();
+    const wing=mode==='volar' && (flyersOf(hero,actor.game).some(entry=>kindOf(entry.species).name==='Dragón')?'Dragón':'Grifo');
+    me.game.travel={id,from,to,seat:start.id,castle:goal.id,mode,start:now,arrive:now+way*36e5,way,...(route?{via:route.via}:{}),...(wing?{wing}:{}),...(army?{army}:{})};
     me.game.raid=marker({id,start:now},(army?'Marcha con tu ejército a ':'Viaje a ')+(goal.id===seatFor(to,hero).id && to!==from?landName(to):goal.name),hero);
     return out();
   }
   if(action==='travelBack'){
     const trip=me.game.travel;
     ensurePlayer(trip && !trip.turned && now<trip.arrive,'Tu héroe no está de viaje.');
-    me.game.travel={...trip,from:trip.to,to:trip.from,seat:trip.castle,castle:trip.seat,start:now,arrive:now+Math.max(6e4,now-trip.start),turned:true};
+    me.game.travel={...trip,from:trip.to,to:trip.from,seat:trip.castle,castle:trip.seat,start:now,arrive:now+Math.max(6e4,now-trip.start),turned:true,...(trip.via?{via:[...trip.via].reverse()}:{})};
     me.game.raid=marker({id:trip.id,start:now},'Regreso a '+(trip.from===trip.to && trip.seat?spotName(trip.seat):landName(trip.from)),hero);
     return out();
   }
@@ -2683,8 +2697,8 @@ function marchChanges(rows,input,now=Date.now()){
     ensurePlayer(Number.isInteger(gold) && gold>=0 && gold<=me.game.bag.gold,'No tienes tanto oro.');
     const loaded=Object.keys(units).length>0 || recruits.length>0;
     ensurePlayer(loaded || beasts.length || gold || person,'Elige qué vas a mandar.');
-    const realm=landOfHouse(house), way=aidHours(hero,house);
-    const move={id:crypto.randomUUID(),kind:'aid',status:'going',person,units,beasts,recruits,gold,gift:gift && loaded,house,realm,to:target.hero,start:now,arrive:now+way*36e5,way};
+    const realm=landOfHouse(house), goal=castleOfHouse(house).id, road=columnRoute(goal,units), way=stretched(aidHours(hero,house),longer(goal,road));
+    const move={id:crypto.randomUUID(),kind:'aid',status:'going',...road,person,units,beasts,recruits,gold,gift:gift && loaded,house,realm,to:target.hero,start:now,arrive:now+way*36e5,way};
     if(move.gift)me.game=ledgerOf(me.game,units,-1);
     me.game.bag.gold-=gold;
     me.game.moves=[...me.game.moves,move];
@@ -2708,7 +2722,8 @@ function marchChanges(rows,input,now=Date.now()){
   const enlist=(war,person,kit)=>{
     const units=kitUnits(kit), beasts=readBeasts(actor,{beasts:kit?.beasts},person), recruits=kitRecruits(me,kit);
     ensurePlayer(person || loadedMove({units,beasts,recruits}),'Elige qué tropas llevas o ve en persona.');
-    const move={id:crypto.randomUUID(),kind:'war',status:'muster',war:war.id,person,units,beasts,recruits,gold:0,gift:false,house:war.house,realm:war.realm,...(war.castle?{castle:war.castle}:{}),start:now};
+    const aim=warAim(war), road=war.mode==='gather'?{}:columnRoute(aim,units);
+    const move={id:crypto.randomUUID(),kind:'war',status:'muster',war:war.id,...road,...(road.via?{times:longer(aim,road)}:{}),person,units,beasts,recruits,gold:0,gift:false,house:war.house,realm:war.realm,...(war.castle?{castle:war.castle}:{}),start:now};
     me.game.moves=[...me.game.moves,move];
     if(person)me.game.raid=marker(move,'Marcha hacia '+(war.castle?spotName(war.castle):landName(war.realm)),hero);
   };
@@ -2716,7 +2731,8 @@ function marchChanges(rows,input,now=Date.now()){
     const aim=war.castle||war.realm;
     const plans=war.heroes.map(id=>{
       const from=homeRealm(id), meet=war.mode==='gather'?marchHours(from,war.gather):0;
-      return {id,meet,direct:marchHours(from,aim,'invade'),back:marchHours(from,aim)};
+      const times=rows.find(p=>p.hero===id)===actor?me.game.moves.find(m=>m.war===war.id)?.times||1:book.byHero(id)?.game.moves?.find(m=>m.war===war.id)?.times||1;
+      return {id,meet,direct:stretched(marchHours(from,aim,'invade'),times),back:stretched(marchHours(from,aim),times)};
     });
     const together=now+Math.max(...plans.map(p=>p.meet))*36e5;
     const arrive=war.mode==='gather'?together+marchHours(war.gather,aim,'invade')*36e5:now+Math.max(...plans.map(p=>p.direct))*36e5;
@@ -3169,7 +3185,7 @@ const roadCosts={};
 function costsFor(mode){
   return roadCosts[mode]??=Float32Array.from(terrain,(kind,i)=>{
     if(kind===2)return 60;
-    if(mode!=='barco')return kind===1?2.6:1;
+    if(mode!=='barco')return kind===1?(mode==='tierra'?20:2.6):1;
     if(kind===0)return 4.5;
     const x=i%gridW, coast=[-1,1,-gridW,gridW].some(step=>terrain[i+step]===0 && Math.abs((i+step)%gridW-x)<=1);
     return coast?1.7:1;
@@ -3240,20 +3256,97 @@ function alongRoad(road,share){
   const a=road.points[i-1], b=road.points[i], t=(goal-road.marks[i-1])/((road.marks[i]-road.marks[i-1])||1);
   return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,left:b.x<a.x-.05};
 }
+// Un camino con paradas: tramo a tramo, siempre por el mejor terreno. A caballo rodea las bahías, salvo que el rodeo sea enorme.
+function stepPath(a,b,mode){
+  const road=roadPath(a,b,mode);
+  if(mode!=='caballo')return road;
+  const dry=roadPath(a,b,'tierra');
+  return dry.length>2.5*road.length?road:dry;
+}
+const viaPaths=new Map();
+function roadVia(points,mode,lane=0){
+  if(points.length<3)return roadPath(points[0],points[1],mode,lane);
+  const key=[points.map(p=>p.x+' '+p.y).join(),mode].join();
+  let road=viaPaths.get(key);
+  if(road)return road;
+  const parts=points.slice(1).map((p,i)=>stepPath(points[i],p,mode).points), all=parts.flatMap((part,i)=>i?part.slice(1):part), marks=[0];
+  for(let i=1;i<all.length;i++)marks.push(marks[i-1]+Math.hypot(all[i].x-all[i-1].x,all[i].y-all[i-1].y));
+  road={points:all,marks,length:marks.at(-1)||1,d:'M'+all.map(({x,y})=>x.toFixed(1)+' '+y.toFixed(1)).join('L')};
+  if(viaPaths.size>200)viaPaths.clear();
+  viaPaths.set(key,road);
+  return road;
+}
+const legRoad=(leg,a,b,mode,lane=0)=>roadVia([a,...(leg.via||[]),b],mode,lane);
+// ===== Planificación =====
+// Caminos guardados desde el castillo propio: hasta 3 por reino de destino.
+const routeRules={realm:3,stops:8,...settings.routes};
+const pathMode=mode=>['barco','volar'].includes(mode)?mode:'caballo';
+const routesOf=game=>Array.isArray(game?.routes)?game.routes:[];
+// El mismo camino sirve para volver.
+function routeFor(game,id,from,to){
+  const route=routesOf(game).find(r=>r.id===id);
+  if(route?.from===from && route.to===to)return route;
+  return route?.from===to && route.to===from?{...route,via:[...route.via].reverse()}:null;
+}
+// Cuántas veces es más largo que el camino normal. Nunca es más corto.
+const routeStretch=(from,to,mode,via)=>via?.length?Math.max(1,roadVia([spotById(from),...via,spotById(to)],pathMode(mode)).length/roadPath(spotById(from),spotById(to),pathMode(mode)).length):1;
+const stretched=(hours,times)=>times>1?Math.ceil(12*hours*times-1e-6)/12:hours;
+const stopFits=(p,mode)=>{const kind=terrain[cellOf(p)];return p.x>12 && p.x<1236 && p.y>10 && p.y<1012 && (mode==='volar'?kind!==2:mode==='barco'?kind===1:kind===0);};
+// Dirección de un tramo, en palabras.
+const compass=['este','sureste','sur','suroeste','oeste','noroeste','norte','noreste'];
+const headingOf=(a,b)=>compass[(Math.round(Math.atan2(b.y-a.y,b.x-a.x)/(Math.PI/4))+8)%8];
+// De qué reino es la tierra que hay debajo. En el mar y en las tierras de nadie, de ninguno.
+function realmAt(p){
+  if(terrain[cellOf(p)]!==0)return null;
+  let near=70, realm=null;
+  for(const spot of [...castles,...waypoints]){const far=Math.hypot(spot.x-p.x,spot.y-p.y);if(far<near){near=far;realm=spot.realm;}}
+  return realm;
+}
+// Reinos que cruza un vuelo, con el momento en que entra y hacia dónde va en cada uno.
+const skyMemo=new Map();
+function skiesOf(points){
+  const key=points.map(p=>p.x+' '+p.y).join();
+  if(skyMemo.has(key))return skyMemo.get(key);
+  const road=roadVia(points,'volar'), n=Math.max(4,Math.ceil(road.length/6)), out=[];
+  for(let i=0;i<=n;i++){
+    const spot=alongRoad(road,i/n), realm=realmAt(spot), last=out.at(-1);
+    if(last && last.realm===realm){last.to=spot;last.count++;}
+    else out.push({realm,share:i/n,from:spot,to:spot,count:1});
+  }
+  const seen=out.filter((part,i)=>part.realm && (part.count>1 || !i)).map(part=>({realm:part.realm,share:part.share,heading:headingOf(part.count>2?part.from:points[0],part.count>2?part.to:points.at(-1))}));
+  if(skyMemo.size>200)skyMemo.clear();
+  skyMemo.set(key,seen);
+  return seen;
+}
 // ===== Guarniciones, defensas, puestos y espías =====
-// Cada casa puede tener 3 vigías, 3 campamentos y 3 flotas. Tardan una hora en estar listos, o lo que tarde la gente en llegar.
+// Cada casa puede tener 3 vigías en cada reino, y 3 campamentos y 3 flotas en el suyo. Tardan una hora en estar listos, o lo que tarde la gente en llegar.
 // «eye» y «sail» son hasta dónde ven un vigía y una flota, en puntos del mapa. Lo demás, el riesgo de que tumben al vigía.
-const postRules={vigia:3,campamento:3,flota:3,hours:1,sight:90,eye:26,sail:44,men:10,notes:20,caught:12,lone:1.5,horse:15,wings:25,worst:70,...settings.posts};
+const postRules={vigia:3,campamento:3,flota:3,hours:1,sight:90,eye:26,sail:44,men:10,notes:40,edge:5,marks:24,caught:12,lone:1.5,horse:15,wings:25,worst:70,...settings.posts};
 const fleetModes={vigila:{name:'Vigila',text:'Avisa al castillo de lo que pase por el mar. No ataca.'},hostil:{name:'Hostil',text:'Ataca a los barcos no registrados que pasen cerca. No avisa de los demás.'},ambas:{name:'Ambas',text:'Avisa de lo que pase y ataca a los barcos no registrados.'}};
 // Riesgo de que descubran a un espía, en %. Cada vigía cerca del castillo lo sube y un Pícaro lo baja.
 const spyRules={risk:35,watch:20,rogue:15,low:10,high:80,stay:1,reports:8,...settings.spies};
 const planRules={layout:700,orders:900,points:10,open:6,...settings.plans};
 const postNames={vigia:'Vigía',campamento:'Campamento',flota:'Flota'};
-const postsOf=rows=>rows.flatMap(p=>p.hero?(p.game?.posts||[]).map(post=>({...post,hero:p.hero,house:heroHouseOf(p.hero)})):[]);
+const allPosts=rows=>rows.flatMap(p=>p.hero?(p.game?.posts||[]).map(post=>({...post,hero:p.hero,house:heroHouseOf(p.hero)})):[]);
+// Un vigía que perdió su puesto ya no cuenta, aunque su casa todavía no lo sepa.
+const postsOf=rows=>allPosts(rows).filter(post=>!post.lost);
+// Lo que tarda un aviso en llegar al castillo: al momento en tu reino y hasta 2 horas desde el más lejano.
+const newsRules={near:.25,far:2,...settings.news}, newsMemo={};
+function newsHours(house,id){
+  const point=pointById(id), home=castleOfHouse(house);
+  if(!point || !home || point.realm===home.realm)return 0;
+  const far=p=>Math.hypot(p.x-home.x,p.y-home.y);
+  newsMemo[house]??=waypoints.filter(p=>p.realm!==home.realm).map(far).reduce(([a,b],d)=>[Math.min(a,d),Math.max(b,d)],[Infinity,0]);
+  const [low,high]=newsMemo[house];
+  return Math.round(12*(newsRules.near+(newsRules.far-newsRules.near)*between((far(point)-low)/Math.max(1,high-low),0,1)))/12;
+}
 // Manda en un castillo, o en los caminos de sus tierras.
 const governs=(heroId,id)=>{const spot=heroId && spotById(id);return !!spot && castlesOf(heroId).some(c=>c.id===(spot.near||spot.id));};
 const kingOver=(heroId,house)=>isKing(heroId) && landOfHouse(house)===homeRealm(heroId);
-const knowsPost=(heroId,post)=>!!heroId && (post.house===heroHouseOf(heroId) || kingOver(heroId,post.house) || governs(heroId,post.point));
+// Un puesto ajeno en tus tierras no lo conoces: solo te enteras si peleas por él.
+const knowsPost=(heroId,post)=>!!heroId && (post.house===heroHouseOf(heroId) || kingOver(heroId,post.house) || (governs(heroId,post.point) && governs(post.hero,post.point)));
+// De qué puesto es la gente que hay en un punto: puede haber dos casas sin saberlo.
+const mansPost=(heroId,post)=>heroHouseOf(heroId)===post.house || kingOver(heroId,post.house) || (post.kind==='campamento' && governs(heroId,post.point) && governs(post.hero,post.point));
 // Un rey pide a las casas de su reino, y cada casa a sus vasallos.
 const lordOver=(heroId,house)=>!!heroId && heroHouseOf(heroId)!==house && (kingOver(heroId,house) || (houseLeaders[heroHouseOf(heroId)]===heroId && !!vassalsOf[heroHouseOf(heroId)]?.includes(house)));
 function campAt(rows,heroId,id,now=Date.now()){
@@ -3267,12 +3360,13 @@ function guardHours(heroId,id){
 const warAim=war=>war.castle||castleOfHouse(war.house)?.id;
 const besieged=(rows,id,now=Date.now())=>rows.some(p=>{const w=p.game?.campaign;return w && !w.waiting && now>=w.arrive && warAim(w)===id;});
 // Todo lo que hay en un castillo o campamento: lo que dejó cada uno y, en la sede, lo que prestan los aliados.
-function garrisonOf(rows,id){
+function garrisonOf(rows,id,viewer=null){
+  const known=viewer && pointById(id)?allPosts(rows).filter(post=>post.point===id && knowsPost(viewer,post)):null;
   const castle=castleById(id), seat=!!castle && castleOfHouse(castle.house)?.id===id, out={units:{},recruits:{},beasts:[],groups:[]};
   for(const p of rows)if(p.hero)for(const m of p.game?.moves||[]){
     const guard=m.kind==='guard' && m.castle===id && m.status!=='back', ally=seat && m.kind==='aid' && m.status==='there' && m.house===castle.house;
-    if(!guard && !ally)continue;
-    out.groups.push({id:m.id,hero:p.hero,status:m.status,load:loadList(m,p),men:headCount([{move:m}]),...(m.status==='going'?{arrive:m.arrive}:{}),...(ally?{ally:true}:{})});
+    if((!guard && !ally) || (known && !known.some(post=>mansPost(p.hero,post))))continue;
+    out.groups.push({id:m.id,hero:p.hero,status:m.status,load:loadList(m,p),men:headCount([{move:m}])+(pointById(id)?(m.beasts||[]).length:0),...(m.status==='going'?{arrive:m.arrive}:{}),...(ally?{ally:true}:{})});
     if(m.status!=='there')continue;
     for(const [unit,n] of Object.entries(m.units||{}))out.units[unit]=(out.units[unit]||0)+n;
     for(const g of m.recruits||[])out.recruits[g.species]=(out.recruits[g.species]||0)+g.count;
@@ -3333,7 +3427,7 @@ function kitLoad(row,kit){
 }
 // Todo lo que está en camino, con sus tramos y sus horas.
 function moversOf(rows){
-  const out=[], hour=36e5, raids=new Set(), byHero=id=>rows.find(p=>p.hero===id), leg=(from,to,start,end,at=0,back=false)=>({from,to,start,end,at,back});
+  const out=[], hour=36e5, raids=new Set(), byHero=id=>rows.find(p=>p.hero===id), leg=(from,to,start,end,at=0,back=false,via=null)=>({from,to,start,end,at,back,...(via?.length?{via:back==='r'?[...via].reverse():via}:{}),...(back==='r'?{back:true}:{})});
   const add=(key,kind,heroes,mode,legs,load,more={})=>out.push({key,kind,heroes,houses:[...new Set(heroes.map(heroHouseOf))],mode,legs:legs.filter(l=>l.from!==l.to && l.end>l.start),load,...more});
   const share=(turned,start,way)=>Math.max(0,1-(turned-start)/Math.max(1,way));
   for(const row of rows){
@@ -3360,32 +3454,32 @@ function moversOf(rows){
     }
     if(!row.hero)continue;
     const trip=row.game?.travel;
-    if(trip)add(trip.id+(trip.turned?':t':''),'viaje',[row.hero],trip.mode,[leg(trip.seat||trip.from,trip.castle||trip.to,trip.start,trip.arrive,trip.turned?Math.max(0,1-(trip.arrive-trip.start)/(trip.way*hour)):0,!!trip.turned)],joinLoads([]),{army:!!trip.army});
+    if(trip)add(trip.id+(trip.turned?':t':''),'viaje',[row.hero],trip.mode,[leg(trip.seat||trip.from,trip.castle||trip.to,trip.start,trip.arrive,trip.turned?Math.max(0,1-(trip.arrive-trip.start)/(trip.way*hour)):0,!!trip.turned,trip.via)],joinLoads([]),{army:!!trip.army});
     const seat=castleOfHouse(heroHouseOf(row.hero))?.id;
     for(const move of row.game?.moves||[]){
       const to=move.castle||castleOfHouse(move.house)?.id||move.realm, load=loadOf(row,move.units,move.recruits,move.beasts), kind={war:'guerra',guard:'guarnicion',aid:'ayuda'}[move.kind];
       if(!kind || !['going','back'].includes(move.status))continue;
       if(move.status==='back'){
         const turned=move.turned??move.arrive;
-        add(move.id+':b',kind,[row.hero],'caballo',[leg(to,seat,turned,move.home,turned<move.arrive?share(turned,move.start,move.arrive-move.start):0,true)],load,{back:true});
+        add(move.id+':b',kind,[row.hero],move.sea?'barco':'caballo',[leg(to,seat,turned,move.home,turned<move.arrive?share(turned,move.start,move.arrive-move.start):0,'r',move.via)],load,{back:true});
       }else if(move.gather){
         // Primero cada uno va al punto de reunión; desde allí marchan juntos.
         add(move.id,kind,[row.hero],'caballo',[leg(seat,capitalOf(move.gather).id,move.start,move.meet)],load,{muster:true});
         const war=row.game.campaign;
         if(war?.id===move.war)add('w'+war.id,kind,war.heroes,'caballo',[leg(capitalOf(move.gather).id,to,move.together,move.arrive)],
           joinLoads(war.heroes.map(byHero).filter(Boolean).map(p=>{const m=p.game.moves?.find(m=>m.war===war.id);return m?loadOf(p,m.units,m.recruits,m.beasts):joinLoads([]);})),{war});
-      }else add(move.id,kind,[row.hero],'caballo',[leg(seat,to,move.start,move.arrive)],load,move.kind==='war'?{war:rows.find(p=>p.game?.campaign?.id===move.war)?.game.campaign,move:move.id}:{});
+      }else add(move.id,kind,[row.hero],move.sea?'barco':'caballo',[leg(seat,to,move.start,move.arrive,0,false,move.via)],load,move.kind==='war'?{war:rows.find(p=>p.game?.campaign?.id===move.war)?.game.campaign,move:move.id}:{});
     }
   }
   return out;
 }
 // El momento en que un camino pasa más cerca de un punto. Para una flota solo cuenta lo que va por mar o volando.
 const passMemo=new Map();
-function passOf(a,b,mode,point,sea){
-  const key=[a.x,a.y,b.x,b.y,mode,point.id].join();
+function passOf(a,b,mode,point,sea,via=[]){
+  const key=[a.x,a.y,b.x,b.y,mode,point.id,...via.map(p=>p.x+' '+p.y)].join();
   let hit=passMemo.get(key);
   if(hit)return hit;
-  const road=roadPath(a,b,mode);
+  const road=roadVia([a,...via,b],mode);
   hit={far:Infinity,share:0,wet:false};
   for(const [i,p] of road.points.entries()){
     // A caballo solo cuenta como mar un tramo de verdad, no una esquina de la costa.
@@ -3394,31 +3488,35 @@ function passOf(a,b,mode,point,sea){
     const far=Math.hypot(p.x-point.x,p.y-point.y);
     if(far<hit.far)hit={far,share:road.marks[i]/road.length,wet:wet && mode!=='volar'};
   }
-  if(passMemo.size>6000)passMemo.clear();
+  if(passMemo.size>20000)passMemo.clear();
   passMemo.set(key,hit);
   return hit;
 }
 function passesBy(rows,now){
-  const posts=postsOf(rows).filter(p=>p.kind!=='campamento' && pointById(p.point) && now>=p.ready), out=[];
+  const manned=post=>rows.some(p=>p.hero && mansPost(p.hero,post) && (p.game.moves||[]).some(m=>m.kind==='guard' && m.castle===post.point && m.status==='there'));
+  const posts=postsOf(rows).filter(p=>pointById(p.point) && now>=p.ready && (p.kind!=='campamento' || manned(p))), out=[];
   if(!posts.length)return out;
   for(const mover of moversOf(rows))for(const [i,leg] of mover.legs.entries()){
-    if(now<leg.start)continue;
+    if(now<leg.start || mover.mode==='volar')continue;
     const a=legPoint(leg.from,mover.heroes[0]), b=legPoint(leg.to,mover.heroes[0]), key=mover.key+':'+i;
     if(!a || !b || (a.x===b.x && a.y===b.y))continue;
     for(const post of posts){
-      if(mover.houses.includes(post.house) || post.seen?.includes(key))continue;
-      const point=pointById(post.point), fleet=post.kind==='flota', hit=passOf(a,b,mover.mode,point,fleet);
+      if(mover.houses.includes(post.house) || post.seen?.includes(key) || (mover.kind==='guarnicion' && [leg.from,leg.to].includes(post.point)))continue;
+      const point=pointById(post.point), fleet=post.kind==='flota', hit=passOf(a,b,mover.mode,point,fleet,leg.via);
       let at=hit.far<=(fleet?postRules.sail:postRules.eye) && hit.share>=leg.at?leg.start+(hit.share-leg.at)/Math.max(.001,1-leg.at)*(leg.end-leg.start):null;
       // Un ejército que va contra tu castillo también lo ven los vigías que están cerca de ese castillo.
       const aim=!fleet && mover.war && !leg.back && !mover.muster && castleById(leg.to);
       if(aim && governs(post.hero,aim.id) && Math.hypot(point.x-aim.x,point.y-aim.y)<=postRules.sight)at=Math.min(at??Infinity,(leg.start+leg.end)/2);
       if(at===null || at>now || at<post.ready)continue;
-      out.push({at,post,mover,leg,key,wet:hit.wet && hit.far<=postRules.sail});
+      const spot=alongRoad(legRoad(leg,a,b,mover.mode),leg.at+(1-leg.at)*(at-leg.start)/(leg.end-leg.start));
+      out.push({at,post,mover,leg,key,wet:hit.wet && hit.far<=postRules.sail,spot:{x:Math.round(spot.x),y:Math.round(spot.y)}});
     }
   }
   return out.sort((a,b)=>a.at-b.at);
 }
-const menOf=(rows,book,point)=>rows.flatMap(p=>p.hero?(book.row(p.id).game.moves||[]).filter(m=>m.kind==='guard' && m.castle===point && m.status!=='back').map(move=>({row:p,move})):[]);
+const menOf=(rows,book,point,post=null)=>rows.flatMap(p=>p.hero && (!post || mansPost(p.hero,post))?(book.row(p.id).game.moves||[]).filter(m=>m.kind==='guard' && m.castle===point && m.status!=='back' && !m.lost).map(move=>({row:p,move})):[]);
+const postCount=groups=>headCount(groups)+groups.reduce((n,{move})=>n+(move.beasts||[]).length,0);
+const soldiersIn=groups=>groups.reduce((n,{move})=>n+armyUnits.troops.reduce((sum,u)=>sum+(u.id==='suministros'?0:move.units?.[u.id]||0),0),0);
 const headCount=groups=>groups.reduce((sum,{move})=>sum+Object.values(move.units||{}).reduce((n,v)=>n+v,0)+(move.recruits||[]).reduce((n,g)=>n+g.count,0),0);
 // Riesgo de que tumben al vigía antes de avisar, en %. Baja con más hombres; sube si traen caballería o algo que vuele.
 const catchRisk=(men,load)=>Math.min(postRules.worst,Math.round(postRules.caught+postRules.lone*(postRules.men-Math.max(1,men))+(load.horse?postRules.horse:0)+(load.wings?postRules.wings:0)));
@@ -3476,8 +3574,8 @@ const joinLost=list=>list.reduce((sum,part)=>{for(const group of ['units','recru
 const lostText=({units,recruits})=>[unitList(units),...Object.entries(recruits).map(([species,n])=>recruitLabel(species,n))].filter(Boolean).join(', ')||'ninguna';
 // Bajas de la flota. Si se queda sin barcos, los que quedan vuelven a casa y el puesto se pierde.
 function bleedFleet(rows,book,post,rate,at){
-  const groups=menOf(rows,book,post.point).filter(({move})=>move.status==='there' || move.arrive<=at), lost=joinLost(groups.map(({row,move})=>wound(book.edit(row),move.id,rate)));
-  const left=menOf(rows,book,post.point), sunk=!left.some(({move})=>armyUnits.ships.some(u=>move.units?.[u.id]>0));
+  const groups=menOf(rows,book,post.point,post).filter(({move})=>move.status==='there' || move.arrive<=at), lost=joinLost(groups.map(({row,move})=>wound(book.edit(row),move.id,rate)));
+  const left=menOf(rows,book,post.point,post), sunk=!left.some(({move})=>armyUnits.ships.some(u=>move.units?.[u.id]>0));
   if(sunk){
     for(const {row,move} of left)if(loadedMove(move))turnBack(book.edit(row),move,at);else dropMove(book.edit(row),move);
     const owner=book.edit(rows.find(p=>p.hero===post.hero));
@@ -3485,44 +3583,143 @@ function bleedFleet(rows,book,post,rate,at){
   }
   return {lost,sunk};
 }
+// Una noticia sale del puesto y tarda en llegar. Mientras tanto espera en la cuenta de quien la va a leer.
+function sendNews(book,row,due,now,{text=null,note=null}){
+  const copy=book.edit(row);
+  if(due>now){copy.game.mail=[...(copy.game.mail||[]),{id:crypto.randomUUID(),due:Math.round(due),text,note}].slice(-60);return;}
+  if(note)copy.game.sights=[...(copy.game.sights||[]),note].slice(-postRules.notes);
+  if(text){copy.game=ravenTo(copy.game,text);copy.game.ravens.at(-1).at=Math.round(due);}
+}
+function mailTick(rows,book,now){
+  for(const row of rows){
+    const ready=(row.game?.mail||[]).filter(m=>m.due<=now).sort((a,b)=>a.due-b.due);
+    if(!ready.length)continue;
+    const copy=book.edit(row);
+    copy.game.mail=copy.game.mail.filter(m=>m.due>now);
+    for(const m of ready)sendNews(book,row,m.due,now,m);
+  }
+}
+// Fuerza en tierra de lo que hay en un puesto. El héroe no va a los vigías.
+function landForce(row,move){
+  const group=(move.recruits||[]).map((g,i)=>({id:'puesto-'+i,species:g.species,count:g.count,xp:g.xp||0})), troops=Object.fromEntries(armyUnits.troops.map(u=>[u.id,move.units?.[u.id]||0]));
+  const kit={...emptyKit(),troops,beasts:move.beasts||[],recruits:Object.fromEntries(group.map(g=>[g.id,g.count]))};
+  const part=memberPower({...row,game:{...row.game,xp:0,equipped:{},stable:[...stableOf(row.hero,row.game),...group]}},kit,{id:'puesto',beasts:[]},0,{resonance:0}), raw=part.hero+part.mount+part.army+part.naval;
+  return (part.mount+part.army)*(raw?part.total/raw:1);
+}
+// Los que se perdieron: soldados y reclutas no vuelven; las bestias regresan solas al establo.
+function loseMen(book,groups){
+  for(const {row,move} of groups){const copy=book.edit(row);copy.game=ledgerOf(copy.game,move.units||{},-1);copy.game.moves=copy.game.moves.filter(m=>m.id!==move.id);}
+}
+const dropPost=(rows,book,post)=>{const copy=book.edit(rows.find(p=>p.hero===post.hero));copy.game.posts=(copy.game.posts||[]).filter(p=>p.id!==post.id);};
+const setPost=(rows,book,post,diff)=>{const copy=book.edit(rows.find(p=>p.hero===post.hero));copy.game.posts=(copy.game.posts||[]).map(p=>p.id===post.id?{...p,...diff}:p);};
+// Un vigía llega a su punto. Si allí hay otro de una casa que no es amiga, pelean por el puesto.
+function postTick(rows,book,now,roll){
+  const live=()=>postsOf(rows.map(r=>book.row(r.id))).filter(p=>p.kind==='vigia' && pointById(p.point));
+  const family=house=>rows.filter(p=>p.hero && heroHouseOf(p.hero)===house);
+  for(const post of live().filter(p=>!p.held && now>=p.ready).sort((a,b)=>a.ready-b.ready)){
+    const rival=live().find(p=>p.id!==post.id && p.point===post.point && p.held && p.house!==post.house), place=placeName(post.point), late=post.ready+newsHours(post.house,post.point)*36e5;
+    if(!rival){setPost(rows,book,post,{held:true});continue;}
+    const mine=menOf(rows,book,post.point,post), theirs=menOf(rows,book,post.point,rival);
+    if(knownShip(rival.house,post.house)){
+      for(const {row,move} of mine)if(move.way)turnBack(book.edit(row),move,now);else dropMove(book.edit(row),move);
+      dropPost(rows,book,post);
+      for(const p of family(post.house))sendNews(book,p,late,now,{text:'Ese sitio, en '+place+', ya lo vigila una casa amiga. Tus hombres vuelven.'});
+      continue;
+    }
+    const guards=theirs.filter(({move})=>move.status==='there' || move.arrive<=post.ready);
+    const attack=mine.reduce((sum,{row,move})=>sum+landForce(book.row(row.id),move),0), guard=guards.reduce((sum,{row,move})=>sum+landForce(book.row(row.id),move),0)*(1+postRules.edge/100);
+    const won=!guards.length || (mine.length>0 && roll()*100<winChance(attack,Math.max(.1,guard)));
+    // Quien gana también puede perder gente, pero siempre queda un soldado en el puesto.
+    const toll=(groups,side,power,against)=>{
+      const rate=roll()*victoryLossCap(power,Math.max(.1,against)), after=soldiersIn(groups.map(({move})=>({move:{units:Object.fromEntries(Object.entries(move.units||{}).map(([id,n])=>[id,n-Math.round(n*rate)]))}})));
+      return after>0?lostText(joinLost(groups.map(({row,move})=>wound(book.edit(row),move.id,rate)))):'ninguna';
+    };
+    if(won){
+      const hurt=toll(mine,post,attack,guard);
+      for(const {row,move} of mine)setMove(book.edit(row),move.id,{told:true});
+      setPost(rows,book,rival,{lost:post.ready});
+      for(const {row,move} of theirs)setMove(book.edit(row),move.id,{lost:rival.id});
+      setPost(rows,book,post,{held:true});
+      for(const p of family(post.house))sendNews(book,p,late,now,{text:'Había un vigía de otra casa en '+place+'. Tus hombres ganaron y se quedaron con el puesto. Tus bajas: '+hurt+'.'});
+      continue;
+    }
+    const hurt=toll(guards,rival,guard,attack), due=post.ready+newsHours(rival.house,rival.point)*36e5, text='La Casa '+post.house+' intentó poner un vigía en '+place+'. Tus hombres defendieron el puesto. Tus bajas: '+hurt+'.';
+    // Quien los mandó no lo sabe hasta que la noticia recorre el camino.
+    setPost(rows,book,post,{held:true,lost:post.ready,fall:late});
+    for(const {row,move} of mine)setMove(book.edit(row),move.id,{lost:post.id});
+    for(const p of family(rival.house))sendNews(book,p,due,now,{text,...(p.hero===rival.hero?{note:{id:crypto.randomUUID(),at:Math.round(post.ready),point:rival.point,post:'vigia',kind:'batalla',text}}:{})});
+  }
+  for(const post of allPosts(rows.map(r=>book.row(r.id))).filter(p=>p.fall<=now)){
+    loseMen(book,lostMen(rows,book,post));dropPost(rows,book,post);
+    for(const p of family(post.house))sendNews(book,p,post.fall,now,{text:'Los hombres que mandaste a vigilar en '+placeName(post.point)+' no volvieron.'});
+  }
+}
+const lostMen=(rows,book,post)=>rows.flatMap(p=>(book.row(p.id).game?.moves||[]).filter(m=>m.lost===post.id).map(move=>({row:p,move})));
+// Al mirar el puesto se descubre que ya no es suyo.
+function findLost(rows,book,post,reader){
+  const place=placeName(post.point), groups=lostMen(rows,book,post), gone=lostText(joinLost(groups.map(({move})=>({units:move.units||{},recruits:Object.fromEntries((move.recruits||[]).map(g=>[g.species,g.count]))}))));
+  loseMen(book,groups);dropPost(rows,book,post);
+  const copy=book.edit(reader);
+  copy.game=ravenTo(copy.game,'Tu vigía en '+place+' ya no está: otra casa ocupa ese puesto. Perdiste: '+gone+'.');
+}
+// Un dragón o un grifo no se esconde: lo ven todos en cada reino que cruza, pero nadie sabe de quién es.
+function skyTick(rows,book,now){
+  for(const row of rows){
+    const trip=row.hero && row.game?.travel;
+    if(trip?.mode!=='volar')continue;
+    const a=legPoint(trip.seat||trip.from,row.hero), b=legPoint(trip.castle||trip.to,row.hero), at0=trip.turned?Math.max(0,1-(trip.arrive-trip.start)/(trip.way*36e5)):0, seen=[...(trip.seen||[])], before=seen.length;
+    if(!a || !b || (a.x===b.x && a.y===b.y))continue;
+    for(const part of skiesOf([a,...(trip.via||[]),b])){
+      const at=trip.start+Math.max(0,part.share-at0)/Math.max(.001,1-at0)*(trip.arrive-trip.start), key=(trip.turned?'v':'i')+part.realm;
+      if(part.share<at0-.02 || at>Math.min(now,trip.arrive) || seen.includes(key))continue;
+      seen.push(key);
+      const text='Se vio '+(trip.wing==='Grifo'?'un grifo':'un dragón')+' que venía '+ofLand(landName(trip.turned?trip.to:trip.from))+', con rumbo al '+part.heading+'.';
+      for(const p of rows)if(p.hero && homeRealm(p.hero)===part.realm && heroHouseOf(p.hero)!==heroHouseOf(row.hero))sendNews(book,p,Math.min(at,now),now,{text});
+    }
+    if(seen.length>before){const copy=book.edit(row);copy.game.travel={...copy.game.travel,seen};}
+  }
+}
+const flagless=mover=>mover.kind==='viaje' && !mover.army?' No llevaba estandarte.':' No llevaban estandarte.';
+const troopOf=key=>key.replace(/(:t|:b)?:\d+$/,'');
 function watchTick(rows,book,now,roll){
   const gone=new Set(), stopped=new Set();
-  const write=(row,text)=>{const copy=book.edit(row);copy.game=ravenTo(copy.game,text);};
+  const write=(row,text,due=now)=>sendNews(book,row,due,now,{text});
   const family=house=>rows.filter(p=>p.hero && heroHouseOf(p.hero)===house);
   for(const e of passesBy(rows,now)){
     const {post,mover,leg}=e, point=pointById(post.point), owner=rows.find(p=>p.hero===post.hero), friend=mover.houses.some(house=>knownShip(post.house,house)), place=placeName(post.point);
     if(gone.has(post.id) || stopped.has(mover.key))continue;
     const copy=book.edit(owner);
     copy.game.posts=(copy.game.posts||[]).map(p=>p.id===post.id?{...p,seen:[...(p.seen||[]),e.key].slice(-80)}:p);
-    const note=(text,kind='paso')=>{const mine=book.edit(owner);mine.game.sights=[...(mine.game.sights||[]),{id:crypto.randomUUID(),at:Math.round(e.at),point:post.point,post:post.kind,kind,key:e.key,text}].slice(-postRules.notes);};
+    const due=e.at+newsHours(post.house,post.point)*36e5, veiled=['viaje','ayuda'].includes(mover.kind);
+    const note=(text,kind='paso')=>sendNews(book,owner,due,now,{note:{id:crypto.randomUUID(),at:Math.round(e.at),point:post.point,post:post.kind,kind,key:e.key,...(mover.kind==='expedicion'?{}:{spot:e.spot}),text}});
     if(post.kind==='vigia' && threat(mover) && !leg.back && !friend){
-      const groups=menOf(rows,book,post.point);
-      if(roll()*100<catchRisk(headCount(groups),mover.load)){
+      const groups=menOf(rows,book,post.point,post);
+      if(roll()*100<catchRisk(postCount(groups),mover.load)){
         // Lo tumban antes de avisar: no llega nada y esos hombres se pierden.
-        for(const {row,move} of groups){const other=book.edit(row);other.game=ledgerOf(other.game,move.units||{},-1);other.game.moves=other.game.moves.filter(m=>m.id!==move.id);}
+        loseMen(book,groups);
         const mine=book.edit(owner);mine.game.posts=mine.game.posts.filter(p=>p.id!==post.id);
         gone.add(post.id);
         continue;
       }
     }
-    if(post.kind==='vigia' || post.mode!=='hostil'){
-      const told=family(post.house).some(p=>(book.row(p.id).game.sights||[]).some(s=>s.key===e.key));
+    if(post.kind!=='flota' || post.mode!=='hostil'){
+      const told=family(post.house).some(p=>{const {sights=[],mail=[]}=book.row(p.id).game;return sights.some(s=>s.key===e.key) || mail.some(m=>m.note?.key===e.key);}), sender={flota:'Tu flota en ',campamento:'Tu campamento en ',vigia:'Tu vigía en '}[post.kind];
       if(!told)note(passText(e,post.house));
       if(threat(mover) && !leg.back && !friend){
         const aim=mover.war && castleById(leg.to), mine=aim && governs(post.hero,aim.id);
         if(mine){
           const chief=rows.find(p=>p.game?.campaign?.id===mover.war.id), war=chief && book.row(chief.id).game.campaign;
-          if(war && !war.spotted){
-            book.edit(chief).game.campaign={...war,spotted:true};
-            for(const p of strongholds(rows,aim.id))if(!war.heroes.includes(p.hero))write(p,'Tus vigías ven un ejército que va hacia '+aim.name+': '+crowdText(mover.load.men)+(mover.load.beasts?', con bestias':'')+'. No llevan estandarte.');
+          if(war && (!war.spotted || war.spotted>due+6e4)){
+            book.edit(chief).game.campaign={...war,spotted:due};
+            for(const p of strongholds(rows,aim.id))if(!war.heroes.includes(p.hero))write(p,'Tus vigías ven un ejército que va hacia '+aim.name+': '+crowdText(mover.load.men)+(mover.load.beasts?', con bestias':'')+'. No llevan estandarte.',due);
           }
-        }else if(!told)for(const p of family(post.house))write(p,(post.kind==='flota'?'Tu flota en ':'Tu vigía en ')+place+' avisa: '+passText(e,post.house)+' No llevaban estandarte.');
-      }
+        }else if(!told)for(const p of family(post.house))write(p,sender+place+' avisa: '+passText(e,post.house)+flagless(mover),due);
+      }else if(veiled && !told && !friend)for(const p of family(post.house))write(p,sender+place+' avisa: '+passText(e,post.house)+flagless(mover),due);
     }
     // Orden de atacar: solo a barcos no registrados, y nunca a un viajero solo.
     if(post.kind!=='flota' || post.mode==='vigila' || !e.wet || friend || mover.back)continue;
     if(!(mover.kind==='expedicion' || (threat(mover) && !leg.back && !mover.muster)) || mover.raid?.turned)continue;
-    const groups=menOf(rows,book,post.point).filter(({move})=>move.status==='there' || move.arrive<=e.at), force=Math.round(groups.reduce((sum,{row,move})=>sum+seaForce(row,move),0));
+    const groups=menOf(rows,book,post.point,post).filter(({move})=>move.status==='there' || move.arrive<=e.at), force=Math.round(groups.reduce((sum,{row,move})=>sum+seaForce(row,move),0));
     if(!groups.some(({move})=>shipPower(move.units)>0) || !force)continue;
     const near=castleById(point.near).name, realm=landName(homeRealm(post.hero)), about=mover.load.men?' de '+crowdText(mover.load.men):'';
     if(mover.kind==='expedicion' && leg.back){
@@ -3590,15 +3787,18 @@ function hostSize(rows,war){
 function mapChanges(rows,input,book,now){
   const {edit,out}=book, actor=rows.find(p=>p.id===input.player), hero=actor.hero, own=heroHouseOf(hero), me=edit(actor), action=input.action;
   const letter=(id,text)=>{const row=rows.find(p=>p.hero===id);if(row){const copy=edit(row);copy.game=ravenTo(copy.game,text);}};
-  const postHere=id=>pointById(id) && postsOf(rows).find(p=>p.point===id && (p.house===own || kingOver(hero,p.house) || (p.kind==='campamento' && governs(hero,p.point))));
+  const postHere=id=>pointById(id) && allPosts(rows).filter(p=>p.point===id && mansPost(hero,p)).sort((a,b)=>(b.house===own)-(a.house===own))[0];
   const mySpot=id=>{const post=postHere(id), spot=castleById(id)||(post && pointById(id));ensurePlayer(!post || post.kind!=='campamento' || now>=post.ready,'Ese campamento todavía se está preparando.');ensurePlayer(spot && (post || governs(hero,spot.id)),'Ese lugar no es tuyo.');return spot;};
   // Lo que se deja en cada sitio: al vigía van pocos hombres, a la flota nada sin barcos y al campamento lo que se quiera.
-  const garrison=(kind,point,kit)=>{
-    const wants=kind==='vigia'?{...kit,siege:{},ships:{},beasts:[]}:kind==='flota'?{...kit,siege:{}}:kind==='campamento'?{...kit,ships:{}}:kit;
-    const units=kitUnits(wants), beasts=readBeasts(actor,{beasts:wants?.beasts},true), recruits=kitRecruits(me,wants), here=menOf(rows,book,point), load={units,beasts,recruits};
+  const garrison=(kind,point,kit,post=null)=>{
+    const wants=kind==='vigia'?{...kit,siege:{},ships:{}}:kind==='flota'?{...kit,siege:{}}:kind==='campamento'?{...kit,ships:{}}:kit;
+    const units=kitUnits(wants), beasts=readBeasts(actor,{beasts:wants?.beasts},true), recruits=kitRecruits(me,wants), here=menOf(rows,book,point,post||{kind,point,hero,house:own}), load={units,beasts,recruits};
     if(kind==='vigia'){
       ensurePlayer(!units.suministros,'El vigía no necesita suministros: solo hombres.');
-      ensurePlayer(headCount(here)+headCount([{move:load}])<=postRules.men,'En un vigía caben '+postRules.men+' hombres como máximo.');
+      const crew=[...here,{move:load}], giants=[...recruits.map(g=>g.species),...beasts.map(id=>stableOf(hero,actor.game).find(entry=>entry.id===id)?.species)].includes('Gigante norteño');
+      ensurePlayer(!giants,'Los gigantes no pueden ir a un vigía: se ven desde lejos.');
+      ensurePlayer(postCount(crew)<=postRules.men,'En un vigía caben '+postRules.men+' como máximo, entre soldados, reclutables y bestias.');
+      ensurePlayer(!postCount([{move:load}]) || soldiersIn(crew)>0,'En un vigía tiene que ir al menos un soldado.');
     }
     if(kind==='flota')ensurePlayer([load,...here.map(({move})=>move)].some(m=>armyUnits.ships.some(u=>m.units?.[u.id]>0)),'La flota necesita al menos un barco.');
     return load;
@@ -3609,8 +3809,9 @@ function mapChanges(rows,input,book,now){
     const spot=mySpot(input.castle), post=postHere(input.castle);
     ensurePlayer(!settings.page?.paused,'El staff ha pausado las salidas.');
     calm(spot.id);
+    if(post?.lost){findLost(rows,book,post,actor);return out();}
     ensurePlayer((actor.game.moves||[]).filter(m=>m.kind==='guard').length<marchRules.guards,'Tienes demasiados grupos repartidos. Retira alguno antes.');
-    const load=garrison(post?.kind,spot.id,input.kit), way=guardHours(hero,spot.id);
+    const load=garrison(post?.kind,spot.id,input.kit,post), way=guardHours(hero,spot.id);
     ensurePlayer(loadedMove(load),'Elige qué vas a dejar.');
     station(spot.id,spot.realm,load,now+way*36e5,way);
     return out();
@@ -3618,11 +3819,17 @@ function mapChanges(rows,input,book,now){
   if(action==='unguard'){
     const move=me.game.moves.find(m=>m.id===input.move && m.kind==='guard' && m.status!=='back');
     ensurePlayer(move,'Esas tropas ya no están allí.');
+    if(move.lost){const post=allPosts(rows).find(p=>p.id===move.lost);if(post){findLost(rows,book,post,actor);return out();}}
+    const here=postHere(move.castle);
+    if(here?.kind==='vigia'){
+      const rest=menOf(rows,book,move.castle,here).filter(({move:m})=>m.id!==move.id);
+      ensurePlayer(!rest.length || soldiersIn(rest)>0,'Tiene que quedar al menos un soldado. Si quieres sacarlos a todos, quita el vigía.');
+    }
     if(move.status==='there')calm(move.castle);
     if(move.way)turnBack(me,move,now);else dropMove(me,move);
     // Un vigía o una flota sin nadie se levanta solo.
     const left=postsOf(rows).find(p=>p.point===move.castle && p.house===own && p.kind!=='campamento');
-    if(left && !menOf(rows,book,move.castle).length){const copy=edit(rows.find(p=>p.hero===left.hero));copy.game.posts=(copy.game.posts||[]).filter(p=>p.id!==left.id);}
+    if(left && !menOf(rows,book,move.castle,left).length){const copy=edit(rows.find(p=>p.hero===left.hero));copy.game.posts=(copy.game.posts||[]).filter(p=>p.id!==left.id);}
     return out();
   }
   if(action==='savePlan'){
@@ -3634,12 +3841,14 @@ function mapChanges(rows,input,book,now){
     return out();
   }
   if(action==='post'){
-    const kind=input.kind, point=pointById(input.point), all=postsOf(rows);
+    const kind=input.kind, point=pointById(input.point), all=allPosts(rows), watch=kind==='vigia';
     ensurePlayer(typeof kind==='string' && Object.hasOwn(postNames,kind),'Elige qué quieres poner.');
     const fleet=kind==='flota';
     if(fleet)ensurePlayer(point?.sea && point.realm===homeRealm(hero),'Elige un punto de mar de tu reino.');
-    else ensurePlayer(point && !point.sea && governs(hero,point.id),'Ese camino no pasa por tus tierras.');
-    ensurePlayer(all.filter(p=>p.house===own && p.kind===kind).length<postRules[kind],'Tu casa ya tiene sus '+postRules[kind]+{vigia:' vigías.',campamento:' campamentos.',flota:' flotas.'}[kind]);
+    else ensurePlayer(point && !point.sea && (watch || governs(hero,point.id)),watch?'Elige un punto de un camino.':'Ese camino no pasa por tus tierras.');
+    ensurePlayer(!watch || all.filter(p=>p.house===own && p.kind===kind && pointById(p.point)?.realm===point.realm).length<postRules[kind],'Tu casa ya tiene sus '+postRules[kind]+' vigías en '+landName(point.realm)+'.');
+    ensurePlayer(!watch || !all.some(p=>p.point===point.id && p.kind==='vigia' && !p.lost && p.house!==own && knownShip(p.house,own)),'Ese sitio ya lo vigila una casa amiga.');
+    ensurePlayer(watch || all.filter(p=>p.house===own && p.kind===kind).length<postRules[kind],'Tu casa ya tiene sus '+postRules[kind]+{vigia:' vigías.',campamento:' campamentos.',flota:' flotas.'}[kind]);
     ensurePlayer(!all.some(p=>p.point===point.id && (fleet || knowsPost(hero,p))),'Ese sitio ya está ocupado.');
     ensurePlayer(!fleet || (typeof input.mode==='string' && Object.hasOwn(fleetModes,input.mode)),'Elige qué orden le das a la flota.');
     ensurePlayer(!settings.page?.paused,'El staff ha pausado las salidas.');
@@ -3659,12 +3868,36 @@ function mapChanges(rows,input,book,now){
     return out();
   }
   if(action==='unpost'){
-    const post=postsOf(rows).find(p=>p.id===input.post);
+    const post=allPosts(rows).find(p=>p.id===input.post);
     ensurePlayer(post && (post.house===own || kingOver(hero,post.house)),'Ese puesto no es tuyo.');
+    if(post.lost){findLost(rows,book,post,actor);return out();}
     // Quienes estaban allí vuelven a casa.
-    for(const {row,move} of menOf(rows,book,post.point))if(row.hero===post.hero || heroHouseOf(row.hero)===post.house || kingOver(hero,heroHouseOf(row.hero))){if(move.way)turnBack(edit(row),move,now);else dropMove(edit(row),move);}
+    for(const {row,move} of menOf(rows,book,post.point,post)){if(move.way)turnBack(edit(row),move,now);else dropMove(edit(row),move);}
     const copy=edit(rows.find(p=>p.hero===post.hero));
     copy.game.posts=(copy.game.posts||[]).filter(p=>p.id!==post.id);
+    return out();
+  }
+  // Mirar un vigía de tu casa. Si se lo quitaron, aquí se sabe.
+  if(action==='checkPost'){
+    const post=allPosts(rows).find(p=>p.id===input.post);
+    ensurePlayer(post?.house===own,'Ese puesto ya no está.');
+    if(post.lost)findLost(rows,book,post,actor);
+    return out();
+  }
+  if(action==='saveRoute'){
+    const seat=castleOfHouse(own), goal=castleById(input.to), mode=input.mode, routes=routesOf(me.game), via=Array.isArray(input.via)?input.via.map(p=>({x:Math.round(Number(p?.x)),y:Math.round(Number(p?.y))})):[];
+    ensurePlayer(goal && goal.id!==seat.id,'Elige a qué ciudad va el camino.');
+    ensurePlayer(typeof mode==='string' && Object.hasOwn(tripModes,mode),'Elige cómo se recorre el camino.');
+    ensurePlayer(via.length>=1,'Toca el mapa para marcar por dónde pasa el camino.');
+    ensurePlayer(via.length<=routeRules.stops,'Un camino lleva como máximo '+routeRules.stops+' puntos.');
+    ensurePlayer(via.every(p=>Number.isFinite(p.x) && Number.isFinite(p.y) && stopFits(p,mode)),mode==='barco'?'En barco los puntos tienen que estar en el mar.':mode==='volar'?'Uno de los puntos está fuera del mapa.':'A pie y a caballo los puntos tienen que estar en tierra.');
+    ensurePlayer(routes.filter(r=>castleById(r.to)?.realm===goal.realm).length<routeRules.realm,'Ya tienes '+routeRules.realm+' caminos hacia '+landName(goal.realm)+'. Borra uno antes.');
+    me.game.routes=[...routes,{id:crypto.randomUUID(),from:seat.id,to:goal.id,mode,via,name:cleanText(input.name,24),at:now}];
+    return out();
+  }
+  if(action==='dropRoute'){
+    ensurePlayer(routesOf(me.game).some(r=>r.id===input.route),'Ese camino ya no está.');
+    me.game.routes=routesOf(me.game).filter(r=>r.id!==input.route);
     return out();
   }
   if(action==='spy'){
@@ -3744,7 +3977,10 @@ function mapTick(rows,book,now){
       copy.game=ravenTo(copy.game,'Tu espía volvió de '+castle.name+'. Toca ese castillo en el Mapa para leer lo que vio.');
     }
   }
-  watchTick(rows,book,now,roll);
+  mailTick(rows,book,now);
+  postTick(rows,book,now,roll);
+  skyTick(rows,book,now);
+  watchTick(rows.map(row=>book.row(row.id)),book,now,roll);
 }
 // Compensación única: solo cuenta para lo que salió antes de esta hora (27 de diciembre, 3:03 a. m. de Panamá).
 const sureWin={before:Date.UTC(2026,11,27,8,3),over:75};
@@ -3870,7 +4106,7 @@ function marchTick(rows,now=Date.now()){
       if(current()?.status==='going' && now>=move.arrive){
         const copy=edit(row);
         if(move.kind==='war')setMove(copy,move.id,{status:'there'});
-        else if(move.kind==='guard'){setMove(copy,move.id,{status:'there'});const kind=pointById(move.castle) && book.row(row.id).game.posts?.find(p=>p.point===move.castle)?.kind;copy.game=ravenTo(copy.game,(kind==='vigia'?'Tu vigía ya está en su puesto, en ':kind==='flota'?'Tu flota ya está en ':'Tus tropas llegaron a ')+(kind==='campamento' || !kind?spotName(move.castle):placeName(move.castle))+'.');}
+        else if(move.kind==='guard'){setMove(copy,move.id,{status:'there'});const kind=pointById(move.castle) && book.row(row.id).game.posts?.find(p=>p.point===move.castle)?.kind;if(!move.lost && !move.told)sendNews(book,row,move.arrive+newsHours(heroHouseOf(row.hero),move.castle)*36e5,now,{text:(kind==='vigia'?'Tu vigía ya está en su puesto, en ':kind==='flota'?'Tu flota ya está en ':'Tus tropas llegaron a ')+(kind==='campamento' || !kind?spotName(move.castle):placeName(move.castle))+'.'});}
         else{
           const target=rows.find(p=>p.hero===move.to), load=loadList(move,row), cargo=[load,move.gold?number.format(move.gold)+' de oro':''].filter(Boolean).join(' y ');
           const sender=findHero(row.hero).name+' (Casa '+heroHouseOf(row.hero)+')';
@@ -3922,7 +4158,7 @@ function weddingReady(o,rows){
   }
   return '';
 }
-// Viajes y envíos de ayuda: los ve todo el mundo. Una invasión solo la ven quienes van en ella.
+// Viajes y envíos de ayuda: solo los ve la casa de quien va. Una invasión, solo quienes van en ella.
 function roadsView(hero,rows,now=Date.now()){
   const out=[], part=value=>Math.min(1,Math.max(0,value||0));
   const ours=new Set(rows.map(p=>p.game?.campaign).filter(w=>w?.heroes.includes(hero)).map(w=>w.id));
@@ -3931,40 +4167,46 @@ function roadsView(hero,rows,now=Date.now()){
   for(const p of rows){
     if(!p.hero || !findHero(p.hero))continue;
     for(const o of p.game?.offers||[])if(o.status==='boda' && now<o.until)out.push({id:'boda-'+o.id,kind:'boda',hero:o.by,mate:o.to,site:o.land,stay:{from:o.start,until:o.until},legs:[]});
-    const trip=p.game?.travel;
+    const trip=p.game?.travel, kin=!!hero && heroHouseOf(p.hero)===heroHouseOf(hero);
     // Quien da media vuelta sale desde donde iba.
     if(p.hero===hero)for(const spy of p.game?.spies||[])if(now<spy.home){
       const seat=castleOfHouse(heroHouseOf(hero)).id;
       out.push({id:'espia-'+spy.id,kind:'espia',hero,site:spy.castle,legs:[{from:seat,to:spy.castle,start:spy.start,end:spy.arrive,at:0},{from:spy.castle,to:seat,start:spy.leave,end:spy.home,at:0}]});
     }
-    if(trip && now<trip.arrive && shown(trip.seat||trip.from,p)!==shown(trip.castle||trip.to,p))out.push({id:'viaje-'+trip.id,kind:'viaje',hero:p.hero,mode:trip.mode,...(trip.army?{army:true}:{}),...(trip.turned?{back:true}:{}),
-      legs:[{from:shown(trip.seat||trip.from,p),to:shown(trip.castle||trip.to,p),start:trip.start,end:trip.arrive,at:trip.turned?part(1-(trip.arrive-trip.start)/(trip.way*36e5)):0}]});
+    if(trip && kin && now<trip.arrive && shown(trip.seat||trip.from,p)!==shown(trip.castle||trip.to,p))out.push({id:'viaje-'+trip.id,kind:'viaje',hero:p.hero,mode:trip.mode,...(trip.army?{army:true}:{}),...(trip.turned?{back:true}:{}),
+      legs:[{from:shown(trip.seat||trip.from,p),to:shown(trip.castle||trip.to,p),start:trip.start,end:trip.arrive,at:trip.turned?part(1-(trip.arrive-trip.start)/(trip.way*36e5)):0,...(trip.via?{via:trip.via}:{})}]});
     for(const move of p.game?.moves||[]){
       const from=castleOfHouse(heroHouseOf(p.hero)).id, to=move.castle||castleOfHouse(move.house)?.id||move.realm, war=move.kind==='war', guard=move.kind==='guard', back=move.status==='back', end=back?move.home:move.arrive, gather=move.gather && capitalOf(move.gather).id;
-      if(!['going','back'].includes(move.status) || from===to || !(now<end) || (guard && p.hero!==hero) || (war && p.hero!==hero && !ours.has(move.war)))continue;
+      if(!['going','back'].includes(move.status) || from===to || !(now<end) || (guard && p.hero!==hero) || (!war && !guard && !kin) || (war && p.hero!==hero && !ours.has(move.war)))continue;
       const midway=back && move.turned<move.arrive;
-      out.push({id:'marcha-'+move.id,kind:war?'guerra':guard?'guarnicion':'ayuda',hero:p.hero,house:move.house,...(back?{back:true}:{}),
-        legs:back?[{from:to,to:from,start:move.turned??move.arrive,end,at:midway?part(1-(move.turned-move.start)/(move.arrive-move.start)):0}]:
+      out.push({id:'marcha-'+move.id,kind:war?'guerra':guard?'guarnicion':'ayuda',hero:p.hero,house:move.house,...(back?{back:true}:{}),...(move.sea?{mode:'barco'}:{}),
+        legs:back?[{from:to,to:from,start:move.turned??move.arrive,end,at:midway?part(1-(move.turned-move.start)/(move.arrive-move.start)):0,...(move.via?{via:[...move.via].reverse()}:{})}]:
           gather?[{from,to:gather,start:move.start,end:move.meet,at:0},{from:gather,to,start:move.together,end,at:0}].filter(leg=>leg.from!==leg.to):
-          [{from,to,start:move.start,end,at:0}]});
+          [{from,to,start:move.start,end,at:0,...(move.via?{via:move.via}:{})}]});
     }
   }
   return out;
 }
 function ownMap(hero,rows,now){
-  const posts=postsOf(rows).filter(p=>knowsPost(hero,p)), places=[...castlesOf(hero).map(c=>c.id),...posts.map(p=>p.point)], own=heroHouseOf(hero);
+  const posts=allPosts(rows).filter(p=>knowsPost(hero,p)), last=new Map(), places=[...castlesOf(hero).map(c=>c.id),...posts.map(p=>p.point)], own=heroHouseOf(hero);
+  // Último punto donde se vio a cada tropa. Si otro puesto la vuelve a ver, la marca se mueve.
+  for(const p of rows)if(p.hero && heroHouseOf(p.hero)===own)for(const s of p.game?.sights||[])
+    if(s.spot && s.kind==='paso' && now-s.at<postRules.marks*36e5 && !(last.get(troopOf(s.key))?.at>s.at))last.set(troopOf(s.key),{id:s.id,...s.spot,at:s.at,point:s.point,post:s.post,text:s.text});
   const plans=Object.fromEntries(castlesOf(hero).map(c=>[c.id,planOf(rows,c.id)]).filter(([,plan])=>plan));
   return {
-    posts:posts.map(({id,kind,point,ready,mode,hero:by,house})=>({id,kind,point,ready,by,house,...(mode?{mode}:{})})),
+    posts:posts.map(({id,kind,point,ready,mode,hero:by,house})=>({id,kind,point,ready,by,house,...(mode?{mode}:{}),...(newsHours(house,point)?{delay:newsHours(house,point)}:{})})),
+    marks:[...last.values()],
     // Avisos de los vigías y las flotas de mi casa. Un rey también ve los de su reino.
-    sights:rows.filter(p=>p.hero && (heroHouseOf(p.hero)===own || kingOver(hero,heroHouseOf(p.hero)))).flatMap(p=>(p.game?.sights||[]).map(({key,...note})=>({...note,house:heroHouseOf(p.hero)}))).sort((a,b)=>b.at-a.at).slice(0,30),
-    guards:Object.fromEntries(places.map(id=>[id,garrisonOf(rows,id)]).filter(([,g])=>g.groups.length)),
+    sights:rows.filter(p=>p.hero && (heroHouseOf(p.hero)===own || kingOver(hero,heroHouseOf(p.hero)))).flatMap(p=>(p.game?.sights||[]).map(({key,spot,...note})=>({...note,house:heroHouseOf(p.hero)}))).sort((a,b)=>b.at-a.at).slice(0,30),
+    guards:Object.fromEntries(places.map(id=>[id,garrisonOf(rows,id,hero)]).filter(([,g])=>g.groups.length)),
     plans,
     sieges:places.filter(id=>besieged(rows,id,now)),
-    sightings:rows.map(p=>p.game?.campaign).filter(w=>w?.spotted && now<w.arrive && !w.heroes.includes(hero) && governs(hero,warAim(w))).map(w=>({castle:warAim(w),arrive:w.arrive,...hostSize(rows,w)})),
+    sightings:rows.map(p=>p.game?.campaign).filter(w=>w?.spotted && (w.spotted===true || now>=w.spotted) && now<w.arrive && !w.heroes.includes(hero) && governs(hero,warAim(w))).map(w=>({castle:warAim(w),arrive:w.arrive,...hostSize(rows,w)})),
     tributes:rows.flatMap(p=>(p.hero && p.game?.requests||[]).map(r=>({...r,by:p.hero}))).filter(r=>r.by===hero || r.to===hero)
   };
 }
+const quietGame=game=>game && (game.mail || game.posts?.length)?{...game,mail:undefined,
+  posts:(game.posts||[]).map(({lost,fall,held,seen,...post})=>post),moves:(game.moves||[]).map(({lost,told,...move})=>move)}:game;
 function kingdomView(hero,rows,now=Date.now()){
   const home=hero?landOfHouse(heroHouseOf(hero)):null;
   const wars=rows.map(p=>p.game?.campaign).filter(Boolean);
@@ -3991,12 +4233,12 @@ function kingdomView(hero,rows,now=Date.now()){
       .map(m=>({hero:p.hero,load:loadList(m,p),person:m.person}))):[]
   };
 }
-return { raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
+return { quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
+const { quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={

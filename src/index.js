@@ -363,9 +363,9 @@ export class Realm extends DurableObject {
   state(id) {
     const row = id ? this.rows.get(id) : null;
     const roster = this.roster();
-    const player = row ? { id, name: row.name, hero: row.hero, revision: row.revision, game: row.game } : null;
+    const player = row ? { id, name: row.name, hero: row.hero, revision: row.revision, game: R.world.quietGame(row.game) } : null;
     // El combate ya está decidido, pero su grupo lo sabrá al llegar a casa.
-    if (player?.game?.raid?.result) player.game = { ...row.game, raid: { ...row.game.raid, result: undefined } };
+    if (player?.game?.raid?.result) player.game = { ...player.game, raid: { ...row.game.raid, result: undefined } };
     const stock = player?.hero ? R.houseStock(player.hero, roster) : null;
     return { ...R.partyView(player?.hero, roster), civic: R.civicView(R.world, roster, player?.hero), player,
       taken: roster.map(v => v.hero), stock, market: R.marketFor(player?.game, undefined, player?.id) };
