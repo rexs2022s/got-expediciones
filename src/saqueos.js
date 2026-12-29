@@ -132,7 +132,7 @@ export class Raids {
       await this.host.serial(async () => this.tick());
       const row = typeof input.id === 'string' ? this.find(input.id) : this.host.rows.get(player);
       if (row && row.id !== player && row.game.sack?.supervisor?.player !== player) R.ensurePlayer(false, 'No puedes ver ese saqueo.');
-      const watch = this.rows.filter(r => r.game?.sack?.supervisor?.player === player && r.game.sack.stage !== 'vuelta').map(r => ({ id: r.game.sack.id, hero: r.hero, castle: r.game.sack.castle, stage: r.game.sack.stage }));
+      const watch = this.rows.filter(r => r.game?.sack?.supervisor?.player === player).map(r => ({ id: r.game.sack.id, hero: r.hero, castle: r.game.sack.castle, stage: r.game.sack.stage }));
       const out = this.show(row, player);
       out.body.watch = watch;
       return out;
@@ -152,6 +152,14 @@ export class Raids {
     const row = typeof input.id === 'string' && this.find(input.id);
     R.ensurePlayer(row && row.game.sack.supervisor?.player === player, 'Ya no supervisas ese saqueo.');
     R.ensurePlayer(!this.busy.has(row.game.sack.id), 'Espera a que termine la jugada.');
+    // El viaje se salta y enseguida pasa lo siguiente: un encuentro, el castillo o la casa.
+    if (op === 'saltar') return this.host.serial(async () => {
+      this.tick();
+      this.commit(W.sackSkip(this.copy(), row.id));
+      this.tick(); this.tick();
+      this.closed(row.id);
+      return this.show(this.host.rows.get(row.id), player);
+    });
     if (op === 'corregir') {
       const out = await this.change(row.id, player, rows => W.sackFix(rows, row.id, { bonus: input.bonus, why: clean(input.why, 160) }));
       this.tell(row.id);

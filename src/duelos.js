@@ -4,7 +4,7 @@ import * as R from './rules.js';
 import { CronistaError, askClaude, askGemma } from './cronista.js';
 
 const W = R.world;
-const SEC = 1000, MIN = 60 * SEC;
+const SEC = 1000, MIN = 60 * SEC, DAY = 1440 * MIN;
 const NARRATE = 30 * SEC;        // si el texto no llega en este tiempo, se usa el de reserva
 const LOBBY = 20 * MIN;          // una sala vacía se cierra
 const KEEP = 15 * MIN;           // el resultado sigue a la vista un rato
@@ -106,7 +106,7 @@ export class Duels {
     for (const room of [...this.live.values()]) this.tick(room, now);
     const row = player && this.host.rows.get(player), op = input.op;
     const mine = player ? [...this.live.values()].find(room => room.players.includes(player) && room.phase !== 'fin') : null;
-    if (op === 'lista') return { body: { now, mine: mine?.id || null, duels: [...this.live.values()].filter(room => room.kind === 'lobby' && ['narra', 'elige'].includes(room.phase)).map(room => ({
+    if (op === 'lista') return { body: { now, mine: mine?.id || null, duels: [...this.live.values()].filter(room => ['lobby', 'guerra'].includes(room.kind) && ['narra', 'elige'].includes(room.phase)).map(room => ({
       id: room.id, mode: room.mode, turn: room.duel.turn, watching: this.watching(room, now), sides: room.duel.sides.map(s => ({ hero: s.hero, hp: s.hp })) })) } };
     if (op === 'mio') return { body: { now, mine: mine?.id || null } };
     if (op === 'cronicas') return { body: { now, tales: [...this.sql.exec('SELECT state FROM duel_tales ORDER BY at DESC LIMIT 60')].map(({ state }) => { const { log, intro, ...tale } = JSON.parse(state); return tale; }) } };
@@ -118,7 +118,7 @@ export class Duels {
       const room = typeof input.id === 'string' && this.live.get(input.id);
       if (!room) return fail('Ese duelo ya terminó.', 404);
       const index = room.players.indexOf(player);
-      if (index < 0 && (room.kind !== 'lobby' || room.phase === 'espera')) return fail('No puedes ver ese duelo.', 403);
+      if (index < 0 && (room.kind === 'npc' || room.phase === 'espera')) return fail('No puedes ver ese duelo.', 403);
       this.mark(room, index < 0 ? viewer : player, now);
       return { body: input.rev === room.rev ? { now, same: true, ...this.pulse(room, now) } : { now, duel: this.view(room, index, now) } };
     }
@@ -155,7 +155,7 @@ export class Duels {
     const room = typeof input.id === 'string' && this.live.get(input.id), index = room ? room.players.indexOf(player) : -1;
     if (!room || index < 0) return fail('Ese duelo ya terminó.', 404);
     if (op === 'cancelar') {
-      if (room.phase !== 'espera') return fail('El duelo ya empezó.', 409);
+      if (room.phase !== 'espera' || room.war) return fail('El duelo ya empezó.', 409);
       this.drop(room);
       return { body: { now, gone: true } };
     }
@@ -172,7 +172,7 @@ export class Duels {
       const block = W.duelBlock(room.duel, index, input.move);
       if (block) return fail(block);
       me.pick = input.move; me.missed = 0;
-      if (room.kind === 'npc' || room.duel.sides.every(s => s.pick)) this.resolve(room, now); else this.save(room);
+      if (room.duel.sides.every((s, i) => s.pick || s.npc || room.auto?.[i])) this.resolve(room, now); else this.save(room);
       return show(room);
     }
     return fail('No entiendo esa petición.');
@@ -182,7 +182,7 @@ export class Duels {
     return { id: crypto.randomUUID(), kind, mode, players, code: null, phase: 'espera', made: now, since: now, deadline: null, duel: null, intro: null, closing: null, rev: 0 };
   }
   start(room, sides, now) {
-    room.duel = W.newDuel({ mode: room.mode, sides, place: pick(W.duelPlaces) });
+    room.duel = W.newDuel({ mode: room.mode, sides, place: room.war?.place || pick(W.duelPlaces) });
     room.intro = { text: null, author: '' };
     room.phase = 'narra'; room.since = now;
     for (const player of room.players) if (player) this.mark(room, player, now);
@@ -190,13 +190,50 @@ export class Duels {
     this.tell(room, null);
   }
 
+  // ---------- Duelos de una batalla ----------
+  // La guerra guarda el reto y el plazo. Aquí está la sala, y el resultado vuelve a la guerra.
+  warRoom(duel) { return [...this.live.values()].find(room => room.war?.duel === duel); }
+  warOpen(link, players, now) {
+    const room = this.room('guerra', 'cancion', players, now);
+    Object.assign(room, { war: link, auto: [false, false], here: [false, false] });
+    return room;
+  }
+  warSides(room) { return room.players.map(id => { const row = this.host.rows.get(id); return W.duelist(row.hero, row.game, room.mode); }); }
+  warEnter(link, players, ai, player, now) {
+    for (const room of [...this.live.values()]) this.tick(room, now);
+    R.ensurePlayer(![...this.live.values()].some(r => r.players.includes(player) && r.phase !== 'fin' && r.war?.duel !== link.duel), 'Tienes otro duelo abierto. Termínalo o cierra la sala antes de entrar.');
+    const room = this.warRoom(link.duel) || this.warOpen(link, players, now), me = players.indexOf(player);
+    room.here[me] = true; room.auto[me] = false;
+    if (room.duel) room.duel.sides[me].missed = 0;
+    players.forEach((id, i) => { if (ai[i] && !room.here[i]) room.auto[i] = true; });
+    this.mark(room, player, now);
+    if (room.phase === 'espera' && room.here.every((here, i) => here || room.auto[i])) this.start(room, this.warSides(room), now); else this.save(room);
+    return room.id;
+  }
+  // Se acabó el plazo o la batalla y no hay nadie jugando: los dos pelean solos hasta el final.
+  warAlone(link, players, now) {
+    const room = this.warRoom(link.duel) || this.warOpen(link, players, now);
+    if (!room.duel) { room.duel = W.newDuel({ mode: room.mode, sides: this.warSides(room), place: link.place }); room.intro = { text: null, author: '' }; }
+    this.alone(room, now);
+  }
+  alone(room, now) { W.duelAlone(room.duel, random); this.finish(room, now); }
+  playing(room, now) { const seen = this.seen.get(room.id); return room.players.some((p, i) => room.here[i] && now - (seen?.get(p) || 0) < MIN); }
+
   // ---------- Tiempo ----------
   tick(room, now) {
     const quiet = Math.max(...room.players.filter(Boolean).map(p => now - (this.seen.get(room.id)?.get(p) || room.since)));
-    if (room.phase === 'espera') { if (now - room.made > LOBBY || quiet > 5 * MIN) this.drop(room); return; }
-    if (room.phase === 'fin') { if (now - room.since > KEEP) this.drop(room); return; }
+    // El de una guerra no caduca: la guerra guarda el plazo. Su sala se cierra cuando ya se llevó el resultado.
+    if (room.phase === 'espera') { if (room.war ? now - room.made > 4 * DAY : now - room.made > LOBBY || quiet > 5 * MIN) this.drop(room); return; }
+    if (room.phase === 'fin') { if (now - room.since > (room.war && !room.war.done ? DAY : KEEP)) this.drop(room); return; }
     if (room.phase === 'narra' && now - room.since > NARRATE) return this.told(room, null);
     if (room.phase !== 'elige' || now < room.deadline + 1500) return;
+    if (room.war) {
+      // En una batalla nadie abandona: si no eliges, la IA pelea por ti. Si no queda nadie mirando, acaban solos.
+      room.duel.sides.forEach((side, i) => { if (!side.pick && !room.auto[i]) side.missed++; });
+      if (room.duel.sides.every((side, i) => room.auto[i] || side.missed >= 2)) return this.alone(room, now);
+      room.duel.sides.forEach((side, i) => { side.pick ||= W.npcPick(room.duel, i, random); });
+      return this.resolve(room, now);
+    }
     // Se acabó el tiempo: quien no eligió, se defiende solo.
     room.duel.sides.forEach((side, i) => { if (!side.npc && !side.pick) { side.pick = 'defender'; side.missed++; } });
     const out = room.duel.sides.map(side => !side.npc && side.missed >= W.duelRules.misses);
@@ -208,7 +245,7 @@ export class Duels {
 
   resolve(room, now) {
     const duel = room.duel;
-    duel.sides.forEach((side, i) => { if (side.npc) side.pick = W.npcPick(duel, i, random); });
+    duel.sides.forEach((side, i) => { if (side.npc || (room.auto?.[i] && !side.pick)) side.pick = W.npcPick(duel, i, random); });
     const entry = W.duelTurn(duel, random);
     room.phase = 'narra'; room.since = now; room.deadline = null;
     this.save(room);
@@ -290,13 +327,15 @@ export class Duels {
     if (!room.intro.text) Object.assign(room.intro, { text: W.duelText(duel, { n: 0 }), author: '' });
     room.phase = 'fin'; room.since = now; room.ended = now; room.deadline = null;
     if (['rinde', 'ausente'].includes(duel.over.why)) room.closing = W.duelEnd(duel).replace(/^./, c => c.toUpperCase());
+    if (room.war && duel.over.winner !== null) { const { name } = duel.sides[1 - duel.over.winner]; room.closing = (room.closing ? room.closing + ' ' : '') + name + ' queda inconsciente y ' + duel.sides[duel.over.winner].name + ' se ' + R.world.loLa(duel.sides[1 - duel.over.winner].hero) + ' lleva como rehén.'; }
     // Solo los duelos entre héroes llegan a las crónicas, y con al menos un turno peleado.
-    if (room.kind === 'lobby' && duel.log.length) {
+    if (room.kind !== 'npc' && duel.log.length) {
       room.tale = { title: '', body: W.duelSummary(duel), author: '', writing: true };
       this.keep(room);
       this.host.ctx.waitUntil(this.sumUp(room.id).catch(e => console.error('Crónica de duelo', e?.stack || e)));
     }
     this.save(room);
+    if (room.war) this.host.wars.duelDone(room);
   }
 
   keep(room) {
@@ -335,7 +374,7 @@ export class Duels {
     return { left: room.phase === 'elige' ? Math.max(0, room.deadline - now) : null, watching: this.watching(room, now), gone: room.players.map(p => !!p && now - (seen?.get(p) || room.since) > GONE) };
   }
   view(room, index, now) {
-    const base = { id: room.id, rev: room.rev, kind: room.kind, mode: room.mode, phase: room.phase, you: index, ...this.pulse(room, now) };
+    const base = { id: room.id, rev: room.rev, kind: room.kind, mode: room.mode, phase: room.phase, you: index, ...this.pulse(room, now), ...(room.war ? { war: { id: room.war.war, castle: room.war.castle, until: room.war.until }, auto: room.auto, heroes: room.players.map(p => this.host.rows.get(p)?.hero) } : {}) };
     if (room.phase === 'espera') return { ...base, code: room.code, host: room.host };
     const { duel } = room, me = index >= 0 ? duel.sides[index] : null;
     return { ...base, place: duel.place, turn: duel.turn, over: duel.over, closing: room.closing, tale: room.tale || null, intro: room.intro,

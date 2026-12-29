@@ -57,6 +57,11 @@ Abre la dirección, pulsa **Entrar con Discord**, acepta y elige tu héroe. El o
 - **Oro.** La página lee el efectivo de UnbelievaBoat. Lo que se gana se suma al efectivo y lo que se gasta (tienda, reputación…) se resta.
 - **Tropas.** Al salir, la página comprueba que tengas en el inventario de UnbelievaBoat lo que llevas. Al volver, descuenta las bajas sola.
 - **Si UnbelievaBoat no responde.** El movimiento queda en cola y se reintenta cada minuto. No se pierde.
+- **Guerra.** La declara el líder de una casa desde el mapa (25,000 de oro). La página pone las reglas y tira los dados; la IA solo valora cada idea de −3 a +3 y cuenta lo que pasa. Si la IA falla, la guerra sigue con textos fijos. Las bajas se descuentan solas del inventario de UnbelievaBoat.
+- **Duelos en la batalla y rehenes.** El reto se guarda con la guerra y la pelea usa la sala de duelos. Si alguien falta, la IA pelea por él. Quien cae queda como rehén hasta que el héroe que lo tiene pulse Liberar en Mi gestión; no hay plazo. El rescate se paga en Discord. Quien narra la guerra también puede liberarlo, incluso cuando ya acabó: entra con el código de esa guerra.
+- **Saltar el viaje.** El supervisor salta los viajes en la guerra y en el saqueo. En el saqueo se detienen igual si se cruzan con un vigía, un campamento o una flota.
+- **Escuadrones.** Quien ataca tiene un campamento en el reino rival, donde su ejército llega sin pelear. En la pestaña «Mis escuadrones» lo deja junto o lo reparte en hasta 5 (`squads` en `warRules`), con tropas, bestias y su héroe, y manda cada uno a un sitio. En una batalla cada escuadrón lleva su propia orden.
+- **Clima y eventos.** Salen de la fecha, así que todos ven lo mismo y no gastan base de datos. Solo afectan a la guerra.
 - **Nombres en la tienda de UnbelievaBoat.** Tienen que llamarse así (da igual mayúsculas, tildes o emojis): Arqueros, Infantería, Caballería, Suministros, Barril de fuego valyrio, Catapulta, Escorpión, Ariete de guerra, Trebuquete, Barco normal, Galeón de guerra y Destructor. Si alguno se llama distinto, cambia la lista `unitItems` en `src/unb.js`.
 
 ## Crónicas con IA
