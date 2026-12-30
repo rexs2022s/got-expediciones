@@ -192,7 +192,10 @@ function withRecruits(hero, game, unit, diff) {
   next.bag.beasts = next.bag.beasts || {};
   if (diff > 0) {
     const copy = { hero, game: next };
-    R.stableRecruits(copy, [{ species: unit, count: diff, xp: 0 }]);
+    // Las que pasan del máximo por jugador esperan en Discord hasta que haya sitio.
+    const count = Math.min(diff, R.recruitRoom(copy));
+    if (!count) return game;
+    R.stableRecruits(copy, [{ species: unit, count, xp: 0 }]);
     return copy.game;
   }
   let left = -diff;
@@ -338,7 +341,7 @@ export class Realm extends DurableObject {
       await this.syncGold(actor, true);
       if (input.kit && typeof input.kit === 'object') await this.checkKit(this.rows.get(id), input.kit);
       if (action === 'travel' && input.mode === 'barco') await this.checkShip(this.rows.get(id));
-      if (action === 'adoptBeast' || action === 'releaseBeast' || Object.keys(input.kit?.recruits || {}).length) await this.syncRecruits(this.rows.get(id), true);
+      if (action === 'adoptBeast' || action === 'releaseBeast' || action === 'dismissTroops' || Object.keys(input.kit?.recruits || {}).length) await this.syncRecruits(this.rows.get(id), true);
       const rows = this.roster().map(r => structuredClone(r));
       const changes = R.withMarches(rows, input, (rows, input) => action === 'civic' ? R.civicChanges(R.world, rows, input)
         : R.partyActions.includes(action) ? R.partyChanges(rows, input, false, R.civicRevolts(R.world, rows))
@@ -737,8 +740,9 @@ export class Realm extends DurableObject {
       const diff = Math.max(0, (armory.counts[unit] || 0) + (waiting[unit] || 0)) - (mine[unit] || 0);
       // Justo después de entregar algo, UnbelievaBoat puede tardar en mostrarlo.
       if (!diff || (diff < 0 && now - (this.sentAt.get(row.discord) || 0) < 60_000)) continue;
-      game = withRecruits(row.hero, game, unit, diff);
-      changed = true;
+      const next = withRecruits(row.hero, game, unit, diff);
+      changed ||= next !== game;
+      game = next;
     }
     if (changed) this.save([{ ...this.rows.get(row.id), game }]);
   }

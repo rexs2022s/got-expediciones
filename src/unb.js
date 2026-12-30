@@ -25,6 +25,10 @@ export const unitItems = {
   'Minotauro': ['Minotauro'],
   'Orco': ['Orco'],
   'Gigante norteño': ['Gigante', 'Gigante norteño'],
+  'Hijo del Bosque': ['Hijo del Bosque', 'Hijos del Bosque'],
+  'Hombre atigrado': ['Hombre atigrado', 'Hombres atigrados', 'Hombre atigrado de Sothoryos'],
+  'Jinete de unicornio': ['Jinete de unicornio', 'Jinetes de unicornio', 'Jinete de unicornio skagosi', 'Unicornio'],
+  'Jinete de lagarto león': ['Jinete de lagarto león', 'Jinetes de lagarto león', 'Jinete de lagarto león de Sothoryos', 'Lagarto león'],
   'Sirenas': ['Sirena', 'Sirenas'],
   'Los Profundos': ['Profundo', 'Profundos', 'Los Profundos'],
 };
