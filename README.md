@@ -36,6 +36,8 @@ En el Worker **got-expediciones** ve a **Settings → Variables and Secrets → 
 |---|---|
 | `DISCORD_CLIENT_SECRET` | En discord.com/developers → GOT Expediciones → **OAuth2** → **Reset Secret** → copiar. |
 | `UNB_TOKEN` | La clave de unbelievaboat.com/applications (la nueva, después de *Regenerate*). |
+| `CLAVE_HEROES` | La contraseña del staff para «Crear héroe», quitar fotos y ver los rituales. |
+| `AVISOS_WEBHOOK` | Opcional. La dirección de un webhook de Discord: la página avisa en ese canal cuando alguien hace el ritual de Moraathis. |
 
 Guarda (**Deploy**). Estas claves no se escriben en ningún archivo ni se mandan por chat.
 

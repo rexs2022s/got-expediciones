@@ -1188,6 +1188,12 @@ dialog .stock-empty { color: #aeb8c4; font-size: 1rem }
   stroke-width: 3px;
 }
 .place-name path { fill: none; stroke-linejoin: round; stroke-linecap: round }
+.place-name .shoal { stroke: #20405c66; stroke-width: 9px }
+.place-name .shore { fill: #8d9690; stroke: #1d1c20; stroke-width: 1.3px }
+.place-name .shore.small { stroke-width: 1px }
+.place-name .shade { fill: #2f323873 }
+.place-name .ridge { stroke: #26262ac9; stroke-width: .8px }
+.place-name .isle-name { font-size: 23px }
 .place-name .leader { stroke: #1a1219; stroke-width: 4px }
 .place-name .fine { stroke: #f9edd7; stroke-width: 1.8px }
 .place-name .tip { stroke: #261626; fill: #f0d18e; stroke-width: 2px }
@@ -1356,6 +1362,8 @@ dialog .stock-empty { color: #aeb8c4; font-size: 1rem }
 #player-welcome { overflow-wrap:anywhere }
 #availability { font-size:1rem }
 .future-hero { display:flex; align-items:center; gap:.5rem; color:#ddc89e; border:1px solid #ab925e8a; padding:.5rem .85rem; background:#121d29; font-size:1.14rem; font-weight:700; cursor:default }
+.future-hero { cursor: pointer }
+.future-hero:hover { border-color: #ffe1a0 }
 .future-hero small { color:#b0bac7; font:.88rem Jost,sans-serif; padding-left:.6rem; border-left:1px solid #ad9567a8 }
 .future-hero span { font-family:serif }
 .roster-controls input[type=search] { flex:1 1 10rem; margin:0; min-width:0; font-size:1rem; padding:.62rem .9rem }
@@ -2436,6 +2444,50 @@ dialog .beast-points { margin: .55rem 0 .25rem; font-size: .95rem; color: #e6e3d
 .mini-action { min-height: 44px; min-width: 44px; padding: .25rem .8rem; font: 500 1rem Jost, sans-serif; color: #fff5df; border: 1px solid #e1be7e; background: radial-gradient(ellipse at 50% 0, #87251e, #4a1015); cursor: pointer }
 .mini-action.secondary { margin-top: .6rem; color: #f2d6a1; border-color: #8e754f; background: #080f19 }
 .mini-action:disabled { cursor: not-allowed; color: #8c96a1; border-color: #5b564c; background: #0a111a }
+.loot-shop-ship svg { fill: none; stroke: currentColor; stroke-width: 1.7 }
+.photo-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem }
+.photo-tools:empty { display: none }
+.photo-tools .mini-action { margin: 0; min-height: 44px }
+dialog .photo-pick { position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden }
+dialog .photo-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer }
+.photo-pick:focus-within { outline: 2px solid var(--ring); outline-offset: 2px }
+.photo-pick.is-busy { opacity: .6; pointer-events: none }
+#hero-beast .beast-portrait + figcaption + .beast-portrait { margin-top: 1rem }
+#mission-rite { margin: 1.1rem 0; padding: 1rem 1.1rem; border: 1px solid #7f8f9b; background: linear-gradient(150deg, #10161d, #1c2429) }
+#mission-rite h3, #make-room h3 { margin: 0 0 .5rem; font: 700 1.4rem/1.15 Cormorant, Georgia, serif; color: #f1d297 }
+#mission-rite p { margin: .35rem 0 .6rem }
+#rite-news:empty { display: none }
+#rite-news { color: #ffe2a6 }
+#mission-rite .action { margin-top: .9rem }
+.rite-lack { display: block; margin-top: .4rem; color: #ffcfb9; font: 1rem/1.3 Jost, sans-serif }
+.make-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; margin: 1rem 0 1.2rem }
+.make-grid .wide { grid-column: 1 / -1 }
+.make-field { display: block; margin: 0 }
+.make-field > span { display: block; margin-bottom: .3rem; color: #f2d7a3; font: 700 1.18rem/1.2 Cormorant, Georgia, serif }
+#mission-rite .make-field { margin-top: .8rem }
+dialog .make-field :is(input, select, textarea) { display: block; width: 100%; min-height: 46px; box-sizing: border-box; margin: 0; padding: .55rem .7rem; border: 1px solid #8e754f; border-radius: 0; background: #080f19; color: #f7ecda; font: 1.05rem/1.4 Jost, sans-serif }
+dialog .make-field textarea { resize: vertical }
+.make-attrs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem 1.4rem; margin: 0; padding: .8rem 1rem 1rem; border: 1px solid #8e754f }
+.make-attrs legend { padding: 0 .5rem; color: #f1d297; font: 700 1.3rem/1.2 Cormorant, Georgia, serif }
+.make-left { color: #9ce0b4; font: 1rem/1.2 Jost, sans-serif }
+.make-left.is-off { color: #ffc4a8 }
+.make-attrs label { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: 0; font: 1.05rem/1.2 Jost, sans-serif; color: #e6e3de }
+.make-attrs label span { color: inherit; font-size: inherit }
+dialog .make-attrs input { width: 4.4rem; min-height: 44px; flex: none; margin: 0; padding: .4rem .5rem; text-align: center }
+.make-photo { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: center }
+.make-photo img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 12%; border: 1px solid #ad8a55 }
+.make-photo p { margin: 0 0 .6rem }
+#make-news { margin: 0 0 1rem; padding: .7rem .9rem; border: 1px solid #78c493; background: #123a24; color: #e6ffe9; text-align: center }
+.rite-card { margin: .6rem 0; padding: .8rem .9rem; border: 1px solid #7f8f9b; background: #111921 }
+.rite-card p { margin: .3rem 0; white-space: pre-wrap; overflow-wrap: anywhere }
+.rite-card strong, .make-row strong { display: block; color: #fff0d8; font: 700 1.2rem/1.2 Cormorant, Georgia, serif; overflow-wrap: anywhere }
+.rite-card small, .make-row small { color: #c3cedb; font: 1rem/1.3 Jost, sans-serif }
+#make-rites, #make-list { margin: 0 0 1.4rem }
+#make-list { margin-top: 1.4rem }
+.make-row { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: .3rem .8rem; align-items: center; margin: .5rem 0; padding: .6rem .7rem; border: 1px solid #6b5c43; background: #0d1520 }
+.make-row img { width: 3.2rem; height: 3.8rem; object-fit: cover; object-position: 50% 12% }
+.make-row .photo-tools { grid-column: 1 / -1; margin-top: .3rem }
+@media (max-width: 560px) { .make-grid { grid-template-columns: 1fr } .make-attrs { grid-template-columns: 1fr } }
 .beast-move { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .6rem }
 .beast-move .mini-action { margin: 0 }
 dialog .beast-move input[type=text] { flex: 1 1 10rem; width: auto; text-align: left }
@@ -3287,6 +3339,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <path d="M20 2 25 5 31 6 32 12 35 16 32 21 30 26 24 27 20 30 16 27 10 26 8 21 5 16 8 11 10 6 15 5Z"/>
         <circle cx="20" cy="16" r="9.5"/><path d="M20 9.5 24 16 20 22.5 16 16Z"/>
       </symbol>
+      <symbol id="shop-goat" viewBox="0 0 40 40">
+        <path d="M15 15C10 13 6 8 7 3c4 1 8 4 10 9M25 15c5-2 9-7 8-12-4 1-8 4-10 9"/>
+        <path d="M14 14c2-3 10-3 12 0l1.5 8L24 30c-1 2-7 2-8 0l-3.5-8Z"/>
+        <path d="m13 18-6 1c1 3 3 4 6 3.5M27 18l6 1c-1 3-3 4-6 3.5M17 19.5v1.5M23 19.5v1.5M18 27.5h4M18 31.5l2 6 2-6"/>
+      </symbol>
       <symbol id="shop-food" viewBox="0 0 40 40">
         <path d="M22 6c8-3 15 4 12 12-2 6-8 9-14 9l-4-4c-1-7 0-14 6-17ZM16 23l-7 7m11-3-7 7M9 30c-3-2-6 1-4 3-1 3 3 5 5 2 2 1 4-1 3-3"/>
         <path d="M23 11c4-2 7 1 7 4"/>
@@ -3821,6 +3878,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <path class="fine" d="M631 690h24l22 21"/>
             <path class="tip" d="m677 705 6 6-6 6-6-6Z"/>
             <text x="580" y="695" text-anchor="middle">Valyria</text>
+            <g class="cursed-isle">
+              <path class="shoal" d="M353.7 952.0L348.5 953.4L349.0 954.9L349.3 956.5L350.3 958.3L345.5 958.9L344.4 960.3L339.8 960.4L339.5 962.1L336.1 962.4L332.1 962.0L334.2 966.3L332.4 968.4L329.1 969.2L325.6 970.0L321.5 969.0L318.0 968.7L314.1 970.6L310.6 969.6L306.5 969.8L303.2 968.9L301.7 966.4L299.0 965.4L297.8 963.6L293.6 963.5L291.3 962.3L286.3 962.0L283.3 960.8L280.1 959.4L280.7 957.3L281.6 955.4L276.4 953.9L275.4 952.0L275.8 950.0L277.7 948.2L283.1 947.0L287.4 946.0L290.3 945.0L293.4 944.3L290.7 941.4L293.4 940.4L293.6 938.0L298.9 938.5L301.3 937.2L305.8 938.1L310.8 940.7L312.8 939.8L314.8 936.9L318.0 937.5L321.4 935.7L324.1 937.5L326.8 938.3L331.9 936.1L337.6 934.7L341.7 935.2L346.3 935.7L351.2 936.3L356.1 937.3L355.4 940.2L351.9 943.4L353.2 945.1L353.3 946.9L353.4 948.7L357.3 950.2Z"/>
+              <path class="shore" d="M353.7 952.0L348.5 953.4L349.0 954.9L349.3 956.5L350.3 958.3L345.5 958.9L344.4 960.3L339.8 960.4L339.5 962.1L336.1 962.4L332.1 962.0L334.2 966.3L332.4 968.4L329.1 969.2L325.6 970.0L321.5 969.0L318.0 968.7L314.1 970.6L310.6 969.6L306.5 969.8L303.2 968.9L301.7 966.4L299.0 965.4L297.8 963.6L293.6 963.5L291.3 962.3L286.3 962.0L283.3 960.8L280.1 959.4L280.7 957.3L281.6 955.4L276.4 953.9L275.4 952.0L275.8 950.0L277.7 948.2L283.1 947.0L287.4 946.0L290.3 945.0L293.4 944.3L290.7 941.4L293.4 940.4L293.6 938.0L298.9 938.5L301.3 937.2L305.8 938.1L310.8 940.7L312.8 939.8L314.8 936.9L318.0 937.5L321.4 935.7L324.1 937.5L326.8 938.3L331.9 936.1L337.6 934.7L341.7 935.2L346.3 935.7L351.2 936.3L356.1 937.3L355.4 940.2L351.9 943.4L353.2 945.1L353.3 946.9L353.4 948.7L357.3 950.2Z"/>
+              <path class="shore small" d="M367.6 937.0L366.5 938.0L365.8 939.1L364.2 939.9L362.0 939.6L359.8 939.8L358.3 939.0L356.8 938.2L355.9 937.0L355.9 935.6L358.0 934.8L360.3 934.8L362.0 934.1L363.9 934.5L366.1 934.7L368.1 935.6ZM275.4 941.0L274.9 941.8L274.7 943.0L273.0 943.6L271.0 943.6L269.3 943.0L268.8 941.9L267.6 941.0L268.9 940.1L269.9 939.4L271.1 938.5L272.9 938.7L274.8 938.9L275.7 939.9ZM359.5 967.0L359.6 968.2L357.6 968.7L356.0 968.7L354.6 968.4L352.5 968.2L352.2 967.0L353.3 966.1L354.4 965.3L356.0 965.2L357.7 965.2L358.3 966.2ZM282.9 966.0L282.0 966.7L281.0 967.1L280.0 967.8L278.6 967.5L277.8 966.8L277.6 966.0L277.6 965.1L278.8 964.7L280.0 964.6L281.4 964.6L282.4 965.1Z"/>
+              <path class="shade" d="M296.0 947.5L296.8 951.5L295.8 955.0L301.0 955.0L298.0 950.5ZM305.0 940.7L305.9 945.7L304.7 950.0L311.2 950.0L307.5 944.4ZM331.0 939.1L332.0 944.4L330.7 949.0L337.6 949.0L333.6 943.1ZM341.0 946.5L341.8 950.5L340.8 954.0L346.0 954.0L343.0 949.5ZM312.0 954.0L312.6 957.2L311.8 960.0L316.0 960.0L313.6 956.4ZM326.0 955.3L326.6 958.3L325.8 961.0L329.8 961.0L327.5 957.6Z"/>
+              <path class="ridge" d="M291.0 955.0L294.2 949.8L296.0 947.5L298.0 950.5L301.0 955.0M298.8 950.0L302.8 943.5L305.0 940.7L307.5 944.4L311.2 950.0M324.4 949.0L328.7 942.1L331.0 939.1L333.6 943.1L337.6 949.0M336.0 954.0L339.2 948.8L341.0 946.5L343.0 949.5L346.0 954.0M308.0 960.0L310.6 955.8L312.0 954.0L313.6 956.4L316.0 960.0M322.2 961.0L324.7 957.0L326.0 955.3L327.5 957.6L329.8 961.0M288 958l5 1.5M345 958l-5 2M300 963l6 .8M333 965l6-1"/>
+            </g>
+            <text class="isle-name" x="318" y="1000" text-anchor="middle">Moraathis</text>
           </svg>
           <div id="zone-frame" hidden aria-hidden="true"></div>
         </div>
@@ -3979,7 +4044,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <section id="choose" hidden>
         <div class="selection-head">
           <p><b id="player-welcome"></b> <span id="availability" role="status"></span></p>
-          <button type="button" class="future-hero" disabled><span aria-hidden="true">＋</span> Crear héroe <small>Próximamente</small></button>
+          <button type="button" class="future-hero" id="choose-make"><span aria-hidden="true">＋</span> Crear héroe</button>
         </div>
         <div class="roster-controls">
           <input id="hero-search" type="search" autocomplete="off" placeholder="Buscar héroe o casa" aria-label="Buscar héroe o casa">
@@ -4007,6 +4072,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <img id="profile-img" alt="">
           <div><h3 id="profile-name"></h3><p id="profile-role"></p>
             <p class="ancestry"><svg aria-hidden="true"><use href="#helm"/></svg><span id="profile-house"></span></p>
+            <div id="profile-photo" class="photo-tools"></div>
           </div>
         </div>
         <button id="treasury" type="button"><svg aria-hidden="true"><use href="#chest"/></svg>Inventario de la casa <span id="purse"></span></button>
@@ -4015,7 +4081,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <button class="action secondary" type="button" id="open-lands">Estado del reino</button>
         <button class="action limit-action" type="button" id="profile-limit" hidden>Romper límite</button>
         <button class="action secondary" type="button" id="my-sheet">Ver mi ficha</button>
+        <button class="action secondary" type="button" id="make-hero">Crear héroe</button>
         <button class="back-link" type="button" data-logout>Cerrar sesión</button>
+      </section>
+      <section id="makehero" hidden>
+        <p id="make-news" role="status" hidden></p>
+        <form id="make-key">
+          <p class="identity-note">Esta parte es del staff. Escribe la contraseña para entrar.</p>
+          <label for="make-pass">Contraseña del staff</label>
+          <input id="make-pass" type="password" autocomplete="off" required maxlength="80">
+          <button type="submit" class="action">Entrar</button>
+        </form>
+        <div id="make-room" hidden>
+          <div id="make-rites" hidden></div>
+          <form id="make-form" novalidate>
+            <h3 id="make-title">Héroe nuevo</h3>
+            <p class="note">Al guardarlo queda libre en su casa y lo puede elegir cualquier jugador que aún no tenga héroe. Hace todo lo que hacen los demás, menos bodas y seducción.</p>
+            <div id="make-fields" class="make-grid"></div>
+            <button type="submit" class="action" id="make-save">Crear héroe</button>
+            <button type="button" class="back-link" id="make-cancel" hidden>Dejar de editar</button>
+          </form>
+          <div id="make-list" hidden></div>
+        </div>
+        <button type="button" class="back-link" id="make-back">Volver</button>
       </section>
       <section id="fame" hidden>
         <div id="fame-news" aria-live="polite"></div>
@@ -4178,6 +4266,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <h3>Recompensas posibles</h3>
             <ul class="loot-list" id="mission-rewards"></ul>
           </div>
+        </div>
+        <div id="mission-rite" hidden>
+          <h3>El ritual de los condenados</h3>
+          <p>El altar de la isla es un puente entre la vida y la muerte. Quien paga la ofrenda puede hablar con un difunto.</p>
+          <div id="rite-body"></div>
+          <p id="rite-news" role="status"></p>
         </div>
         <button class="action" id="prepare" type="button">Crear partida</button>
         <button class="back-link" type="button" id="mission-back">Volver al mapa</button>
@@ -4657,8 +4751,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <h3>Poder de la partida</h3>
         <div id="power-guide" class="power-guide"></div>
         <h3>Bestias reclutables</h3>
-        <p>Los minotauros, orcos, centauros y sátiros tienen al menos un asentamiento en cada reino de Poniente, así que pueden salir en todos. Los gigantes y los Hijos del Bosque solo están más allá del Muro; los jinetes de unicornio, en Skagos; los hombres atigrados y los jinetes de lagarto león, en Sothoryos. Las sirenas y los Profundos salen en los mares y en algunas costas.</p>
-        <p>Si ganas en <b>Mortal</b>, sale seguro al menos 1 de cada tropa reclutable de ese lugar, y hasta 7 de cada una. Los lugares con menos de 4 criaturas lo compensan: por cada una que falta pagan un <b>10 % más de oro</b> y, si tienen un material especial, sale un 10 % más de veces.</p>
+        <p>Los minotauros, orcos, centauros y sátiros tienen al menos un asentamiento en cada reino de Poniente, así que pueden salir en todos. Los gigantes y los Hijos del Bosque solo están más allá del Muro; los jinetes de unicornio, en Skagos; los hombres atigrados y los jinetes de lagarto león, en Sothoryos. En Essos están los elefantauros y los ogros (Mar Dothraki), los zorgones (Valyria y Moraathis) y los kenkus (Mil Islas y Moraathis). Las sirenas, los Profundos y los cangrejos salen en los mares y en algunas costas.</p>
+        <p>Si ganas en <b>Mortal</b>, sale seguro al menos 1 de cada tropa reclutable de ese lugar, y hasta 7 de cada una. Los lugares con menos de 4 criaturas lo compensan: por cada una que falta pagan un <b>10 % más de oro</b> y, si tienen un material especial, sale un 10 % más de veces. En los viajes por mar fuera de los reinos cuentan hasta 5 criaturas y pagan un <b>15 % más de oro</b> por cada una que falta.</p>
         <h3>Si la expedición falla</h3>
         <p>Si pierden, cada héroe puede caer. Sin equipo cae el 40 % de las veces. Cada punto de arma y armadura puestas lo baja 3 %, hasta un mínimo de 5 %. Quien lleva el Corazón del Wyrm nunca cae.</p>
         <p>Si el <b>héroe cae</b>, pierde el arma y la armadura que llevaba puestas. La Orden de retirada, el Escudero leal y el Beso de fuego lo protegen.</p>
@@ -4766,6 +4860,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="sheet">
           <div class="sheet-side">
             <img id="hero-portrait" alt="">
+            <div id="hero-tools" class="photo-tools"></div>
             <dl id="hero-info"></dl>
             <figure id="hero-beast" hidden></figure>
           </div>
@@ -4948,7 +5043,7 @@ const difficulties = {
 // Las demás dificultades lo multiplican: Fácil ÷2, Medio ÷1.5, Difícil ×1.5 y Mortal ×2.
 // 100,000 de oro en tropas dan para pelear en Normal de igual a igual.
 const missionPower = {muro:4200, norte:3600, valle:4200, rios:3000, oeste:3600, hierro:3000, dominio:3600, tormenta:4200,
-  dorne:3600, skagos:3600, sothoryos:4800, paramo:4800, valyria:5400, dothraki:3600, 'mil-islas':4200, tembloroso:4800, ocaso:3000, angosto:3000, verano:3000,
+  dorne:3600, skagos:3600, sothoryos:4800, moraathis:4200, paramo:4800, valyria:5400, dothraki:3600, 'mil-islas':4200, tembloroso:4800, ocaso:3000, angosto:3000, verano:3000,
   ...settings.missionPower};
 const powerScale = {facil:1/2, media:1/1.5, normal:1, dificil:1.5, mortal:2};
 // Los saqueadores son bandas pequeñas: piden la mitad (1,500 en Normal) y la defensa dura 3 horas.
@@ -4971,7 +5066,7 @@ const missionNeed = (target,difficulty,others=0) => {
   return Math.round((missionPower[target?.id] ?? (target?.defense ? defensePower : 1500))*(powerScale[difficulty] ?? powerScale.media)*scale/10)*10;
 };
 // El oro de una victoria: el poder que pide la expedición más un extra por dificultad.
-const questGold = (target,difficulty,others=0) => Math.round((missionNeed(target,difficulty,others)+(questRules.bonus[difficulty]??0))*(1+thinRules.gold*thinOf(target)/100)/10)*10;
+const questGold = (target,difficulty,others=0) => Math.round((missionNeed(target,difficulty,others)+(questRules.bonus[difficulty]??0))*(1+thinGold(target)/100)/10)*10;
 const goldRange = difficulty => {
   const values=missions.map(m=>questGold(m,difficulty));
   return [Math.min(...values),Math.max(...values)];
@@ -5036,7 +5131,7 @@ const missions = [
   {id:'hierro',type:'Abordaje',ship:true,name:'Islas del Hierro',region:'Poniente',x:177,y:446,art:3,
    title:'La campana sumergida',
    intro:'Cada vez que suena la campana del pecio, los Profundos arrastran a otro isleño al agua. Aborda el casco durante la bajamar y corta la cadena.',
-   beasts:['Los Profundos'],landing:true},
+   beasts:['Los Profundos','Cancer aculeatus'],landing:true},
   {id:'dominio',type:'Defensa',name:'El Dominio',region:'Poniente',x:260,y:588,art:7,
    title:'La última siega',
    intro:'Arqueros centauros rodean los graneros y un sátiro avanza con una antorcha. Abre una salida entre los trigales y protege la cosecha.',
@@ -5048,7 +5143,7 @@ const missions = [
   {id:'dorne',type:'Reconquista',name:'Dorne',region:'Poniente',x:319,y:713,art:4,
    title:'El pozo de piedra roja',
    intro:'Una partida de orcos ha cerrado el único pozo del desfiladero. Sigue el cauce seco, burla al minotauro de la entrada y devuelve el agua a la caravana.',
-   beasts:['Basilisco de arena','Minotauro','Orco']},
+   beasts:['Basilisco de arena','Escorpión gigante','Minotauro','Orco']},
   // Skagos es una isla salvaje: no tiene los asentamientos de los reinos. «late» deja igual los tiempos de los demás viajes.
   {id:'skagos',type:'Rescate',ship:true,wild:true,late:true,name:'Skagos',region:'Poniente',x:411,y:180,art:3,
    title:'Las hogueras falsas',
@@ -5061,41 +5156,47 @@ const missions = [
   {id:'valyria',type:'Búsqueda de tesoro',ship:true,name:'Valyria',region:'Essos y más allá',x:677,y:711,art:6,
    title:'Las forjas de la Perdición',
    intro:'Una fragua sigue encendida bajo las ruinas. Enfréntate a los drakes y busca los lingotes del último herrero antes de que el dragón valyrio cierre el paso.',
-   beasts:['Dragón valyrio','Drake valyrio','Cocatriz valyria','Kirin valyrio','Basilisco'],rare:'Acero pseudo valyrio',amount:[3,7],landing:true},
+   beasts:['Dragón valyrio','Drake valyrio','Cocatriz valyria','Kirin valyrio','Basilisco','Zorgon'],rare:'Acero pseudo valyrio',amount:[3,7],landing:true},
   {id:'dothraki',type:'Persecución',name:'Mar Dothraki',region:'Essos y más allá',x:809,y:429,art:7,
    title:'La carrera contra el viento',
    intro:'Los centauros se llevaron la manada al amanecer. Corta su avance en la garganta del río y recupera los caballos antes de que alcancen la hierba alta.',
-   beasts:['Centauro','Dientes de sable','Orco'],prize:{name:'Manada dothraki',note:'100 de caballería',tale:'100 caballos de guerra',odds:15,units:{caballeria:100}}},
+   beasts:['Centauro','Elefantauro','Ogro','Dientes de sable','Orco'],prize:{name:'Manada dothraki',note:'100 de caballería',tale:'100 caballos de guerra',odds:15,units:{caballeria:100}}},
   {id:'mil-islas',type:'Exploración',ship:true,name:'Mil Islas',region:'Essos y más allá',x:1051,y:227,art:3,
    title:'El templo de la marea baja',
    intro:'Durante una hora, la marea descubre una escalera tallada en el arrecife. Desciende al santuario de los Profundos y abre la cámara de las perlas antes de que entre el mar.',
-   beasts:['Los Profundos','Sirenas'],rare:'Perla negra',amount:[1,2],landing:true},
+   beasts:['Los Profundos','Sirenas','Kenku'],rare:'Perla negra',amount:[1,2],landing:true},
   {id:'sothoryos',type:'Exploración',ship:true,late:true,name:'Sothoryos',region:'Essos y más allá',x:930,y:905,art:9,
    title:'La ciudad que nadie habita',
    intro:'Una expedición volantina entró en las ruinas de Yeen y no volvió a salir. Abre camino por la selva, esquiva las flechas de los hombres atigrados y encuentra el diario antes de que los lagartos león huelan tu rastro.',
    beasts:['Hombre atigrado','Jinete de lagarto león','Basilisco'],prize:{name:'Ídolo de Yeen',note:'+50 % de oro',tale:'un ídolo de oro',odds:25,gold:50},landing:true},
+  // Más allá de las Islas del Verano. Aquí se hace también el ritual para hablar con un muerto.
+  {id:'moraathis',type:'Exploración',ship:true,late:true,name:'Moraathis',region:'Essos y más allá',x:318,y:951,art:10,
+   title:'La isla de los condenados',
+   intro:'En Moraathis los muertos caminan entre los vivos y nadie sabe decir quién es quién. Un barco volvió de allí sin tripulación y con las velas remendadas. Desembarca, cruza la aldea sin responder a quien te llame por tu nombre y llega al altar antes del alba.',
+   beasts:['Kenku','Zorgon','Cancer aculeatus'],rare:'Perla negra',prize:{name:'Barco fantasma',note:'1 galeón de guerra',tale:'un galeón de guerra',odds:25,units:{galeon:1}},landing:true},
   {id:'tembloroso',type:'Rescate naval',ship:true,name:'Mar Tembloroso',region:'Mares',x:670,y:239,art:5,
    title:'Velas de escarcha',
    intro:'Un dragón de hielo ha congelado la flota en plena travesía. Rompe el cerco de témpanos y conduce a los supervivientes hasta aguas abiertas.',
-   beasts:['Dragón de hielo','Los Profundos'],rare:'Hielo eterno'},
+   beasts:['Dragón de hielo','Los Profundos'],rare:'Hielo eterno',prize:{name:'Barco fantasma',note:'1 galeón de guerra',tale:'un galeón de guerra',odds:20,units:{galeon:1}}},
   {id:'ocaso',type:'Abordaje',ship:true,name:'Mar del Ocaso',region:'Mares',x:84,y:350,art:3,
    title:'El barco sin tripulación',
    intro:'Un galeón navega en círculos con todas las velas desplegadas. Abórdalo y libera el timón de las garras de los Profundos antes de que llegue al remolino.',
-   beasts:['Los Profundos','Sirenas','Calamar ancla'],prize:{name:'Barco fantasma',note:'1 galeón de guerra',tale:'un galeón de guerra',odds:10,units:{galeon:1}}},
+   beasts:['Los Profundos','Sirenas','Calamar ancla'],prize:{name:'Barco fantasma',note:'1 galeón de guerra',tale:'un galeón de guerra',odds:25,units:{galeon:1}}},
   {id:'angosto',type:'Escolta naval',ship:true,name:'Mar Angosto',region:'Mares',x:432,y:729,art:8,
    title:'Las voces de la niebla',
    intro:'Los remeros oyen a sus familiares llamarlos desde la niebla. Impide que salten al agua y guía la nave entre las rocas donde aguardan las sirenas.',
-   beasts:['Sirenas','Los Profundos','Hipocampo'],prize:{name:'Carga de contrabando',note:'+50 % de oro',tale:'una carga de contrabando',odds:25,gold:50}},
+   beasts:['Sirenas','Los Profundos','Cancer aculeatus','Hipocampo'],prize:{name:'Carga de contrabando',note:'+50 % de oro',tale:'una carga de contrabando',odds:35,gold:50}},
   {id:'verano',type:'Búsqueda de tesoro',ship:true,name:'Mar del Verano',region:'Mares',x:570,y:868,art:8,
    title:'El arrecife de los espejos',
    intro:'El reflejo de una isla aparece donde ayer solo había mar. Sigue a las sirenas entre los corales y encuentra el cofre del mercader antes de que cambie la corriente.',
-   beasts:['Sirenas','Los Profundos','Tortuga gigante'],prize:{name:'Cofre de perlas',note:'+50 % de oro',tale:'un cofre de perlas',odds:25,gold:50}}
+   beasts:['Sirenas','Los Profundos','Cancer aculeatus','Tortuga gigante'],prize:{name:'Cofre de perlas',note:'+50 % de oro',tale:'un cofre de perlas',odds:35,gold:50}}
 ];
 const missionById = id => missions.find(m=>m.id===id);
 const missionPoint = m => ({chart:'atlas',x:m.x,y:m.y});
 // Probabilidad de cada bestia en nivel normal. Los demás niveles usan el multiplicador de la dificultad.
 const beastOdds = {'Hijo del Bosque':14,'Hombre atigrado':14,'Jinete de unicornio':14,'Jinete de lagarto león':12,'Sátiro guerrero':18,'Orco':16,'Sirenas':15,'Los Profundos':15,'Centauro':14,'Ciervo gigante':12,'Lobo huargo':10,
-  'Dientes de sable':9,'Minotauro':16,'Gigante norteño':5,'Mamut':4,'Basilisco':8,'Basilisco de arena':5,
+  'Elefantauro':12,'Ogro':14,'Zorgon':14,'Kenku':16,'Cancer aculeatus':16,
+  'Dientes de sable':9,'Minotauro':16,'Gigante norteño':10,'Mamut':8,'Basilisco':8,'Basilisco de arena':5,'Escorpión gigante':6,
   'Cocatriz valyria':8,'Kirin valyrio':24,'Drake valyrio':4,'Hipocampo':10,'Calamar ancla':6,'Tortuga gigante':5};
 // Grifos y dragones tienen su propia escala, de fácil a mortal.
 const rareOdds = {facil:.4,media:.9,normal:1.5,dificil:8.25,mortal:15};
@@ -5116,8 +5217,11 @@ function recruitAmount(difficulty,luck){
 const isKingdom = m => m.region==='Poniente' && m.id!=='muro' && !m.wild;
 const zoneBeasts = m => settings.zones?.[m.id]?.beasts || (isKingdom(m) ? [...new Set([...m.beasts,...recruits])] : m.beasts);
 // Un destino con menos de 4 criaturas lo compensa: por cada una que falta, más oro y más probabilidad de su material.
-const thinRules={full:4,gold:10,material:10,...settings.thin};
-const thinOf = m => missions.includes(m) ? Math.max(0,thinRules.full-zoneBeasts(m).length) : 0;
+// Los viajes por mar fuera de los reinos cuentan hasta 5 criaturas y pagan más por cada una que falta.
+const thinRules={full:4,gold:10,material:10,seaFull:5,seaGold:15,...settings.thin};
+const farSea = m => !!m.ship && !isKingdom(m);
+const thinOf = m => missions.includes(m) ? Math.max(0,(farSea(m)?thinRules.seaFull:thinRules.full)-zoneBeasts(m).length) : 0;
+const thinGold = m => thinOf(m)*(farSea(m)?thinRules.seaGold:thinRules.gold);
 const materialChance = m => Math.min(100,materialOdds+thinRules.material*thinOf(m));
 // Las expediciones dan un 50 % más de probabilidad de bestias que en la tabla base.
 const lootRate = 1.5;
@@ -5180,7 +5284,9 @@ const shopGroups = (() => {
 const shopItems = [...Object.values(shopGroups).flatMap(group => group.items),
   {id:'mistico-shop-food',rarity:'mistico',icon:'shop-food',name:'Comida de bestia mitológica',effect:'Tu bestia gana +100 % de experiencia en su próxima expedición.',gold:30000,priceType:'Fijo',disabled:true,retired:true},
   // No entra en las ofertas del día: se vende siempre en la ficha del Wyrm.
-  {id:'mistico-shop-oath',rarity:'mistico',icon:'heart',name:'Juramento del cazador',effect:'Si vencen al Wyrm y no te toca su corazón, consigues uno. Solo se gasta si hizo falta.',gold:50000,priceType:'En la ficha del Wyrm',exclusive:true}];
+  {id:'mistico-shop-oath',rarity:'mistico',icon:'heart',name:'Juramento del cazador',effect:'Si vencen al Wyrm y no te toca su corazón, consigues uno. Solo se gasta si hizo falta.',gold:50000,priceType:'En la ficha del Wyrm',exclusive:true},
+  {id:'comun-shop-goat',rarity:'comun',icon:'shop-goat',name:'Semental cabrío sano',effect:'Ofrenda para el ritual de Moraathis. Se piden tres.',gold:1500,priceType:'En la ficha de Moraathis',exclusive:true}];
+const riteRules={goat:'comun-shop-goat',goats:3,who:60,ask:500};
 const shopItem = id => shopItems.find(item => item.id === id);
 
 // Herrero valyrio: tres tiers de acero y lo que se hace con cada uno. «makes» va al inventario de la casa.
@@ -5383,7 +5489,9 @@ function marketOrder(rows,input) {
     ensurePlayer(item && !item.disabled && (item.exclusive || offers.includes(item.id)),'Ese objeto no está en venta.');
     ensurePlayer(item.exclusive || !bought.includes(item.id),'Ya compraste este objeto. Espera a que vuelva a salir.');
   }
-  const price=buying ? item.gold : cost;
+  // La ofrenda de Moraathis se compra por unidades. Lo demás, de uno en uno.
+  const count=buying && item.id===riteRules.goat && Number.isInteger(input.count) && input.count>=1 && input.count<=riteRules.goats ? input.count : 1;
+  const price=buying ? item.gold*count : cost;
   ensurePlayer(price===input.price && Number.isSafeInteger(price),'El precio ha cambiado. Recarga la página para ver el nuevo valor.');
   // Se trabaja sobre copias. Sin saldo suficiente no se escribe ninguna bolsa.
   ensurePlayer(mates[0].bag.gold>=price,'Tu héroe no tiene suficiente oro.');
@@ -5392,7 +5500,7 @@ function marketOrder(rows,input) {
   const game=changes[0].game;
   if(buying) {
     const shelf=game.bag.items;
-    game.bag.items={...shelf,[item.id]:(shelf[item.id]||0)+1};
+    game.bag.items={...shelf,[item.id]:(shelf[item.id]||0)+count};
     if(!item.exclusive)game.market={day,round,offers,bought:[...bought,item.id]};
   } else {
     game.market={day,round:round+1,offers:drawOffers(personalRoll,offers),bought:[]};
@@ -5435,21 +5543,21 @@ const armyUnits={
 const horseRoom=(kit,fx)=>armyUnits.ships.reduce((sum,unit)=>sum+(kit.ships?.[unit.id]||0)*unit.horses,fx?.ship?armyUnits.ships[0].horses:0);
 const flyingBeasts=['Grifo','Dragón valyrio','Dragón de hielo'];
 // Reclutables: cuántos humanos vale una unidad en cada tier. La experiencia se cuenta por unidad.
-const recruitTiers={'Orco':[8,13,18],'Minotauro':[10,15,20],'Gigante norteño':[15,20,30],
-  'Hijo del Bosque':[3,5,7],'Sátiro guerrero':[5,8,12],'Hombre atigrado':[7,11,16],
+const recruitTiers={'Orco':[8,13,18],'Minotauro':[10,15,20],'Zorgon':[10,15,20],'Ogro':[11,16,22],'Elefantauro':[13,18,25],'Gigante norteño':[15,20,30],
+  'Hijo del Bosque':[3,5,7],'Sátiro guerrero':[5,8,12],'Kenku':[5,8,12],'Hombre atigrado':[8,12,17],
   'Jinete de unicornio':[4,6,9],'Centauro':[6,9,13],'Jinete de lagarto león':[8,12,17],
-  'Sirenas':[5,8,12],'Los Profundos':[6,9,13]};
-const recruitKinds={'Infantería':['Orco','Minotauro','Gigante norteño'],'Arqueros':['Hijo del Bosque','Sátiro guerrero','Hombre atigrado'],'Caballería':['Jinete de unicornio','Centauro','Jinete de lagarto león'],'Mar':['Sirenas','Los Profundos']};
+  'Sirenas':[5,8,12],'Los Profundos':[6,9,13],'Cancer aculeatus':[7,10,15]};
+const recruitKinds={'Infantería':['Orco','Minotauro','Zorgon','Ogro','Elefantauro','Gigante norteño'],'Arqueros':['Hijo del Bosque','Sátiro guerrero','Kenku','Hombre atigrado'],'Caballería':['Jinete de unicornio','Centauro','Jinete de lagarto león'],'Mar':['Sirenas','Los Profundos','Cancer aculeatus']};
 const recruitKind=species=>Object.keys(recruitKinds).find(kind=>recruitKinds[kind].includes(species));
 // Cuántos viven en una aldea y cuántos de ellos aceptan alistarse.
 const villageRecruits={'Sátiro guerrero':[30,10],'Centauro':[20,8],'Sirenas':[30,10],'Los Profundos':[20,8]};
 // En misiones de barco las criaturas de mar valen el doble.
-const seaRecruits=new Set(['Sirenas','Los Profundos']);
+const seaRecruits=new Set(['Sirenas','Los Profundos','Cancer aculeatus']);
 const recruitWorth=(species,tier,ship)=>recruitTiers[species][tier-1]*(ship && seaRecruits.has(species)?2:1);
 const recruitRules={battle:3,boss:3,tier2:50,tier3:100,cap:100,limit:300,...settings.recruits};
 const recruitTier=xp=>xp>=recruitRules.tier3?3:xp>=recruitRules.tier2?2:1;
 const isRecruit=species=>Object.hasOwn(recruitTiers,species);
-const recruitWords={'Hijo del Bosque':['hijo del Bosque','hijos del Bosque'],'Hombre atigrado':['hombre atigrado','hombres atigrados'],'Jinete de unicornio':['jinete de unicornio','jinetes de unicornio'],'Jinete de lagarto león':['jinete de lagarto león','jinetes de lagarto león'],'Sirenas':['sirena','sirenas'],'Los Profundos':['profundo','Profundos']};
+const recruitWords={'Hijo del Bosque':['hijo del Bosque','hijos del Bosque'],'Hombre atigrado':['hombre atigrado','hombres atigrados'],'Jinete de unicornio':['jinete de unicornio','jinetes de unicornio'],'Jinete de lagarto león':['jinete de lagarto león','jinetes de lagarto león'],'Sirenas':['sirena','sirenas'],'Los Profundos':['profundo','Profundos'],'Zorgon':['zorgon','zorgones'],'Kenku':['kenku','kenkus'],'Cancer aculeatus':['cangrejo','cangrejos']};
 const recruitWord=(species,n)=>recruitWords[species]?.[n===1?0:1] ?? (n===1?species.toLowerCase():species.toLowerCase().split(' ').map(word=>word+'s').join(' '));
 const recruitNames=Object.keys(recruitTiers);
 // Bestias con niveles: tramo de cada tier, experiencia por nivel [inicial, aumento, tope] y días de espera por nivel.
@@ -5468,6 +5576,9 @@ const beastKinds={
   // El basilisco de Dorne pega más que los demás.
   arena:{name:'Bestia del desierto',species:['Basilisco de arena'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
     tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[35,70],battle:25,boss:200},
+  // El escorpión sí deja que lo monten.
+  escorpion:{name:'Montura del desierto',species:['Escorpión gigante'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
+    tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>3*level,power:[35,70],battle:25,boss:200,ridden:true},
   carga:{name:'Animal de carga',species:['Ciervo gigante'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
     tiers:[[1,20],[21,40]],xp:[[10,2,50],[52,3,112]],days:[5,5],points:level=>2*level,power:[20,40],battle:25,boss:200,ridden:true},
   corredora:{name:'Montura rápida',species:['Cocatriz valyria'],stats:['Fuerza','Velocidad','Durabilidad','Tamaño'],
@@ -5589,7 +5700,7 @@ function itemFits(id,target,difficulty){
   if(kind==='shop-fire')return !!boss && !boss.fireproof;
   if(kind==='shop-heart')return !!boss?.hearts?.length;
   if(kind==='shop-oath')return !!boss?.relic;
-  if(kind==='shop-food')return false;
+  if(kind==='shop-food' || kind==='shop-goat')return false;
   if(kind==='shop-rations')return !boss && !target?.defense;
   if(kind==='shop-horn')return !!creatures.length && ['dificil','mortal'].includes(difficulty);
   if(kind==='shop-map')return target?.rare===steel.pseudo;
@@ -6239,7 +6350,7 @@ const staleMessage = 'Tu cuenta cambió en otra pestaña o dispositivo. Revisa l
 // Las invitaciones se leen desde la partida del creador y no reservan al invitado.
 const mapActions=['guard','unguard','savePlan','post','unpost','checkPost','saveRoute','dropRoute','fleetMode','spy','askTribute','answerTribute','dropTribute'];
 const bondActions=['askPact','answerPact','dropPact','askWedding','answerWedding','dropWedding','holdWedding'];
-const partyActions=['declareWar','warInvite','warAnswer','warMove','warSplit','warMerge','warLead','warBack','warYield','freeHostage','sack','repair','startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','turnRaid','quitRaid','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','dismissTroops','giveBeast','takeGift','dropGift','nameBeast','sellGear','ambush',
+const partyActions=['ritual','declareWar','warInvite','warAnswer','warMove','warSplit','warMerge','warLead','warBack','warYield','freeHostage','sack','repair','startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','turnRaid','quitRaid','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','dismissTroops','giveBeast','takeGift','dropGift','nameBeast','sellGear','ambush',
   'travel','travelBack','raven','readRavens','sendAid','recallAid','invade','joinInvasion','declineInvasion','leaveInvasion','launchInvasion','cancelInvasion','endWar','declareLosses',...bondActions,...mapActions];
 const raidLeader=raid=>raid?.leader||raid?.heroes?.[0];
 const raidHouse=(raid,id)=>raid?.houses?.[id] || (id===raidLeader(raid) && raid?.house) || findHero(id)?.house;
@@ -6352,6 +6463,23 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     const copy=edit(actor);
     ensurePlayer(takeFromHouse(rows,edit,actor.hero,'items',food.id,1),'La casa no tiene esa comida.');
     copy.game.stable=stable;
+    return [...edits.values()];
+  }
+  // El ritual de Moraathis: la página cobra la ofrenda y el staff responde en Discord.
+  if(action==='ritual'){
+    const who=cleanText(input.who,riteRules.who), ask=cleanText(input.ask,riteRules.ask);
+    ensurePlayer(!actor.game.captive,'Tu héroe es rehén. No puede hacer el ritual hasta que lo suelten.');
+    ensurePlayer(!actor.game.ritual || actor.game.ritual.answered,'Ya tienes un ritual esperando respuesta en Discord.');
+    ensurePlayer(who,'Escribe con quién quieres hablar.');
+    ensurePlayer(ask,'Escribe qué quieres decirle o preguntarle.');
+    const edits=new Map();
+    const edit=row=>{
+      if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});
+      return edits.get(row.id);
+    };
+    const copy=edit(actor);
+    ensurePlayer(takeFromHouse(rows,edit,actor.hero,'items',riteRules.goat,riteRules.goats)===riteRules.goats,'Faltan sementales cabríos. El ritual pide '+riteRules.goats+'.');
+    copy.game.ritual={id:crypto.randomUUID(),at:Date.now(),who,ask};
     return [...edits.values()];
   }
   if(action==='adoptBeast'){
@@ -7175,6 +7303,47 @@ const castles=[
 const ownGuards=castle=>castle?.minor?200+10*([...castle.id].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,7)%21):sackRules.guards;
 const keeperOf=castle=>castle.holder||castle.house;
 const castleById=id=>castles.find(c=>c.id===id)||null;
+// Un héroe creado en la página entra en la misma lista. La sede de una casa que no tenía a nadie deja de ser un castillo menor.
+function addHero(hero){
+  const at=heroes.findIndex(h=>h.id===hero.id);
+  if(at<0)heroes.push(hero);else if(heroes[at].extra)Object.assign(heroes[at],hero);
+  for(const castle of castles)if(castle.kind==='sede' && castle.house===hero.house && castle.minor){castle.wasMinor={holder:castle.holder};delete castle.minor;delete castle.holder;}
+  return findHero(hero.id);
+}
+function dropHero(id){
+  const at=heroes.findIndex(h=>h.id===id && h.extra);
+  if(at<0)return false;
+  const [{house}]=heroes.splice(at,1);
+  if(!heroes.some(h=>h.house===house))for(const castle of castles)if(castle.wasMinor && castle.house===house){castle.minor=true;if(castle.wasMinor.holder)castle.holder=castle.wasMinor.holder;delete castle.wasMinor;}
+  return true;
+}
+// La ficha que rellena quien crea al héroe. Las mismas reglas para la página y para el servidor.
+const sheetRules={points:78,low:8,high:18,age:18,classes:['Guerrero','Explorador','Pícaro','Bárbaro','Paladín','Monje'],limits:{name:50,epithet:60,gender:30,nation:60,home:80,office:80,strong:240,weak:240,skill:60,skillText:500,weapon:60,weaponText:300,armor:60,armorText:300,about:1600,fight:700}};
+function heroSheet(input){
+  const text=key=>cleanText(typeof input?.[key]==='string'?input[key]:'',sheetRules.limits[key]).replace(/\n+/g,['about','fight'].includes(key)?'\n':' ');
+  const name=text('name'), age=Number(input?.age), attrs={}, keys=['fuerza','destreza','constitucion','inteligencia','sabiduria','carisma'];
+  ensurePlayer(name.length>=3 && /\p{L}/u.test(name),'Escribe el nombre del héroe.');
+  ensurePlayer(raidHouses.includes(input?.house),'Elige una casa de la lista.');
+  ensurePlayer(sheetRules.classes.includes(input?.cls),'Elige una clase de la lista.');
+  ensurePlayer(Number.isInteger(age) && age>=sheetRules.age && age<=999,'La edad mínima de un héroe es '+sheetRules.age+' años.');
+  for(const key of keys){
+    const n=Number(input?.attrs?.[key]);
+    ensurePlayer(Number.isInteger(n) && n>=sheetRules.low && n<=sheetRules.high,'Cada atributo va de '+sheetRules.low+' a '+sheetRules.high+'.');
+    attrs[key]=n;
+  }
+  const total=keys.reduce((n,key)=>n+attrs[key],0);
+  ensurePlayer(total===sheetRules.points,'Los atributos deben sumar '+sheetRules.points+'. Ahora suman '+total+'.');
+  for(const [key,label] of [['strong','el punto fuerte'],['weak','la debilidad'],['skill','el nombre de la habilidad especial'],['skillText','qué hace la habilidad especial'],['about','la descripción']])
+    ensurePlayer(text(key),'Falta '+label+'.');
+  const sorted=[...keys].sort((a,b)=>attrs[b]-attrs[a]), lines=key=>text(key).split('\n').map(line=>line.trim()).filter(Boolean);
+  const slug=searchable(name).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,48)||'heroe';
+  return {id:slug,extra:true,name,epithet:text('epithet'),house:input.house,cls:input.cls,focus:'50% 12%',
+    info:[['Edad',age+' años'],['Género',text('gender')],['Casa',input.house],['Clase',input.cls],['Nacionalidad',text('nation')],['Residencia',text('home')],['Cargo',text('office')],['Bestias','Ninguna']].filter(([,value])=>value),
+    attrs,best:sorted[0],worst:sorted.at(-1),strong:text('strong'),weak:text('weak'),skill:[text('skill'),text('skillText')],about:lines('about'),
+    gear:[[text('weapon')||'Arma',text('weaponText')||'sin nombre propio.'],[text('armor')||'Armadura',text('armorText')||'sin nombre propio.']],
+    fight:lines('fight').length?lines('fight'):['Aún no se ha contado cómo pelea.']};
+}
+const searchable=text=>String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 // Sitios junto a los caminos donde caben un vigía o un campamento: x, y, castillo más cercano y camino.
 const waypoints=[
   [300,252,"ultimo-hogar","ultimo-hogar","invernalia"],[289,270,"ultimo-hogar","ultimo-hogar","invernalia"],[275,285,"invernalia","ultimo-hogar","invernalia"],[205,276,"bosquespeso","bosquespeso","invernalia"],[226,277,"invernalia","bosquespeso","invernalia"],
@@ -7263,7 +7432,7 @@ function speakerOf(house,rows){
   return (players.find(p=>p.hero===houseLeaders[house])||players.sort((a,b)=>(b.game?.xp||0)-(a.game?.xp||0) || a.hero.localeCompare(b.hero))[0])?.hero||null;
 }
 // Personajes creados como menores: aunque su ficha diga 18, no entran en bodas ni en seducción.
-const unwed=['celia-tully','ceryse-gardener','alice-hightower'], canCourt=id=>grownUp(id) && !unwed.includes(id);
+const unwed=['celia-tully','ceryse-gardener','alice-hightower'], courtReady=[], canCourt=id=>grownUp(id) && !unwed.includes(id) && (!findHero(id)?.extra || courtReady.includes(id));
 // Solo se casan los héroes de 18 años o más. Sin una edad clara en su ficha, no pueden.
 const grownUp=id=>(parseInt(findHero(id)?.info?.find(([name])=>name==='Edad')?.[1],10)||0)>=18;
 // Los vínculos salen de las cuentas y se recuerdan para calcular poder y tiempos.
@@ -8372,15 +8541,19 @@ function cleanPlan(plan){
 }
 // Sin IA, la defensa se guarda ordenada por frases.
 function plainPlan(layout,orders){
-  const points=cleanText(orders,planRules.orders).split(/\n+|(?<=[.;!?])\s+/).map(text=>text.replace(/^\s*(?:[-–—•*]+\s*|\d{1,2}[.)]\s+)/,'').replace(/;$/,'.').trim()).filter(text=>text.length>2).slice(0,planRules.points);
-  return {summary:'',points:points.map(text=>({place:'',text})),open:[]};
+  const tidy=text=>text.replace(/^\s*(?:[-–—•*]+\s*|\d{1,2}[.)]\s+)/,'').replace(/;$/,'.').trim();
+  const points=cleanText(orders,planRules.orders).split(/\n+/).map(tidy).flatMap(line=>{
+    const [,place,text]=line.match(/^([^:.\d]{2,60}):\s*(\S.*)$/)||[];
+    return place?[{place:place.trim(),text}]:line.split(/(?<=[.;!?])\s+/).map(part=>({place:'',text:tidy(part)}));
+  }).filter(p=>p.place || p.text.length>2).slice(0,planRules.points);
+  return {summary:'',points,open:[]};
 }
 // Cifras que no cuadran con lo que hay de verdad en el castillo.
 const troopWords=[['infanteria','units',/^(infanter|soldado|lancer|espadach)/],['arqueros','units',/^(arquer|ballester)/],['caballeria','units',/^(caballer|jinete)/],['catapulta','units',/^catapult/],['escorpion','units',/^escorpi/],['ariete','units',/^ariete/],
   ['trebuquete','units',/^trebu/],['barril','units',/^barril/],['galeon','units',/^gale[oó]n/],['destructor','units',/^destructor/],['barco','units',/^barco/],
-  ['Orco','recruits',/^orco/],['Minotauro','recruits',/^minotaur/],['Centauro','recruits',/^centaur/],['Sátiro guerrero','recruits',/^(s[aá]tir|faun)/],['Gigante norteño','recruits',/^gigante/],['Hijo del Bosque','recruits',/^hijos?$/],['Hombre atigrado','recruits',/^atigrad/],['Jinete de unicornio','recruits',/^unicorn/],['Jinete de lagarto león','recruits',/^lagart/],['Sirenas','recruits',/^sirena/],['Los Profundos','recruits',/^profundo/]];
+  ['Orco','recruits',/^orco/],['Minotauro','recruits',/^minotaur/],['Centauro','recruits',/^centaur/],['Sátiro guerrero','recruits',/^(s[aá]tir|faun)/],['Gigante norteño','recruits',/^gigante/],['Elefantauro','recruits',/^elefantaur/],['Zorgon','recruits',/^zorgon/],['Ogro','recruits',/^ogros?$/],['Kenku','recruits',/^kenku/],['Cancer aculeatus','recruits',/^(cangrej|cancer)/],['Hijo del Bosque','recruits',/^hijos?$/],['Hombre atigrado','recruits',/^atigrad/],['Jinete de unicornio','recruits',/^unicorn/],['Jinete de lagarto león','recruits',/^lagart/],['Sirenas','recruits',/^sirena/],['Los Profundos','recruits',/^profundo/]];
 function planWarnings(plan,garrison){
-  const said={}, text=(plan?.points||[]).map(p=>p.place+': '+p.text).join('\n').toLowerCase().replace(/jinetes? de (unicorn|lagart)/g,'$1').replace(/hombres? atigrad/g,'atigrad');
+  const said={}, text=(plan?.points||[]).map(p=>p.place+': '+p.text).join('\n').toLowerCase().replace(/jinetes? de (unicorn|lagart)/g,'$1').replace(/hombres? atigrad/g,'atigrad').replace(/hombres? cuervos?/g,'kenku').replace(/hombres? lagartos?/g,'zorgon').replace(/escorpi[oó]n(?:es)? gigantes?/g,'monturas');
   for(const [,digits,mil,word] of text.matchAll(/(\d[\d.,]*)\s*(mil\b)?\s*(?:de\s+|los\s+|las\s+)*(\p{L}+)/gu)){
     const kind=troopWords.find(([, ,test])=>test.test(word));
     if(kind)said[kind[0]]=(said[kind[0]]||0)+Number(digits.replace(/\D/g,''))*(mil?1000:1);
@@ -9365,7 +9538,7 @@ const sackVerbs={
 };
 // El castillo por dentro. Lo que hay en cada edificio no se sabe hasta averiguarlo.
 const sackKinds={
-  muralla:{name:'La muralla',weight:.28,find:/murall|puerta|rastrillo|foso|poterna|torres?\b|almena|adarve/i,harm:['murallas','torres']},
+  muralla:{name:'La muralla',weight:.28,find:/murall|puerta|port[oó]n|entrada|rastrillo|foso|poterna|puente|t[uú]nel|pasadizo|torres?(?!\s+del?\s+homenaje|[a-záéíóúüñ])|almena|adarve/i,harm:['murallas','torres']},
   patio:{name:'El patio',weight:.22,find:/patio|plaza|explanada/i},
   torreon:{name:'El torreón',weight:.1,find:/torre[oó]n|homenaje|sal[oó]n|escalera|pasillo|vest[ií]bulo/i},
   barracones:{name:'Los barracones',weight:.2,find:/barrac|cuartel|dormitorio/i},
@@ -9402,6 +9575,9 @@ function coffersOf(rows,castle,now=Date.now()){
   const last=rows.map(p=>p.game?.coffers?.[castle]).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
   return last?Math.min(sackRules.treasury,Math.floor(last.left+sackRules.income*(now-last.at)/dayMs)):sackRules.treasury;
 }
+// Cuánta gente nombra una línea de la defensa. «2 mil» son 2,000, y «cada 2 horas» o «a 30 metros» no es gente.
+const menIn=text=>[...String(text).matchAll(/(\d[\d.,]*)\s*(mil(?!\p{L}))?\s*(?:(horas?|h|minutos?|min|d[ií]as?|noches?|metros?|m|pasos?|turnos?|veces|rondas?)(?!\p{L}))?/giu)]
+  .map(([,digits,mil,other])=>other?0:Number(digits.replace(/\D/g,''))*(mil?1000:1)).filter(n=>n>0 && n<1e6).reduce((a,b)=>a+b,0);
 // Reparte la guarnición real: primero lo que dice la defensa escrita y el resto por peso.
 function sackLayout(rows,castle){
   const groups=rows.flatMap(p=>p.hero?(p.game.moves||[]).filter(m=>m.status==='there' && ((m.kind==='guard' && m.castle===castle) || (m.kind==='aid' && m.house===castleById(castle).house && castleOfHouse(m.house)?.id===castle))).map(move=>({row:p,move})):[]);
@@ -9411,7 +9587,7 @@ function sackLayout(rows,castle){
   for(const point of planOf(rows,castle)?.points||[]){
     const spot=Object.keys(sackKinds).find(kind=>sackKinds[kind].find.test(point.place||''))||Object.keys(sackKinds).find(kind=>sackKinds[kind].find.test(point.text));
     if(!spot)continue;
-    const asked=(point.text.match(/\d[\d.,]*/g)||[]).map(n=>Number(n.replace(/\D/g,''))).filter(n=>n>0 && n<1e6).reduce((a,b)=>a+b,0), here=Math.min(left,asked);
+    const asked=menIn(point.text), here=Math.min(left,asked);
     rooms[spot].men+=here;rooms[spot].note=point.text.slice(0,200);left-=here;
   }
   const rest=left;
@@ -9942,8 +10118,8 @@ const warRules={price:25000,choose:12,crew:6,helpers:8,away:.5,local:.25,idle:10
 const warSteps=[1.25,1.5,1.75,2,2.25,3,4,5,7,10];
 const warForce=(mine,theirs)=>theirs<=0?10:mine<=0?-10:mine>=theirs?warSteps.filter(n=>mine/theirs>=n).length:-warSteps.filter(n=>theirs/mine>=n).length;
 const warFronts={
-  puerta:{name:'La puerta',text:'Los arietes valen el doble aquí.',sky:'estructura',find:/puerta|rastrillo|foso|poterna|puente/i},
-  muralla:{name:'La muralla',text:'Las catapultas y los trebuquetes pegan más fuerte.',sky:'estructura',find:/mural|almena|torres?\b|adarve/i},
+  puerta:{name:'La puerta',text:'Los arietes valen el doble aquí.',sky:'estructura',find:/puerta|port[oó]n|entrada|rastrillo|foso|poterna|puente|t[uú]nel|pasadizo/i},
+  muralla:{name:'La muralla',text:'Las catapultas y los trebuquetes pegan más fuerte.',sky:'estructura',find:/mural|almena|torres?(?!\s+del?\s+homenaje|[a-záéíóúüñ])|adarve/i},
   mar:{name:'El mar',text:'Solo cuentan los barcos. Quien lo gana desembarca.',sky:'naval'},
   cielo:{name:'El cielo',text:'Solo cuentan las bestias que vuelan. Quien lo domina ayuda a todos.',sky:'vuelo'},
   retaguardia:{name:'La retaguardia',text:'Llegan refuerzos por la espalda. Si nadie los frena, hacen mucho daño.',sky:'tierra'},
@@ -10735,12 +10911,12 @@ function warView(rows,c,hero,boss=false,now=Date.now()){
     columns:rows.flatMap(p=>p.hero && warSide(c,p.hero) && sees(warSide(c,p.hero))?frontMoves(p,c).map((m,_,list)=>({id:m.id,...(m.status!=='back' && list.filter(x=>x.status!=='back').length>1?{squad:m.squad||1}:{}),hero:p.hero,side:m.side,status:m.status,from:m.from,castle:m.castle,arrive:m.arrive,home:m.home||null,person:!!m.person,load:loadList(m,p),mine:p.hero===hero,busy:m.status==='there' && !!c.battles[m.castle]})):[]),
     battles:Object.values(c.battles).map(battle),past:c.past||[],sources,invited:lead || boss?c.invited.filter(i=>boss || i.side===side).map(i=>i.hero):[],log:c.log.slice(-60),...(boss?{notes:c.notes,extra:c.extra,sent:(c.sent||[]).filter(e=>now<e.until)}:{})};
 }
-return { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
+return { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, addHero, dropHero, heroSheet, sheetRules, riteRules, thinGold, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
+const { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, addHero, dropHero, heroSheet, sheetRules, riteRules, thinGold, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={
@@ -11503,7 +11679,7 @@ const accountService = (() => {
     try {
       if (soloLocal) return await local(input);
       const res = await fetch('/api/cuenta',{method:'POST',credentials:'same-origin',cache:'no-store',
-        headers:{'Content-Type':'application/json','X-Expediciones':'1'},body:JSON.stringify({...input,realm:realmData.revision}),signal:AbortSignal.timeout(20000)});
+        headers:{'Content-Type':'application/json','X-Expediciones':'1'},body:JSON.stringify({...input,realm:realmData.revision,gallery:galleryV}),signal:AbortSignal.timeout(20000)});
       if(!res.headers.get('Content-Type')?.includes('application/json')) throw new PlayerError('No se pudo acceder a las cuentas. Recarga la página para continuar.');
       const data=await res.json();
       if(!res.ok || data.error) throw new PlayerError(data.error || 'No se pudo completar la acción.');
@@ -11572,6 +11748,7 @@ const sections = {
   choose: ['Elige a tu héroe','helm'],
   claim: ['Confirma tu héroe','helm'],
   profile: ['Mi cuenta','user-crest'],
+  makehero: ['Crear héroe','helm'],
   fame: ['Reputación','royal-banner'],
   housesRep: ['Reputación por casa','royal-banner'],
   petitions: ['Misión de reputación','scroll'],
@@ -12747,12 +12924,13 @@ function missionAction() {
   else if(paused)get('#prepare').textContent=fromActive?'Bajo control del staff':'Salidas en pausa';
   get('#mission-back').textContent=fromActive?'Volver a incursiones activas':'Volver al mapa';
 }
-const jungle = 9, scenePosition = art => art===jungle ? scenePosition(8) : [.8,50,99.2][art%3]+'% '+[.7,49.75,99.1][Math.floor(art/3)]+'%';
-function setScene(label,art,offset=[39,42,46,48,42,37,34,43,43,43][art]) {
+const jungle = 9, cursed = 10, scenePosition = art => art===jungle ? scenePosition(8) : art===cursed ? scenePosition(3) : [.8,50,99.2][art%3]+'% '+[.7,49.75,99.1][Math.floor(art/3)]+'%';
+function setScene(label,art,offset=[39,42,46,48,42,37,34,43,43,43,48][art]) {
   get('#mission-region').textContent=label;
   const picture=get('.land-paint');
   picture.style.backgroundPosition=scenePosition(art);
   picture.style.setProperty('--offset',offset+'%');
+  picture.style.filter=art===cursed?'grayscale(.88) brightness(.72) contrast(1.12)':'';
   picture.style.scale=art===jungle?'1.75':'';picture.style.transformOrigin=art===jungle?'0 '+(offset-16)+'%':'';
 }
 const materialName = m => m.rare+(m.amount ? ', de '+m.amount.join(' a ')+(m.rare===steel.pseudo?' lingotes':'') : '');
@@ -12784,8 +12962,49 @@ function openMission(m,active=false) {
   if (m.prize) list.lastElementChild.classList.add('loot-prize');
   if (m.prize) list.lastElementChild.querySelector('span').append(textNode('small',m.prize.note));
   if(m.id==='valyria') list.lastElementChild.querySelector('span').append(textNode('small','Solo en Valyria'));
+  get('#rite-news').textContent='';
+  renderRite();
   missionAction();
   showView('mission');
+}
+// El ritual: se compra la ofrenda, se escribe con quién se quiere hablar y el staff responde en Discord.
+const riteText=(rite,hero)=>['🕯️ **Ritual en Moraathis**','**Héroe:** '+hero.name+' (Casa '+hero.house+')','**Quiere hablar con:** '+rite.who,'**Le dice o le pregunta:** '+rite.ask,'**Ofrenda:** tres sementales cabríos sanos, ya cobrados en la página'].join('\n');
+let riteDraft={who:'',ask:''};
+function renderRite(){
+  const on=selectedMission?.id==='moraathis' && !fromActive && !staff;
+  get('#mission-rite').hidden=!on;
+  if(!on)return;
+  const body=get('#rite-body'), hero=findHero(player?.hero), rite=player?.game.ritual;
+  if(!hero)return body.replaceChildren(textNode('p','Entra con tu héroe para hacer el ritual.'));
+  if(rite && !rite.answered){
+    const news=get('#rite-news');
+    return body.replaceChildren(textNode('p','Quieres hablar con '+rite.who+'. Ofrenda entregada: '+dates.format(rite.at)),
+      textNode('p','Copia el texto y pégalo en Discord. El staff te responde allí.'),
+      smallButton('Copiar para Discord',()=>copyText(riteText(rite,hero)).then(done=>{news.textContent=done?'Copiado. Pégalo en Discord.':'No se pudo copiar.';}),false));
+  }
+  const goat=shopItem(riteRules.goat), mine=Math.min(riteRules.goats,(stock?.items?.[goat.id]||0)), lack=riteRules.goats-mine, price=goat.gold*lack;
+  const parts=[...(rite?[textNode('p','Tu último ritual, con '+rite.who+', ya tuvo respuesta en Discord. Puedes hacer otro.')]:[]),
+    textNode('p','La ofrenda son '+riteRules.goats+' sementales cabríos sanos. Tu casa tiene '+mine+'.')];
+  if(lack){
+    const buy=smallButton('Comprar '+(lack===1?'el que falta':'los '+lack+' que faltan')+' · '+toGold(price),async()=>{
+      if(await playAction('buyItem',{day:market.day,round:market.round,item:goat.id,count:lack,price}))get('#rite-news').textContent='Ya tienes la ofrenda.';
+      renderRite();
+    },false);
+    buy.disabled=(stock?.gold||0)<price;
+    parts.push(buy,...(buy.disabled?[textNode('small','Te faltan '+toGold(price-(stock?.gold||0))+'.','rite-lack')]:[]));
+  }
+  const who=document.createElement('input'), ask=document.createElement('textarea');
+  Object.assign(who,{type:'text',maxLength:riteRules.who,placeholder:'Nombre del difunto',value:riteDraft.who});
+  Object.assign(ask,{rows:3,maxLength:riteRules.ask,placeholder:'Lo que tu héroe dice ante el altar',value:riteDraft.ask});
+  who.addEventListener('input',()=>{riteDraft.who=who.value;});ask.addEventListener('input',()=>{riteDraft.ask=ask.value;});
+  const field=(label,input)=>{const box=textNode('label','','make-field');box.append(textNode('span',label),input);return box;};
+  const go=textNode('button','Entregar la ofrenda y hacer el ritual','action secondary');
+  go.type='button';go.disabled=!!lack;
+  go.addEventListener('click',async()=>{
+    if(await playAction('ritual',{who:who.value,ask:ask.value})){riteDraft={who:'',ask:''};get('#rite-news').textContent='La ofrenda está hecha.';}
+    renderRite();
+  });
+  body.replaceChildren(...parts,field('Con quién quieres hablar',who),field('Qué le dices o le preguntas',ask),go);
 }
 // Bestiario: zona, bestias de la zona y ficha. Las zonas parten de las bestias de cada misión.
 const bestiary = {
@@ -12852,8 +13071,32 @@ Object.assign(bestiary,{
     about:['Los guerreros de los ríos de Sothoryos crían lagartos león desde el huevo. Son bestias largas y acorazadas, con mandíbulas capaces de partir un remo. El jinete va atado a la silla porque el lagarto se mete en el agua sin avisar.'],
     traits:['Mandíbulas: derriban a un caballo de un mordisco.','Piel de placas: las flechas rebotan en su lomo.','Es la caballería mágica más fuerte.']}
 });
-for(const name of ['Hijo del Bosque','Hombre atigrado','Jinete de unicornio','Jinete de lagarto león'])
-  bestiary[name].facts.push(['Poder','Tier 1: '+recruitTiers[name][0]+' · Tier 2: '+recruitTiers[name][1]+' · Tier 3: '+recruitTiers[name][2]+'.']);
+Object.assign(bestiary,{
+  'Elefantauro':{title:'Elefantauro',epithet:'Elephantopus bellator / Coloso de marfil y hierro',tag:'Reclutable · infantería pesada',art:7,facts:[['Hábitat','Sabanas cálidas, estepas secas, cañones, ruinas imperiales y rutas de caravanas de Essos.'],['Clasificación','Reclutable para tu ejército. Infantería pesada, de choque y asedio.'],['Reclutamiento','Por contrato caro, raciones abundantes y respeto a su rango. No toleran que los traten como bestias de carga.']],
+    about:['Coloso de piel gris, gruesa y agrietada, con orejas anchas, colmillos curvos y una trompa musculosa que suele llevar un mazo de metal en la punta. Viste piezas de bronce, cuero y tela pesada.'],
+    traits:['Rompe líneas: abre brechas en los muros de escudos, tira empalizadas y sostiene puertas.','Trompa y colmillos: la trompa golpea como un mayal y los colmillos castigan a quien intenta rodearlo.','Avanza bajo las flechas sin perder el paso.']},
+  'Ogro':{title:'Ogro',epithet:'Orcus gigas / Bruto de los bosques',tag:'Reclutable · infantería',art:7,facts:[['Hábitat','Bosques cerrados, pantanos altos, colinas rocosas y fronteras salvajes de Essos.'],['Clasificación','Reclutable para tu ejército. Infantería de vanguardia.'],['Reclutamiento','Por plata, mucha carne y alcohol, o la promesa de saqueo. Necesita un mando firme.']],
+    about:['Enorme, pesado y desgarbado, de piel verdosa o gris, con la cabeza hundida entre los hombros y dientes irregulares. Lleva cuero rasgado, aros de metal y huesos colgados. Su arma es una maza hecha con un tronco.'],
+    traits:['Impacto: aplasta escudos y asusta a las tropas novatas con solo cargar.','Aguante: soporta golpes y marchas duras.','Es más lento y menos disciplinado que un elefantauro.']},
+  'Zorgon':{title:'Zorgon, hombre lagarto de fosa',epithet:'Saurus ferox / Cazador escamoso',tag:'Reclutable · infantería',art:6,facts:[['Hábitat','Ruinas costeras, islas rocosas, túneles de ceniza y fronteras malditas.'],['Clasificación','Reclutable para tu ejército. Infantería de asalto.'],['Reclutamiento','Por contrato duro, carne, botín y permiso para cazar. Si falta la paga o el combate, da problemas en el campamento.']],
+    about:['Reptil alto y macizo que camina encorvado. Tiene la piel rugosa de color plomo, musgo o pardo quemado, crestas de hueso en el cráneo y garras pesadas. Usa arneses de cuero, placas de hierro, redes y lanzas cortas.'],
+    traits:['Caza obsesiva: elige un objetivo y avanza hasta romperlo. Sirve para asaltos de frente y abordajes.','Resistencia: aguanta heridas que harían retroceder a un soldado.','Punto débil: si pierde el impulso, lo rodean con facilidad.']},
+  'Kenku':{title:'Kenku, el hombre cuervo',epithet:'Corvus sapiens / Cuervos de presa',tag:'Reclutable · arquero',art:3,facts:[['Hábitat','Bosques con niebla, acantilados, ruinas y muelles olvidados de Essos.'],['Clasificación','Reclutable para tu ejército. Arquero.'],['Reclutamiento','Por plata, botín o permiso para saquear. Quieren un mando claro y la paga a tiempo.']],
+    about:['Delgado y ágil, cubierto de plumas negras o violáceas, con cabeza y pico de cuervo y manos hábiles para el arco y la daga. Viste capas de musgo, cuero gastado y amuletos hechos con cráneos de aves.'],
+    traits:['Emboscada: explora por delante, se esconde en la niebla y dispara antes de que el enemigo cierre filas.','Imitación: repite voces, gritos y órdenes que oyó antes para confundir al rival.','No sirve para el choque largo: si la pelea se vuelve una carnicería, se marcha.']},
+  'Cancer aculeatus':{title:'Cancer aculeatus',epithet:'El cangrejo acorazado de los naufragios',tag:'Reclutable del mar',art:8,facts:[['Hábitat','Arrecifes oscuros, cuevas inundadas, fosas saladas y restos de naufragios.'],['Clasificación','Reclutable como tropa de choque costera.']],
+    about:['Crustáceo ancho y bajo que camina sobre dos patas. Su caparazón es rojo y púrpura, con púas de hueso, y tiene el vientre pálido. Sus brazos acaban en pinzas de sierra, a veces reforzadas con metal oxidado.'],
+    traits:['Caparazón: desvía cortes y flechas ligeras. Hay que buscarle las articulaciones o el vientre.','Pinzas: rompen lanzas y escudos y arrastran al enemigo al agua.','Emboscada: espera quieto entre rocas y restos de barcos.']},
+  'Escorpión gigante':{title:'Escorpión gigante de Dorne',epithet:'Scorpio eques / El aguijón de las arenas',tag:'Montura del desierto',art:4,facts:[['Hábitat','Las dunas y los desfiladeros de Dorne.'],['Clasificación','Tameable / Montura.']],
+    about:['Tan ancho como un carro y con el caparazón del color de la piedra roja. Los dornienses lo ensillan entre las placas del lomo y lo guían con una vara larga, siempre lejos del aguijón.'],
+    traits:['Pinzas y aguijón: sujeta con unas y remata con el otro.','Paso de arena: no se hunde en las dunas ni resbala en la roca.','Vale 35 de poder en tier 1 y 70 en tier 2, igual que el basilisco de arena, pero este sí se monta.']}
+});
+bestiary['Hijo del Bosque'].facts.push(['Reclutamiento','Por pacto, no por oro: piden que juren proteger sus árboles sagrados. Si se rompe el pacto, se van.']);
+bestiary['Hombre atigrado'].facts.push(['Reclutamiento','Por contrato duro, botín, carne fresca o territorio de caza. Quieren un mando que no les tenga miedo.']);
+bestiary['Jinete de unicornio'].facts.push(['Reclutamiento','Por pacto duro, botín y respeto a su libertad.']);
+bestiary['Jinete de lagarto león'].facts.push(['Reclutamiento','Por contrato caro, mucha carne y fosos reforzados en el campamento.']);
+for(const name of ['Hijo del Bosque','Hombre atigrado','Jinete de unicornio','Jinete de lagarto león','Elefantauro','Ogro','Zorgon','Kenku','Cancer aculeatus'])
+  bestiary[name].facts.push(['Poder','Tier 1: '+recruitTiers[name][0]+' · Tier 2: '+recruitTiers[name][1]+' · Tier 3: '+recruitTiers[name][2]+(seaRecruits.has(name)?'. El doble en barco':'')+'.']);
 for(const [name,extra] of Object.entries({
   'Sirenas':'Pueden unirse a tu ejército, de 1 a 5 cada vez y hasta 7 en Mortal. En misiones de barco valen el doble.',
   'Los Profundos':'Pueden unirse a tu ejército, de 1 a 5 cada vez y hasta 7 en Mortal. En misiones de barco valen el doble.'})){
@@ -13166,7 +13409,7 @@ function updateTableHint() {
   get('#swipe-levels').hidden=rewardsWrap.scrollWidth<=rewardsWrap.clientWidth+1;
 }
 new ResizeObserver(updateTableHint).observe(rewardsWrap);
-const thinText=m=>'+'+thinRules.gold*thinOf(m)+' % de oro'+(m.rare?' y más '+m.rare.toLowerCase():'')+' por tener pocas criaturas';
+const thinText=m=>'+'+thinGold(m)+' % de oro'+(m.rare?' y más '+m.rare.toLowerCase():'')+' por tener pocas criaturas';
 function showQuest(quest) {
   openQuest=quest;
   const boss=!!quest.life;
@@ -13679,8 +13922,11 @@ function showHero(hero) {
     return row;
   }));
   const pet=Object.keys(beastArt).find(name=>beastArt[name].hero===hero.id);
-  get('#hero-beast').hidden=!pet;
-  get('#hero-beast').replaceChildren(...(pet?[beastPortrait(pet),textNode('figcaption',pet)]:[]));
+  const rides=Object.entries(photos).filter(([key])=>key.startsWith('beast:'+hero.id+':')), drawn=pet && !rides.some(([,photo])=>photo.name===pet);
+  get('#hero-beast').hidden=!drawn && !rides.length;
+  get('#hero-beast').replaceChildren(...(drawn?[beastPortrait(pet),textNode('figcaption',pet)]:[]),
+    ...rides.flatMap(([key,photo])=>[photoImage(photo,photo.name),textNode('figcaption',photo.name),...(heroPass && player?.hero!==hero.id?[dropPhotoButton(key)]:[])]));
+  renderHeroTools(hero);
   for (const [id, label, key, text] of [['#hero-best', 'Punto fuerte inicial', hero.best, hero.strong], ['#hero-worst', 'Debilidad inicial', hero.worst, hero.weak]]) {
     const name = document.createElement('b');
     name.textContent = label + ' · ' + attributes[key] + '. ';
@@ -14175,7 +14421,9 @@ function renderStable(){
     const head=document.createElement('div');
     head.className='beast-head';
     head.append(textNode('strong',view.name),textNode('span',view.species===view.kind.name?view.species:view.species+' · '+view.kind.name));
-    if(view.signature?beastArt[view.name]:beastArt[view.species])card.append(beastPortrait(view.signature?view.name:view.species));
+    const photoKey='beast:'+player.hero+':'+view.id;
+    if(photos[photoKey])card.append(photoImage(photos[photoKey],view.name));
+    else if(view.signature?beastArt[view.name]:beastArt[view.species])card.append(beastPortrait(view.signature?view.name:view.species));
     card.append(head,textNode('p','Nivel '+view.level+' · Tier '+view.tier+' · '+signedPower(view.power)+' de poder'+(view.kind.sea?view.kind.onlySea?' · ×2 y solo en misiones de barco':' · ×2 en misiones de barco':''),'beast-level'));
     if(!view.top){
       card.append(xpBar(view.xp,view.cost),textNode('small',number.format(view.xp)+' / '+number.format(view.cost)+' XP para el nivel '+(view.level+1)+
@@ -14202,6 +14450,7 @@ function renderStable(){
       meal.append(dish,smallButton('Dar de comer',()=>stableAction('feedBeast',{beast:view.id,item:dish.value}),false));
       card.append(meal,textNode('small','Cuenta en su próxima expedición. Los jefes, saqueos y defensas no la gastan.','beast-next'));
     }else if(!view.top)card.append(textNode('small','Con la comida de la tienda gana más experiencia en su próxima expedición.','beast-next'));
+    if(view.kind.ridden && !soloLocal){const tools=textNode('div','','photo-tools');tools.append(...photoTools(photoKey,stableSay,renderStable));card.append(tools);}
     if(!view.signature && view.kind.ridden){
       if(view.name===view.species)card.append(nameBox(view.species,'Ponerle nombre',async name=>{if(await playAction('nameBeast',{beast:view.id,name}))stableSay('Tu montura ya se llama '+name+'.');renderStable();}));
       if(!beastTaken(player,view.id))card.append(giveBox(view.id,view.name,{beast:view.id}));
@@ -14296,7 +14545,7 @@ get('#power-guide').append(
   textNode('p','Héroe: '+heroPower.base+' en el nivel 1 y +'+heroPower.level+' por cada nivel. Cada pieza puesta, arma o armadura, le suma un porcentaje: calidad 1 a 5, '+gearBoost.quality.map(n=>'+'+n+' %').join(', ')+'; pseudo valyria +'+gearBoost['pseudo valyria']+' %, valyria +'+gearBoost.valyria+' % y suprema +'+gearBoost['suprema valyria']+' %. Todas las piezas se suman. La Armadura de las mareas da +50 %, y +100 % en barco. El Arma de hielo eterno da +50 %, y +100 % contra jefes. La reliquia Corazón del Wyrm da +'+relicRules.hero+' % al héroe y +'+relicRules.army+' % a su ejército.'),
   textNode('h4','Ejército, asedio y flota'),
   guideTable(['Unidad','Poder','Regla'],[...armyUnits.troops,...armyUnits.siege,...armyUnits.ships].map(unit=>[unit.name,number.format(unit.power),unit.note||(armyUnits.ships.includes(unit)?'Solo en misiones con barco. Cuenta 1 por héroe.':'')]),'Poder de las unidades'),
-  textNode('p','En Valyria, las Islas del Hierro, las Mil Islas, Skagos, Sothoryos y contra el Wyrm se desembarca: la caballería pelea a caballo si cabe en tus barcos ('+armyUnits.ships.map(unit=>unit.horses+' caballos en un '+unit.name.toLowerCase()).join(', ')+'). En mar abierto pelea a pie.'),
+  textNode('p','En Valyria, las Islas del Hierro, las Mil Islas, Skagos, Sothoryos, Moraathis y contra el Wyrm se desembarca: la caballería pelea a caballo si cabe en tus barcos ('+armyUnits.ships.map(unit=>unit.horses+' caballos en un '+unit.name.toLowerCase()).join(', ')+'). En mar abierto pelea a pie.'),
   textNode('p','Las tropas, el asedio y los barcos salen de tu inventario de UnbelievaBoat: la página comprueba que los tengas al salir y descuenta las pérdidas al volver. Si ganas, las bajas dependen de tu ventaja: con el mismo poder que el pedido pierdes de 0 a 50 %, con 125 % de 0 a 10 % y con 150 % o más, nada. Si pierdes se pierde el 30 % de las tropas y del asedio, y si tu héroe cae el 50 %. Los suministros se consumen siempre.','table-note'),
   textNode('h4','Tropas mágicas'),
   textNode('p','Son los reclutables. Cada jugador puede tener hasta '+recruitRules.limit+' en total, sumando todas las especies y contando las que mandó fuera. Si ganas más, las que no caben se marchan. Si compras más en Discord, esperan allí hasta que haya sitio.'),
@@ -14304,7 +14553,7 @@ get('#power-guide').append(
   textNode('p','Cuando te sale una especie reclutable llegan de 1 a 5. Si ganas en Mortal, todas las del lugar salen seguro, de 1 a '+recruitCounts.mortal.length+' de cada una. La probabilidad de que sean 3 o más es de '+Object.entries(recruitCounts).map(([key,list])=>number.format(list.slice(2).reduce((sum,n)=>sum+n,0))+' % en '+difficulties[key].name).join(', ')+'. En Normal cada expedición les da '+recruitRules.battle+' de experiencia; más difícil da más, y si pierden, la mitad. Pasan a tier 2 con '+recruitRules.tier2+' y a tier 3 con '+recruitRules.tier3+'. No mueren en las expediciones ni piden suministros. Se eligen al preparar la marcha, junto a los soldados, y puedes llevar todas las que tengas. En misiones de barco las sirenas y los Profundos valen el doble.','table-note'),
   textNode('h4','Monturas y bestias'),
   guideTable(['Bestia','T1','T2','T3','T4','T5','T6'],Object.values(beastKinds).map(kind=>[kind.species.filter(s=>s!=='Dragón valyrio'&&s!=='Dragón de hielo').join(', '),...[0,1,2,3,4,5].map(i=>kind.power[i]!=null?number.format(kind.power[i]):'')]),'Poder de las bestias por tier'),
-  textNode('p','Puedes llevar todas las bestias de tu establo que quieras a expediciones, jefes, saqueadores, ayudas e invasiones. Dragones, grifos, mamuts, drakes, ciervos gigantes, cocatrices, kirins, hipocampos y tortugas son monturas: solo salen si tu héroe va en persona. Las demás también pueden ir con un capitán. En misiones de barco, los hipocampos, las tortugas y los calamares ancla valen el doble. Suben de nivel solas con los días y con la experiencia de cada expedición, según la dificultad: los dragones, grifos y rompedoras ganan '+Object.entries(beastShare).map(([key,share])=>Math.round(50*share)+' en '+difficulties[key].name).join(', ')+'; las demás, la mitad. Si pierden, ganan la mitad de eso. La comida de la tienda no sube niveles: se la das antes de salir y tu bestia gana más experiencia en su próxima expedición (común +25 %, rara +50 %, épica +75 % y legendaria +100 %). El dueño reparte sus puntos.','table-note')
+  textNode('p','Puedes llevar todas las bestias de tu establo que quieras a expediciones, jefes, saqueadores, ayudas e invasiones. Dragones, grifos, mamuts, drakes, ciervos gigantes, cocatrices, kirins, hipocampos, tortugas y escorpiones gigantes son monturas: solo salen si tu héroe va en persona. Las demás también pueden ir con un capitán. En misiones de barco, los hipocampos, las tortugas y los calamares ancla valen el doble. Suben de nivel solas con los días y con la experiencia de cada expedición, según la dificultad: los dragones, grifos y rompedoras ganan '+Object.entries(beastShare).map(([key,share])=>Math.round(50*share)+' en '+difficulties[key].name).join(', ')+'; las demás, la mitad. Si pierden, ganan la mitad de eso. La comida de la tienda no sube niveles: se la das antes de salir y tu bestia gana más experiencia en su próxima expedición (común +25 %, rara +50 %, épica +75 % y legendaria +100 %). El dueño reparte sus puntos.','table-note')
 );
 
 
@@ -17837,7 +18086,241 @@ function accountError(text='') {
 function heroState(hero) {
   return hero.id===player?.hero ? 'Tu héroe' : taken.has(hero.id) ? 'Ocupado' : hero.disabled ? 'Reservado' : 'Disponible';
 }
+// ===== Fotos propias y héroes creados en la página =====
+// El servidor manda la galería solo cuando cambia. Las fotos se guardan allí y aquí solo se usa su dirección.
+let galleryV=0, photos={}, heroPass='', editingHero=null, draftPhoto=null, draftUrl='', dropArmed='';
+const firstImages=new Map(), photoRules={side:1200,bytes:300000};
+const noFace='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><radialGradient id="g" cx=".5" cy=".3" r=".8"><stop stop-color="#33465c"/><stop offset="1" stop-color="#0a111b"/></radialGradient></defs><path fill="url(#g)" d="M0 0h300v400H0z"/><g fill="#0b121c" stroke="#b1925c" stroke-width="3"><path d="M40 400c4-78 48-112 110-112s106 34 110 112"/><path d="M150 62c-46 0-70 34-70 82 0 60 26 108 70 128 44-20 70-68 70-128 0-48-24-82-70-82Z"/><path d="M98 160h42l10 14 10-14h42l-8 24h-32l-12 66-12-66h-32Z" fill="#05080d"/><path d="M150 40v46" stroke-width="8"/></g></svg>');
+function applyGallery(gallery){
+  if(!gallery || gallery.v===galleryV)return;
+  galleryV=gallery.v;photos=gallery.photos||{};
+  const listed=new Set(gallery.heroes.map(hero=>hero.id));
+  for(const hero of heroes.filter(hero=>hero.extra && !listed.has(hero.id)))dropHero(hero.id);
+  for(const hero of gallery.heroes)addHero({w:300,h:400,image:noFace,...hero});
+  for(const hero of heroes){
+    if(!firstImages.has(hero.id))firstImages.set(hero.id,{image:hero.image,w:hero.w,h:hero.h,focus:hero.focus});
+    const photo=photos['hero:'+hero.id];
+    Object.assign(hero,photo?{image:photo.url,w:photo.w,h:photo.h,focus:'50% 12%'}:firstImages.get(hero.id));
+  }
+  for(const button of document.querySelectorAll('[data-house]')){
+    const n=heroes.filter(hero=>hero.house===button.dataset.house).length, label=button.querySelector('span');
+    let small=label.querySelector('small');
+    if(!n){small?.remove();continue;}
+    if(!small){small=document.createElement('small');label.append(' ',small);}
+    small.textContent=n===1?'1 héroe':n+' héroes';
+  }
+  if(!panel.open)return;
+  queueMicrotask(()=>{
+    if(!get('#hero').hidden){const hero=findHero(openHero?.id);if(hero)showHero(hero);}
+    else if(!get('#house').hidden)renderHouse();
+    else if(!get('#choose').hidden)renderRoster();
+  });
+}
+async function galleryCall(data){
+  if(soloLocal)throw new PlayerError('Esto solo funciona en la página publicada.');
+  let res, out=null;
+  try{
+    res=await fetch('/api/heroes',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-Expediciones':'1'},body:JSON.stringify(data),signal:AbortSignal.timeout(40000)});
+    out=await res.json();
+  }catch{throw new PlayerError('No se pudo contactar con el servidor. Revisa tu conexión y vuelve a intentarlo.');}
+  if(!res.ok || out.error){
+    if(out.locked){heroPass='';if(!get('#makehero').hidden)showMake();}
+    throw new PlayerError(out.error||'No se pudo completar. Inténtalo otra vez.');
+  }
+  applyGallery(out.gallery);
+  return out;
+}
+// Reduce la foto en el navegador antes de subirla. Así pesa poco y no lleva datos del teléfono.
+async function shrinkPhoto(file){
+  let picture;
+  try{picture=await createImageBitmap(file);}catch{throw new PlayerError('No se pudo abrir esa imagen. Prueba con una en JPG o PNG.');}
+  for(let side=photoRules.side;side>300;side*=.82){
+    const scale=Math.min(1,side/Math.max(picture.width,picture.height)), canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(picture.width*scale));canvas.height=Math.max(1,Math.round(picture.height*scale));
+    const brush=canvas.getContext('2d');
+    brush.fillStyle='#0b1220';brush.fillRect(0,0,canvas.width,canvas.height);brush.drawImage(picture,0,0,canvas.width,canvas.height);
+    for(const type of ['image/webp','image/jpeg']){
+      const blob=await new Promise(done=>canvas.toBlob(done,type,.84));
+      if(!blob || blob.type!==type || blob.size>photoRules.bytes)continue;
+      const url=await new Promise(done=>{const reader=new FileReader();reader.onload=()=>done(reader.result);reader.readAsDataURL(blob);});
+      return {data:url.slice(url.indexOf(',')+1),w:canvas.width,h:canvas.height,url};
+    }
+  }
+  throw new PlayerError('Esa imagen pesa demasiado. Prueba con otra.');
+}
+function photoButton(label,run,say){
+  const box=textNode('label',label,'mini-action secondary photo-pick'), input=document.createElement('input');
+  Object.assign(input,{type:'file',accept:'image/*'});
+  input.addEventListener('change',async()=>{
+    const file=input.files?.[0];
+    if(!file)return;
+    box.classList.add('is-busy');box.firstChild.data='Subiendo…';
+    try{await run(await shrinkPhoto(file));}
+    catch(e){say(e instanceof PlayerError?e.message:'No se pudo subir la foto. Inténtalo otra vez.');}
+    finally{input.value='';box.classList.remove('is-busy');box.firstChild.data=label;}
+  });
+  box.append(input);
+  return box;
+}
+const photoImage=(photo,name)=>{const image=document.createElement('img');image.src=photo.url;image.alt='Foto de '+name;image.width=photo.w;image.height=photo.h;image.className='beast-portrait'+(photo.w>photo.h?' is-wide':'');return image;};
+function photoTools(key,say,done){
+  const own=[photoButton(photos[key] || (key.startsWith('hero:') && findHero(key.slice(5))?.image!==noFace)?'Cambiar foto':'Subir foto',async photo=>{
+    await galleryCall({do:'foto',key,pass:heroPass,photo:{data:photo.data,w:photo.w,h:photo.h}});
+    done();say('Foto guardada.');
+  },say)];
+  if(photos[key])own.push(smallButton('Quitar foto',async()=>{
+    try{await galleryCall({do:'quitar',key,pass:heroPass});done();say('Foto quitada.');}catch(e){say(e.message);}
+  }));
+  return own;
+}
+const dropPhotoButton=key=>smallButton('Quitar esta foto',async()=>{try{await galleryCall({do:'quitar',key,pass:heroPass});}catch(e){accountError(e.message);}});
+function renderHeroTools(hero){
+  const own=player?.hero===hero.id, box=get('#hero-tools');
+  if(soloLocal || (!own && !heroPass))return box.replaceChildren();
+  const say=text=>{get('#hero-news').textContent=text;}, again=()=>showHero(findHero(hero.id));
+  box.replaceChildren(...photoTools('hero:'+hero.id,say,again));
+}
+// --- Formulario de héroe ---
+const makeSpec=[
+  ['name','Nombre','text','Nombre y apellido'],['epithet','Apodo','text','La Devota'],
+  ['house','Casa','house'],['cls','Clase','cls'],
+  ['age','Edad (mínimo '+sheetRules.age+')','age'],['gender','Género','text','Femenino'],
+  ['nation','Nacionalidad','text','Dominense'],['home','Residencia','text','La Torre Alta, en Antigua'],
+  ['office','Cargo','text','Dama de la Casa Hightower','wide'],
+  ['attrs','','attrs'],
+  ['strong','Punto fuerte','area','En qué destaca',2],['weak','Debilidad','area','Qué le cuesta',2],
+  ['skill','Nombre de la habilidad especial','text','Como en el sueño','wide'],['skillText','Qué hace la habilidad','area','Cuándo la usa y qué pasa',3],
+  ['weapon','Arma','text','Espada larga'],['weaponText','Cómo es el arma','text','Acero de castillo, con empuñadura de cuero'],
+  ['armor','Armadura','text','Cota de malla'],['armorText','Cómo es la armadura','text','Ligera, con el blasón de su casa'],
+  ['about','Descripción','area','Quién es, cómo es y qué quiere',5],['fight','Cómo pelea','area','Su manera de pelear',3],
+  ['photo','','photo']
+];
+const makeInputs={};
+const makeSay=(text,good=false)=>{const news=get('#make-news');news.textContent=good?text:'';news.hidden=!good;accountError(good?'':text);if(good)panel.scrollTop=0;};
+function buildMake(){
+  const box=get('#make-fields');
+  if(box.childElementCount)return;
+  for(const [key,label,kind,hint,extra] of makeSpec){
+    if(kind==='attrs'){
+      const field=document.createElement('fieldset'), left=textNode('span','','make-left');
+      field.className='make-attrs wide';left.id='make-left';left.setAttribute('role','status');
+      const legend=textNode('legend','Atributos ');legend.append(left);field.append(legend);
+      makeInputs.attrs={};
+      for(const [attr,name] of Object.entries(attributes)){
+        const row=textNode('label',''), input=document.createElement('input');
+        Object.assign(input,{type:'number',min:sheetRules.low,max:sheetRules.high,step:1,inputMode:'numeric',value:sheetRules.points/6});
+        input.addEventListener('input',countPoints);
+        row.append(textNode('span',name),input);field.append(row);makeInputs.attrs[attr]=input;
+      }
+      box.append(field);continue;
+    }
+    if(kind==='photo'){
+      const field=textNode('div','','make-photo wide'), image=document.createElement('img');
+      image.id='make-face';image.alt='';image.src=noFace;
+      const side=document.createElement('div');
+      side.append(textNode('p','Foto del héroe (opcional). El jugador que lo elija podrá cambiarla.'),photoButton('Elegir foto',async photo=>{draftPhoto={data:photo.data,w:photo.w,h:photo.h};image.src=photo.url;makeSay('');},makeSay));
+      field.append(image,side);box.append(field);continue;
+    }
+    const field=textNode('label','','make-field'+(kind==='area' || extra==='wide'?' wide':''));
+    let input;
+    if(kind==='house' || kind==='cls'){
+      input=document.createElement('select');
+      input.append(new Option('Elige',''),...(kind==='house'?raidHouses:sheetRules.classes).map(name=>new Option(kind==='house'?'Casa '+name:name,name)));
+    }else if(kind==='area'){input=document.createElement('textarea');input.rows=extra;}
+    else{input=document.createElement('input');input.type=kind==='age'?'number':'text';if(kind==='age')Object.assign(input,{min:sheetRules.age,max:999,step:1,inputMode:'numeric'});}
+    if(hint)input.placeholder=hint;
+    if(sheetRules.limits[key])input.maxLength=sheetRules.limits[key];
+    input.id='make-'+key;
+    field.append(textNode('span',label),input);box.append(field);makeInputs[key]=input;
+  }
+  countPoints();
+}
+function countPoints(){
+  const total=Object.values(makeInputs.attrs).reduce((n,input)=>n+(Number(input.value)||0),0), left=sheetRules.points-total, note=get('#make-left');
+  note.textContent=left===0?'· Suman '+sheetRules.points+', está bien':left>0?'· Faltan '+left+' puntos':'· Sobran '+-left+' puntos';
+  note.classList.toggle('is-off',left!==0);
+}
+const makeData=()=>({...Object.fromEntries(Object.entries(makeInputs).filter(([key])=>key!=='attrs').map(([key,input])=>[key,input.value])),attrs:Object.fromEntries(Object.entries(makeInputs.attrs).map(([key,input])=>[key,Number(input.value)]))});
+function fillMake(sheet=null){
+  for(const [key,input] of Object.entries(makeInputs))if(key!=='attrs')input.value=sheet?.[key]??'';
+  for(const [key,input] of Object.entries(makeInputs.attrs))input.value=sheet?.attrs?.[key]??sheetRules.points/6;
+  draftPhoto=null;
+  get('#make-face').src=sheet?findHero(editingHero)?.image||noFace:noFace;
+  get('#make-title').textContent=sheet?'Editar a '+sheet.name:'Héroe nuevo';
+  get('#make-save').textContent=sheet?'Guardar cambios':'Crear héroe';
+  get('#make-cancel').hidden=!sheet;
+  countPoints();
+}
+function openMake(){
+  if(working || staff)return;
+  if(!player)return openAuth(false);
+  makeSay('');
+  get('#make-pass').value='';
+  buildMake();
+  showMake();
+  showView('makehero');
+  if(heroPass)loadMake();else get('#make-pass').focus();
+}
+function showMake(){get('#make-key').hidden=!!heroPass;get('#make-room').hidden=!heroPass;}
+async function loadMake(){
+  try{renderMake(await galleryCall({do:'zona',pass:heroPass}));}catch(e){makeSay(e.message);}
+}
+function renderMake(room){
+  const rites=get('#make-rites'), list=get('#make-list');
+  rites.hidden=!room.rites.length;
+  rites.replaceChildren(textNode('h3','Rituales de Moraathis sin responder ('+room.rites.length+')'),...room.rites.map(rite=>{
+    const hero=findHero(rite.hero), card=textNode('div','','rite-card'), tools=textNode('div','','photo-tools');
+    tools.append(smallButton('Copiar para Discord',()=>copyText(riteText(rite,hero)).then(done=>makeSay(done?'Copiado. Pégalo en Discord.':'No se pudo copiar.',done))),
+      smallButton('Ya respondí',async()=>{try{renderMake(await galleryCall({do:'respondido',pass:heroPass,player:rite.player,ritual:rite.id}));}catch(e){makeSay(e.message);}},false));
+    card.append(textNode('strong',hero.name+' quiere hablar con '+rite.who),textNode('p',rite.ask),textNode('small',dates.format(rite.at)),tools);
+    return card;
+  }));
+  list.hidden=!room.heroes.length;
+  list.replaceChildren(textNode('h3','Héroes creados aquí ('+room.heroes.length+')'),...room.heroes.map(entry=>{
+    const hero=findHero(entry.id), row=textNode('div','','make-row'), face=document.createElement('img'), tools=textNode('div','','photo-tools'), owned=taken.has(entry.id);
+    face.src=hero?.image||noFace;face.alt='';
+    const text=textNode('span','');text.append(textNode('strong',entry.sheet.name),textNode('small','Casa '+entry.sheet.house+' · '+(owned?'Ya tiene jugador':'Libre')));
+    tools.append(smallButton('Ver ficha',()=>showHero(findHero(entry.id))),smallButton('Editar',()=>{editingHero=entry.id;fillMake(entry.sheet);get('#make-form').scrollIntoView({block:'start'});}));
+    if(!owned)tools.append(smallButton(dropArmed===entry.id?'Confirmar: borrarlo':'Borrar',async()=>{
+      if(dropArmed!==entry.id){dropArmed=entry.id;return renderMake(room);}
+      dropArmed='';
+      try{renderMake(await galleryCall({do:'borrar',pass:heroPass,id:entry.id}));if(editingHero===entry.id){editingHero=null;fillMake();}}catch(e){makeSay(e.message);}
+    }));
+    row.append(face,text,tools);
+    return row;
+  }));
+}
+get('#make-hero').addEventListener('click',openMake);
+get('#choose-make').addEventListener('click',openMake);
+get('#choose-make').hidden=soloLocal;
+get('#make-back').addEventListener('click',()=>{accountError();accountHome();});
+get('#make-key').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const field=get('#make-pass'), word=field.value;
+  if(!word)return;
+  field.value='';makeSay('');
+  try{
+    const out=await galleryCall({do:'entrar',password:word});
+    heroPass=out.pass;showMake();renderMake(out);
+  }catch(e){makeSay(e.message);}
+});
+get('#make-cancel').addEventListener('click',()=>{editingHero=null;fillMake();makeSay('');});
+get('#make-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const save=get('#make-save'), sheet=makeData();
+  if(save.disabled)return;
+  try{
+    heroSheet(sheet);
+    makeSay('');save.disabled=true;
+    const editing=!!editingHero, out=await galleryCall({do:'crear',pass:heroPass,sheet,...(editing?{id:editingHero}:{}),...(draftPhoto?{photo:draftPhoto}:{})});
+    editingHero=null;fillMake();renderMake(out);
+    makeSay(editing?'Cambios guardados.':sheet.name.trim()+' ya está en la Casa '+sheet.house+', libre para quien lo quiera.',true);
+  }catch(e){makeSay(e instanceof PlayerError?e.message:'No se pudo guardar. Inténtalo otra vez.');}
+  finally{save.disabled=false;}
+});
+
 function applyAccount(data) {
+  applyGallery(data.gallery);
   if(player?.id!==data.player?.id || player?.revision!==data.player?.revision || stock?.gold!==data.stock?.gold) marketArmed='';
   const wasStaff=staff;
   staff=data.staff || null;
@@ -17888,7 +18371,7 @@ function applyAccount(data) {
     note.textContent=player ? (soloLocal?'Tu partida se guarda en este navegador.':'La incursión se guarda en tu cuenta.')
       : 'Aquí aparecen tus incursiones anteriores de este navegador.';
   });
-  if(!get('#mission').hidden)missionAction();
+  if(!get('#mission').hidden){missionAction();if(!get('#mission-rite').contains(document.activeElement))renderRite();}
   if(!get('#tournament').hidden && selectedTournament)renderTournament();
   if(!get('#smith').hidden)renderSmith();
   get('#hero-note').textContent=soloLocal ? 'El progreso se guarda en este navegador.' :
@@ -18039,6 +18522,8 @@ function accountHome(chosen=false) {
   get('#play-profile').textContent=player.game.raid?.kind==='tournament'?'Ver torneo en curso':player.game.raid?'Ver incursión activa':'Iniciar incursión';
   fillTreasury();
   previewMember('profile',hero);
+  get('#make-hero').hidden=soloLocal;
+  get('#profile-photo').replaceChildren(...(soloLocal?[]:photoTools('hero:'+hero.id,text=>{get('#profile-caption').textContent=text;},()=>{previewMember('profile',findHero(hero.id));})));
   showView('profile');
 }
 const searchText = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');

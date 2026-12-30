@@ -29,6 +29,11 @@ export const unitItems = {
   'Hombre atigrado': ['Hombre atigrado', 'Hombres atigrados', 'Hombre atigrado de Sothoryos'],
   'Jinete de unicornio': ['Jinete de unicornio', 'Jinetes de unicornio', 'Jinete de unicornio skagosi', 'Unicornio'],
   'Jinete de lagarto león': ['Jinete de lagarto león', 'Jinetes de lagarto león', 'Jinete de lagarto león de Sothoryos', 'Lagarto león'],
+  'Elefantauro': ['Elefantauro', 'Elefantauros'],
+  'Ogro': ['Ogro', 'Ogros'],
+  'Zorgon': ['Zorgon', 'Zorgones', 'Zorgons', 'Hombre lagarto', 'Hombres lagarto', 'Hombre lagarto de fosa'],
+  'Kenku': ['Kenku', 'Kenkus', 'Hombre cuervo', 'Hombres cuervo', 'Hombre cuervo essosi', 'Hombre cuervo (Kenku)'],
+  'Cancer aculeatus': ['Cancer aculeatus', 'Cancer', 'Cangrejo', 'Cangrejos', 'Cangrejo gigante', 'Cangrejo acorazado'],
   'Sirenas': ['Sirena', 'Sirenas'],
   'Los Profundos': ['Profundo', 'Profundos', 'Los Profundos'],
 };

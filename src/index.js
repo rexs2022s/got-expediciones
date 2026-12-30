@@ -13,6 +13,7 @@ import { writePlan } from './defensa.js';
 import { Raids } from './saqueos.js';
 import { Wars } from './guerras.js';
 import { Duels } from './duelos.js';
+import { Gallery } from './heroes.js';
 
 const SESSION_COOKIE = 'sid';
 const STATE_COOKIE = 'oauth_state';
@@ -68,6 +69,13 @@ export default {
       if (url.pathname === '/api/duelo') return await account(request, env, url, 'duel');
       if (url.pathname === '/api/saqueo') return await account(request, env, url, 'sack');
       if (url.pathname === '/api/guerra') return await account(request, env, url, 'war');
+      if (url.pathname === '/api/heroes') return await account(request, env, url, 'heroes');
+      if (url.pathname.startsWith('/api/foto/') && request.method === 'GET') {
+        const photo = await realmOf(env).photo(url.pathname.slice(10));
+        // La dirección cambia con cada foto, así que el navegador la puede guardar para siempre.
+        return photo ? new Response(photo.body, { headers: { 'Content-Type': photo.type, 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'" } })
+          : new Response('No encontrada', { status: 404 });
+      }
       if (url.pathname === '/auth/discord') return startLogin(request, env, url);
       if (url.pathname === '/auth/callback') return await finishLogin(request, env, url);
       if (url.pathname === '/api/prueba' && env.TEST_HOOKS === '1') return await testHook(request, env, url);
@@ -95,13 +103,13 @@ async function account(request, env, url, kind = 'account') {
   const origin = request.headers.get('Origin');
   if (origin && origin !== url.origin) return json({ error: 'Petición no válida.' }, 403);
   const text = await request.text();
-  if (text.length > 200_000) return json({ error: 'Petición demasiado grande.' }, 413);
+  if (text.length > (kind === 'heroes' ? 600_000 : 200_000)) return json({ error: 'Petición demasiado grande.' }, 413);
   let input;
   try { input = JSON.parse(text); } catch { return json({ error: 'Petición no válida.' }, 400); }
   if (!input || typeof input !== 'object' || Array.isArray(input) || (kind === 'account' && typeof input.action !== 'string')) return json({ error: 'Petición no válida.' }, 400);
   const token = cookies(request)[SESSION_COOKIE] || '';
   const realm = realmOf(env);
-  const result = kind === 'defense' ? await realm.defense(input, token) : kind === 'duel' ? await realm.duel(input, token) : kind === 'sack' ? await realm.sack(input, token) : kind === 'war' ? await realm.war(input, token) : await realm.account(input, token);
+  const result = kind === 'defense' ? await realm.defense(input, token) : kind === 'duel' ? await realm.duel(input, token) : kind === 'sack' ? await realm.sack(input, token) : kind === 'war' ? await realm.war(input, token) : kind === 'heroes' ? await realm.gallery(input, token) : await realm.account(input, token);
   const headers = result.logout ? { 'Set-Cookie': cookie(SESSION_COOKIE, '', 0) } : {};
   return json(result.body, result.status || 200, headers);
 }
@@ -257,6 +265,7 @@ export class Realm extends DurableObject {
       this.duels = new Duels(this);
       this.raids = new Raids(this);
       this.wars = new Wars(this);
+      this.heroes = new Gallery(this);
       try {
         await this.pastChronicles();
         this.renameWorms();
@@ -347,6 +356,8 @@ export class Realm extends DurableObject {
         : R.partyActions.includes(action) ? R.partyChanges(rows, input, false, R.civicRevolts(R.world, rows))
         : (action === 'forge' ? R.forge : R.marketOrder)(rows, input));
       this.commit(changes, action);
+      if (action === 'ritual') this.ctx.waitUntil(this.heroes.announce(this.rows.get(id)));
+      if (['nameBeast', 'releaseBeast', 'giveBeast', 'takeGift', 'dropGift'].includes(action)) this.heroes.beastsMoved(this.rows.get(id).hero);
     } else if (action !== 'state') {
       R.ensurePlayer(id, R.sessionMessage);
       await this.syncGold(this.rows.get(id), true);
@@ -362,6 +373,7 @@ export class Realm extends DurableObject {
     this.wars.follow();
     if (id) await this.syncRecruits(this.rows.get(id), false);
     const body = this.state(id);
+    if (input.gallery !== this.heroes.version) body.gallery = this.heroes.view();
     if (id && this.unb && this.rows.get(id)?.discord) {
       const armory = await this.armory(this.rows.get(id), false).catch(e => { console.warn(e.message); return null; });
       if (armory) body.armory = this.freeUnits(this.rows.get(id), armory.counts);
@@ -615,6 +627,12 @@ export class Realm extends DurableObject {
     const viewer = player || (token ? 'visita:' + (await sha256(token)).slice(0, 16) : 'visita');
     return this.duels.handle(input, player, viewer);
   }
+  // ---------- Héroes creados y fotos ----------
+  async gallery(input, token) {
+    const player = await this.sessionPlayer(token);
+    return this.serial(() => this.heroes.handle(input, player));
+  }
+  async photo(hash) { return this.heroes.photo(hash); }
   // ---------- Saqueos ----------
   async sack(input, token) {
     const player = await this.sessionPlayer(token);

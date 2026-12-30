@@ -47,7 +47,7 @@ export function readPlan(text, source) {
     else if (kind === 'PUNTO') {
       const cut = value.includes('|') ? value.indexOf('|') : value.indexOf(':');
       plan.points.push(cut > 0 && cut < 70 ? { place: value.slice(0, cut).trim(), text: value.slice(cut + 1).trim() } : { place: '', text: value });
-    } else if (!/^(nada|ninguna?|no hay|—|-)\b/i.test(value)) plan.open.push(...value.split(/\s*[,;·]\s*/).map(part => part.replace(/\.$/, '').trim()).filter(Boolean));
+    } else if (!/^(?:(?:nada|ninguna?|no hay)\b|[—–-]\s*$)/i.test(value)) plan.open.push(...value.split(/\s*[,;·]\s*/).map(part => part.replace(/\.$/, '').trim()).filter(Boolean));
   }
   plan.points = plan.points.filter(point => point.text);
   if (!plan.points.length) throw new CronistaError('La IA no devolvió la defensa ordenada.', 'texto');
