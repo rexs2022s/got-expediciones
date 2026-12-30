@@ -82,7 +82,7 @@ export class Wars {
   commit(changes) { if (changes.length) this.host.commit(changes, 'guerra'); }
 
   // ---------- Duelos en la batalla ----------
-  link(c, d) { return { war: c.id, duel: d.id, castle: d.castle, until: d.until, place: W.warDuelPlace(W.castleById(d.castle), c.battles[d.castle]?.phase || 0) }; }
+  link(c, d) { return { war: c.id, duel: d.id, castle: d.castle, until: d.until, place: W.warDuelPlace(W.fieldOf(c, d.castle), c.battles[d.castle]?.phase || 0) }; }
   pair(d) { return [d.from, d.to].map(hero => this.rows.find(row => row.hero === hero)?.id); }
   // Cierra los duelos que se quedaron sin nadie y recoge los que ya terminaron.
   settle() {
@@ -176,13 +176,33 @@ export class Wars {
     } finally { this.busy.delete(key); }
   }
   async judge(c, b, hero, input, text) {
-    const castle = W.castleById(b.castle), role = W.warSide(c, hero) === b.by ? 'a' : 'd', tactic = W.warTactics[role][input.tactic]?.name || '', front = W.warFronts[input.front]?.name || '';
+    const castle = W.fieldOf(c, b.castle), role = W.warSide(c, hero) === b.by ? 'a' : 'd', tactic = W.warTactics[role][input.tactic]?.name || '', front = W.warFronts[input.front]?.name || '';
     const plan = this.rows.flatMap(p => p.game?.plans?.[b.castle] && W.governs(p.hero, b.castle) ? [p.game.plans[b.castle]] : []).sort((x, y) => y.at - x.at)[0], sky = [W.climates[W.climateAt(castle.realm).id].name, ...W.eventsAt().filter(e => e.realm === castle.realm).map(e => W.skyEvents[e.kind].name)];
-    const user = ['CASTILLO: ' + castle.name + '.', 'EL TIEMPO: ' + sky.join(', ') + '.', 'EL JUGADOR ' + (role === 'a' ? 'ATACA' : 'DEFIENDE') + ' EN: ' + front + '. Su orden: ' + tactic + '.',
-      plan ? 'CÓMO ES EL CASTILLO, SEGÚN SU DUEÑO:\n' + quoted(plan.layout) + '\nSU DEFENSA:\n' + quoted(plan.orders) : '',
+    const user = [b.trap ? this.ambush(b, castle, role) : 'CASTILLO: ' + castle.name + '.', 'EL TIEMPO: ' + sky.join(', ') + '.', 'EL JUGADOR ' + (role === 'a' ? 'ATACA' : 'DEFIENDE') + ' EN: ' + front + '. Su orden: ' + tactic + '.',
+      plan ? (b.trap ? 'CÓMO ES EL LUGAR, SEGÚN SU DUEÑO:\n' : 'CÓMO ES EL CASTILLO, SEGÚN SU DUEÑO:\n') + quoted(plan.layout) + (b.trap && role === 'a' ? '' : (b.trap ? '\nSU PLAN:\n' : '\nSU DEFENSA:\n') + quoted(plan.orders)) : '',
       c.notes?.length && 'EL NARRADOR TE RECUERDA:\n' + c.notes.map(n => '- ' + n).join('\n'),
       b.rounds.length && 'LO ÚLTIMO QUE PASÓ:\n' + b.rounds.at(-1).fronts.map(f => '- ' + f.text).join('\n'), 'LO QUE ESCRIBE EL JUGADOR:\n' + quoted(text), 'Responde con las dos líneas.'].filter(Boolean).join('\n\n');
     return (await this.ask({ system: JUDGE, user }, readIdea, { wait: 20_000, tokens: 140, heat: .2 }).catch(() => null))?.value || null;
+  }
+
+  // Lo que hay de verdad en una emboscada. A quien ataca no se le cuenta lo que aún no ha visto.
+  ambush(b, field, role) {
+    const seen = b.traps.filter(k => role === 'd' || W.trapKinds[k].n), names = seen.map(k => W.trapKinds[k].name.toLowerCase()).join(', ');
+    return 'EL LUGAR: una emboscada en ' + W.inField(field) + ', de la Casa ' + b.house + '. TRAMPAS QUE HAY DE VERDAD: ' + (names || 'ninguna') + '. Las demás trampas no existen.';
+  }
+  // Al empezar una emboscada, la IA valora el plan escrito. Se usa si el defensor no aparece. Sin IA vale +1.
+  async weigh(owner, c, b) {
+    const plan = this.rows.flatMap(p => p.game?.plans?.[b.castle] && W.governs(p.hero, b.castle) ? [p.game.plans[b.castle]] : []).sort((x, y) => y.at - x.at)[0];
+    if (!plan) return;
+    const field = W.fieldOf(c, b.castle), user = [this.ambush(b, field, 'd'), 'EL TIEMPO: ' + W.climates[W.climateAt(field.realm).id].name + '.', 'EL JUGADOR DEFIENDE. Es el plan que dejó escrito.',
+      'CÓMO ES EL LUGAR:\n' + quoted(plan.layout), 'LO QUE ESCRIBE EL JUGADOR:\n' + quoted(plan.orders), 'Responde con las dos líneas.'].join('\n\n');
+    const done = (await this.ask({ system: JUDGE, user }, readIdea, { wait: 20_000, tokens: 140, heat: .2 }).catch(() => null))?.value;
+    if (!done) return;
+    await this.host.serial(async () => {
+      const row = this.host.rows.get(owner), now = row?.game?.conflict, battle = now?.id === c.id && now.battles[b.castle];
+      if (!battle || battle.at !== b.at) return;
+      this.host.save([{ ...row, game: { ...row.game, conflict: { ...now, battles: { ...now.battles, [b.castle]: { ...battle, value: Math.max(0, done.bonus), worth: done.why } } } } }]);
+    });
   }
 
   // Cuenta cada ronda nueva y, al acabar la guerra, escribe su crónica. Si la IA no puede, se quedan los hechos.
@@ -191,7 +211,11 @@ export class Wars {
       if (c.stage === 'fin') { if (!c.duels?.length) this.closed(row, c); continue; }
       if (!(this.host.env.ANTHROPIC_API_KEY || this.host.env.AI)) continue;
       for (const b of Object.values(c.battles)) {
-        const last = b.rounds.at(-1), key = c.id + b.castle, mark = key + last?.n;
+        if (b.trap && b.value === undefined && !(this.weighed ||= new Set()).has(c.id + b.castle + b.at)) {
+          this.weighed.add(c.id + b.castle + b.at);
+          this.host.ctx.waitUntil(this.weigh(row.id, c, b).catch(e => console.error('Guerra', e?.stack || e)));
+        }
+        const last = b.rounds.at(-1), key = c.id + b.castle, mark = key + b.at + ':' + last?.n;
         if (!last || last.story || this.writing.has(key) || (this.told ||= new Set()).has(mark) || Date.now() - last.at > 6 * 36e5) continue;
         this.told.add(mark);this.writing.add(key);
         this.host.ctx.waitUntil(this.tell(row.id, c, b, last).catch(e => console.error('Guerra', e?.stack || e)).finally(() => this.writing.delete(key)));
@@ -199,8 +223,8 @@ export class Wars {
     }
   }
   async tell(owner, c, b, round) {
-    const castle = W.castleById(b.castle), who = side => c.sides[side].map(h => R.findHero(h).name).join(', ');
-    const user = ['LUGAR: ' + castle.name + ', de la Casa ' + W.keeperOf(castle) + '.', 'ATACAN: ' + (b.by === 'a' ? 'la Casa ' + c.house : 'la Casa ' + c.foe) + '. Héroes de cada bando: ' + who(b.by) + ' contra ' + who(b.by === 'a' ? 'd' : 'a') + '.',
+    const castle = W.fieldOf(c, b.castle), who = side => c.sides[side].map(h => R.findHero(h).name).join(', ');
+    const user = [b.trap ? 'LUGAR: una emboscada en ' + W.inField(castle) + ', preparada por la Casa ' + b.house + '.' : 'LUGAR: ' + castle.name + ', de la Casa ' + W.keeperOf(castle) + '.', 'ATACAN: ' + (b.by === 'a' ? 'la Casa ' + c.house : 'la Casa ' + c.foe) + '. Héroes de cada bando: ' + who(b.by) + ' contra ' + who(b.by === 'a' ? 'd' : 'a') + '.',
       'EL TIEMPO: ' + W.climates[W.climateAt(castle.realm).id].name + '.', b.rounds.length > 1 && 'ANTES\n' + (b.rounds.at(-2).story || b.rounds.at(-2).fronts.map(f => f.text).join(' ')),
       'HECHOS\n' + round.fronts.map(f => '- ' + (f.front ? W.warFronts[f.front].name + ': ' : '') + (f.orders ? 'unos hacen ' + f.orders.a.join(' y ').toLowerCase() + ', los otros ' + f.orders.d.join(' y ').toLowerCase() + '. ' : '') + f.text).join('\n'),
       round.fronts.some(f => f.ideas?.length) && 'LO QUE INTENTARON\n' + round.fronts.flatMap(f => f.ideas || []).map(i => '- ' + R.findHero(i.hero).name + ': ' + quoted(i.text)).join('\n'), 'Cuenta esa parte de la batalla.'].filter(Boolean).join('\n\n');

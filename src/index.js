@@ -655,11 +655,12 @@ export class Realm extends DurableObject {
     const fail = (error, status = 400) => ({ status, body: { error } });
     const id = await this.sessionPlayer(token), row = this.rows.get(id), world = R.world;
     if (!row?.hero) return fail(R.sessionMessage, 401);
-    const castle = typeof input.castle === 'string' && world.castleById(input.castle);
-    if (!castle || !world.governs(row.hero, castle.id)) return fail('Ese castillo no es tuyo.', 403);
+    const spot = typeof input.castle === 'string' ? input.castle : '', post = world.postsOf(this.roster()).find(p => p.kind === 'trampa' && p.point === spot && world.knowsPost(row.hero, p));
+    const castle = world.castleById(spot) || (post && world.fieldOf(null, spot));
+    if (!castle || !world.governs(row.hero, castle.id)) return fail('Ese lugar no es tuyo.', 403);
     const text = (value, limit) => String(typeof value === 'string' ? value : '').trim().slice(0, limit);
     const layout = text(input.layout, world.planRules.layout), orders = text(input.orders, world.planRules.orders);
-    if (!layout || !orders) return fail('Escribe cómo es tu castillo y qué pones en cada lugar.');
+    if (!layout || !orders) return fail(post ? 'Escribe cómo es el lugar y qué pasa cuando entran.' : 'Escribe cómo es tu castillo y qué pones en cada lugar.');
     const plain = { body: { plan: world.plainPlan(layout, orders), author: '' } };
     const day = 'defensa:' + new Date().toISOString().slice(0, 10) + ':', key = day + id, used = Number(this.note(key) || 0);
     if (used >= PLANS_A_DAY) return fail('Ya le pediste ' + PLANS_A_DAY + ' defensas a la IA hoy. Mañana podrás pedir más.', 429);
@@ -668,8 +669,9 @@ export class Realm extends DurableObject {
     try {
       this.sql.exec("DELETE FROM chronicle_notes WHERE key LIKE 'defensa:%' AND key NOT LIKE ?", day + '%');
       this.setNote(key, used + 1);
-      const garrison = world.garrisonText(world.garrisonOf(this.roster(), castle.id));
-      return { body: await writePlan(this.env, { castle: castle.name + ', de la Casa ' + castle.house, garrison, layout, orders }) };
+      const garrison = world.garrisonText(world.garrisonOf(this.roster(), castle.id, null, true));
+      const traps = post && ((post.arm || []).map(a => world.trapKinds[a.kind]?.name.toLowerCase()).filter(Boolean).join(', ') || 'ninguna');
+      return { body: await writePlan(this.env, { castle: (post?.name || castle.name) + ', de la Casa ' + (post?.house || castle.house), garrison, layout, orders, ...(post ? { traps } : {}) }) };
     } catch (e) {
       console.error('Defensa', e?.message || e);
       return plain;
