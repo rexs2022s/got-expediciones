@@ -4567,7 +4567,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p>Los puntos azules abren <b>Reputación de los reyes</b>. Hay uno por reino. Consultarlos no inicia una incursión.</p>
         <div class="tourney-info">
           <h3><span class="gem emerald" aria-hidden="true"></span>Torneos de los reinos</h3>
-          <p>Elige un punto verde y una de las cinco dificultades. Solo compite tu héroe. Cuanto más lejos esté la sede de su reino de origen, más dura el torneo, de 1 a 4 horas, y mayor es el premio de oro y EXP. La página decide quién gana con el poder de tu héroe, su arma y su armadura: con una vez y media el poder del rival ganas siempre. Después de un torneo hay que esperar 1 hora para ir a otro, y cada sede descansa 5 días. El bono máximo es del <b id="tour-guide-bonus"></b>.</p>
+          <p>Elige un punto verde y una de las cinco dificultades. Solo compite tu héroe. Cuanto más lejos esté la sede de su reino de origen, más dura el torneo, de 1 a 4 horas, y mayor es el premio de oro y EXP. La página decide quién gana con el poder de tu héroe, su arma y su armadura: con una vez y media el poder del rival ganas siempre. Después de un torneo hay que esperar 1 hora para ir a otro, y cada sede descansa 48 horas. El bono máximo es del <b id="tour-guide-bonus"></b>.</p>
           <p id="tour-guide-loss"></p>
           <p>Consulta el torneo en <b>Ver incursiones activas</b>. El resultado solo afecta al héroe y su oro. La casa conserva su inventario.</p>
         </div>
@@ -7126,7 +7126,7 @@ const raiderSites=tournaments.map(({realm,name,houses})=>{
 const raiderHome=house=>raiderSites.find(p=>p.houses.includes(house));
 const tournamentById=id=>tournaments.find(t=>t.id===id);
 const heroOrigin=hero=>hero && (tournaments.find(t=>t.realm===hero.origin)||tournaments.find(t=>t.houses.includes(hero.house)));
-const tournamentRules={maxBonus:100,healing:50,hours:1,travelHours:3,restDays:5,breakHours:1,
+const tournamentRules={maxBonus:100,healing:50,hours:1,travelHours:3,restHours:48,breakHours:1,
   gold:{facil:500,media:1200,normal:2100,dificil:3200,mortal:4500},
   // Poder del rival. Sin equipo se gana siempre en el nivel 1, 10, 25, 50 y 100: hace falta una vez y media.
   need:{facil:66,media:96,normal:146,dificil:230,mortal:396},...settings.tournaments};
@@ -7184,7 +7184,7 @@ function tournamentLog(game){
   if(game?.tournamentsAt)return game.tournamentsAt;
   return game?.tournamentAt && game.receipt?.kind==='tournament'?{[game.receipt.venue]:game.tournamentAt}:{};
 }
-const tournamentRest=(game,venue)=>Math.max(0,(tournamentLog(game)[venue]||0)+tournamentRules.restDays*864e5-Date.now());
+const tournamentRest=(game,venue)=>Math.max(0,(tournamentLog(game)[venue]||0)+tournamentRules.restHours*36e5-Date.now());
 // Después de cualquier torneo, el héroe descansa antes de ir a otro.
 const tournamentBreak=game=>Math.max(0,Math.max(0,...Object.values(tournamentLog(game)))+tournamentRules.breakHours*36e5-Date.now());
 const tournamentEnd=raid=>raid.date+(raid.prize?.hours||0)*36e5;
@@ -13546,7 +13546,7 @@ function renderTournament(){
   get('#tourney-lose-xp').textContent=loss.xp?tourDelta(loss.xp)+' EXP':'Sin EXP';
   const info=get('#tourney-terms');
   info.textContent=(offer.hours?'Dura '+daysText(offer.hours/24)+' con el viaje':'Dura de 1 a '+(tournamentRules.hours+tournamentRules.travelHours)+' horas IRL según la distancia')+
-    '. Después, tu héroe no puede ir a otro torneo durante '+hoursText(tournamentRules.breakHours)+' y esta sede descansa '+tournamentRules.restDays+' días. Cuentan su nivel, su arma y su armadura.';
+    '. Después, tu héroe no puede ir a otro torneo durante '+hoursText(tournamentRules.breakHours)+' y esta sede descansa '+hoursText(tournamentRules.restHours)+'. Cuentan su nivel, su arma y su armadura.';
   if(hero && loss.charge<offer.healing)info.textContent+=' Si pierdes, pagas lo que te quede: '+toGold(player.game.bag?.gold||0)+'.';
   const active=player?.game.raid,notice=get('#tourney-notice'),submit=get('#tourney-play');
   const rest=player && !staff && !active ? tournamentRest(player.game,seat.id) : 0;

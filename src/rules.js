@@ -2169,7 +2169,7 @@ const raiderSites=tournaments.map(({realm,name,houses})=>{
 const raiderHome=house=>raiderSites.find(p=>p.houses.includes(house));
 const tournamentById=id=>tournaments.find(t=>t.id===id);
 const heroOrigin=hero=>hero && (tournaments.find(t=>t.realm===hero.origin)||tournaments.find(t=>t.houses.includes(hero.house)));
-const tournamentRules={maxBonus:100,healing:50,hours:1,travelHours:3,restDays:5,breakHours:1,
+const tournamentRules={maxBonus:100,healing:50,hours:1,travelHours:3,restHours:48,breakHours:1,
   gold:{facil:500,media:1200,normal:2100,dificil:3200,mortal:4500},
   // Poder del rival. Sin equipo se gana siempre en el nivel 1, 10, 25, 50 y 100: hace falta una vez y media.
   need:{facil:66,media:96,normal:146,dificil:230,mortal:396},...settings.tournaments};
@@ -2227,7 +2227,7 @@ function tournamentLog(game){
   if(game?.tournamentsAt)return game.tournamentsAt;
   return game?.tournamentAt && game.receipt?.kind==='tournament'?{[game.receipt.venue]:game.tournamentAt}:{};
 }
-const tournamentRest=(game,venue)=>Math.max(0,(tournamentLog(game)[venue]||0)+tournamentRules.restDays*864e5-Date.now());
+const tournamentRest=(game,venue)=>Math.max(0,(tournamentLog(game)[venue]||0)+tournamentRules.restHours*36e5-Date.now());
 // Después de cualquier torneo, el héroe descansa antes de ir a otro.
 const tournamentBreak=game=>Math.max(0,Math.max(0,...Object.values(tournamentLog(game)))+tournamentRules.breakHours*36e5-Date.now());
 const tournamentEnd=raid=>raid.date+(raid.prize?.hours||0)*36e5;
