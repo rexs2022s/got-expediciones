@@ -13,6 +13,7 @@ import { writePlan } from './defensa.js';
 import { Raids } from './saqueos.js';
 import { Wars } from './guerras.js';
 import { Duels } from './duelos.js';
+import { Beasts } from './bestias.js';
 import { Gallery } from './heroes.js';
 
 const SESSION_COOKIE = 'sid';
@@ -67,6 +68,7 @@ export default {
       if (url.pathname === '/api/cuenta') return await account(request, env, url);
       if (url.pathname === '/api/defensa') return await account(request, env, url, 'defense');
       if (url.pathname === '/api/duelo') return await account(request, env, url, 'duel');
+      if (url.pathname === '/api/bestias') return await account(request, env, url, 'beasts');
       if (url.pathname === '/api/saqueo') return await account(request, env, url, 'sack');
       if (url.pathname === '/api/guerra') return await account(request, env, url, 'war');
       if (url.pathname === '/api/heroes') return await account(request, env, url, 'heroes');
@@ -109,7 +111,7 @@ async function account(request, env, url, kind = 'account') {
   if (!input || typeof input !== 'object' || Array.isArray(input) || (kind === 'account' && typeof input.action !== 'string')) return json({ error: 'Petición no válida.' }, 400);
   const token = cookies(request)[SESSION_COOKIE] || '';
   const realm = realmOf(env);
-  const result = kind === 'defense' ? await realm.defense(input, token) : kind === 'duel' ? await realm.duel(input, token) : kind === 'sack' ? await realm.sack(input, token) : kind === 'war' ? await realm.war(input, token) : kind === 'heroes' ? await realm.gallery(input, token) : await realm.account(input, token);
+  const result = kind === 'defense' ? await realm.defense(input, token) : kind === 'duel' ? await realm.duel(input, token) : kind === 'beasts' ? await realm.beastFight(input, token) : kind === 'sack' ? await realm.sack(input, token) : kind === 'war' ? await realm.war(input, token) : kind === 'heroes' ? await realm.gallery(input, token) : await realm.account(input, token);
   const headers = result.logout ? { 'Set-Cookie': cookie(SESSION_COOKIE, '', 0) } : {};
   return json(result.body, result.status || 200, headers);
 }
@@ -263,6 +265,7 @@ export class Realm extends DurableObject {
       this.sql.exec('CREATE INDEX IF NOT EXISTS chronicles_next ON chronicles (next)');
       this.sql.exec('CREATE TABLE IF NOT EXISTS chronicle_notes (key TEXT PRIMARY KEY, value TEXT)');
       this.duels = new Duels(this);
+      this.beasts = new Beasts(this);
       this.raids = new Raids(this);
       this.wars = new Wars(this);
       this.heroes = new Gallery(this);
@@ -626,6 +629,10 @@ export class Realm extends DurableObject {
     const player = await this.sessionPlayer(token);
     const viewer = player || (token ? 'visita:' + (await sha256(token)).slice(0, 16) : 'visita');
     return this.duels.handle(input, player, viewer);
+  }
+  async beastFight(input, token) {
+    const player = await this.sessionPlayer(token), viewer = player || (token ? 'visita:' + (await sha256(token)).slice(0, 16) : 'visita');
+    return this.beasts.handle(input, player, viewer);
   }
   // ---------- Héroes creados y fotos ----------
   async gallery(input, token) {

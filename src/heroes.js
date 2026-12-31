@@ -38,6 +38,8 @@ export class Gallery {
       w INTEGER NOT NULL, h INTEGER NOT NULL, body BLOB NOT NULL, owner TEXT, at INTEGER NOT NULL)`);
     this.sql.exec('CREATE INDEX IF NOT EXISTS photos_hash ON photos (hash)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS staff_passes (hash TEXT PRIMARY KEY, player TEXT NOT NULL, expires INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS castle_names (id TEXT PRIMARY KEY, name TEXT NOT NULL, author TEXT, at INTEGER NOT NULL)');
+    for (const { id, name } of this.sql.exec('SELECT id, name FROM castle_names')) W.nameCastle(id, name);
     this.sheets = new Map();
     for (const row of this.sql.exec('SELECT id, sheet FROM extra_heroes ORDER BY at')) {
       try { this.put(row.id, JSON.parse(row.sheet)); } catch (e) { console.error('Héroe guardado', row.id, e?.message); }
@@ -65,7 +67,8 @@ export class Gallery {
       }
       photos[key] = entry;
     }
-    return { v: this.version, heroes: [...this.sheets.values()].map(({ hero }) => hero), photos };
+    return { v: this.version, heroes: [...this.sheets.values()].map(({ hero }) => hero), photos,
+      castles: Object.fromEntries([...this.sql.exec('SELECT id, name FROM castle_names')].map(({ id, name }) => [id, name])) };
   }
 
   beast(row, id) {
@@ -128,12 +131,14 @@ export class Gallery {
   // Cada jugador cambia la foto de su héroe y de sus monturas. El staff, cualquiera.
   owns(row, key) {
     const [kind, hero, ...rest] = key.split(':');
+    if (kind === 'castle') return !rest.length && !!row?.hero && W.hasPhoto(W.castleById(hero)) && W.marksCastle(row.hero, W.castleById(hero));
     if (!row?.hero || row.hero !== hero) return false;
     return kind === 'hero' ? !rest.length : kind === 'beast' && !!this.beast(row, rest.join(':'));
   }
 
   known(key) {
     const [kind, hero, ...rest] = key.split(':');
+    if (kind === 'castle') return !rest.length && W.hasPhoto(W.castleById(hero));
     if (!R.findHero(hero)) return false;
     if (kind === 'hero') return !rest.length;
     return kind === 'beast' && !!this.beast(this.host.roster().find(row => row.hero === hero), rest.join(':'));
@@ -147,9 +152,24 @@ export class Gallery {
       const staff = await this.staff(input.pass, player);
       if (input.do === 'foto' || input.do === 'quitar') {
         const key = typeof input.key === 'string' ? input.key.slice(0, 160) : '';
-        if (!this.owns(row, key) && !(staff && this.known(key))) return fail('Solo puedes cambiar la foto de tu héroe y de tus monturas.', 403);
+        if (!this.owns(row, key) && !(staff && this.known(key))) return fail(key.startsWith('castle:') ? 'La foto del castillo la pone el líder de su casa.' : 'Solo puedes cambiar la foto de tu héroe y de tus monturas.', 403);
         if (input.do === 'foto') await this.store(key, input.photo, player);
         else { this.sql.exec('DELETE FROM photos WHERE key = ?', key); this.bump(); }
+        return { body: { gallery: this.view() } };
+      }
+      // El líder le pone nombre a su castillo extra. El staff puede quitarlo.
+      if (input.do === 'nombre') {
+        const castle = W.castleById(typeof input.castle === 'string' ? input.castle : ''), name = W.castleName(input.name);
+        if (!castle?.extra) return fail('Ese castillo no cambia de nombre.');
+        if (!W.marksCastle(row.hero, castle) && !staff) return fail('El nombre lo pone el líder de la casa.', 403);
+        if (name) {
+          const plain = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+          if (name.length < 3 || !/\p{L}{2}/u.test(name)) return fail('El nombre necesita al menos 3 letras.');
+          if (W.castles.some(c => c.id !== castle.id && plain(c.name) === plain(name))) return fail('Ya hay un lugar con ese nombre.');
+          this.sql.exec('INSERT OR REPLACE INTO castle_names (id, name, author, at) VALUES (?, ?, ?, ?)', castle.id, name, player, Date.now());
+        } else this.sql.exec('DELETE FROM castle_names WHERE id = ?', castle.id);
+        W.nameCastle(castle.id, name);
+        this.bump();
         return { body: { gallery: this.view() } };
       }
       if (!staff) return fail('Escribe otra vez la contraseña del staff.', 403, { locked: true });

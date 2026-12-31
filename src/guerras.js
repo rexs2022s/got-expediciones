@@ -100,6 +100,46 @@ export class Wars {
       } catch (e) { console.error('Duelo de guerra', e?.stack || e); }
     }
   }
+  // ---------- Pelea de bestias ----------
+  // La guerra guarda el reto y el plazo; la sala está en bestias.js.
+  beastLink(c, b) { return { war: c.id, castle: b.castle, fight: b.fight.id, ai: b.fight.ai || [] }; }
+  aimOf(room) { return this.open(room.war)?.c.battles?.[room.castle]?.aim || null; }
+  settleBeasts(now) {
+    const { beasts } = this.host, alive = new Set();
+    for (const { c } of W.conflictsOf(this.rows)) for (const b of Object.values(c.battles || {})) {
+      if (b.fight) alive.add(b.fight.id);
+      if (b.fight?.state !== 'pelea') continue;
+      try {
+        let room = beasts.live.get(b.fight.id);
+        if (room && room.phase !== 'fin') { beasts.tick(room, now); room = beasts.live.get(b.fight.id); }
+        if (room?.phase === 'fin') { this.beastsDone(room); continue; }
+        if (now >= b.fight.until && !(room && beasts.playing(room, now))) beasts.alone(this.beastLink(c, b), () => W.beastSetup(this.rows, c, b), now);
+      } catch (e) { console.error('Bestias de guerra', e?.stack || e); }
+    }
+    // La batalla se acabó antes: la pelea se corta y no pasa nada.
+    for (const room of [...beasts.live.values()]) if (room.phase !== 'fin' && !alive.has(room.id)) beasts.drop(room);
+  }
+  beastsDone(room) {
+    if (room.done) return;
+    const { fight } = room;
+    this.commit(W.warBeastEnd(this.copy(), { war: room.war, castle: room.castle, fight: room.id, result: { winner: fight.over.winner, broken: fight.castle?.broken || 0, text: room.closing, fighters: fight.fighters.map(({ id, hero, side, name, hp, out }) => ({ id, hero, side, name, hp, out })) } }));
+    room.done = true;
+    this.host.beasts.save(room);
+  }
+  async beast(input, player, id) {
+    const { castle } = input;
+    if (['llamar', 'entrar', 'negarse'].includes(input.act)) return this.change(player, id, rows => W.warBeast(rows, { war: id, castle, player, act: input.act, ...(typeof input.beast === 'string' ? { beast: input.beast } : {}) }));
+    if (input.act === 'pasada') return this.change(player, id, rows => W.warPass(rows, { war: id, castle, player, target: input.target, ...(typeof input.beast === 'string' ? { beast: input.beast } : {}) }));
+    if (input.act === 'castillo') return this.change(player, id, rows => W.warAnswer(rows, { war: id, castle, player, ...('how' in input ? { how: input.how } : {}), ...('mode' in input ? { mode: input.mode } : {}), ...('first' in input ? { first: input.first } : {}) }));
+    R.ensurePlayer(input.act === 'pelear', 'No entiendo esa petición.');
+    return this.host.serial(async () => {
+      this.tick();
+      const found = this.open(id), b = found?.c.battles?.[castle], old = this.host.beasts.live.get(input.fight);
+      if (old?.phase === 'fin') return { body: { now: Date.now(), room: old.id } };
+      R.ensurePlayer(b?.fight?.state === 'pelea', 'Esa pelea ya terminó.');
+      return { body: { now: Date.now(), room: this.host.beasts.enter(this.beastLink(found.c, b), () => W.beastSetup(this.rows, found.c, b), player, Date.now()) } };
+    });
+  }
   duelDone(room) {
     if (!room.war || room.war.done) return;
     this.commit(W.warDuelEnd(this.copy(), { war: room.war.war, duel: room.war.duel, winner: room.duel.over.winner }));
@@ -118,7 +158,7 @@ export class Wars {
     });
   }
   // Pone al día la partida y manda a contar lo que haya pasado.
-  tick() { this.commit(R.marchTick(this.copy())); this.settle(); this.follow(); }
+  tick() { this.commit(R.marchTick(this.copy())); this.settle(); this.settleBeasts(Date.now()); this.follow(); }
 
   pick(player, id) {
     const hero = this.host.rows.get(player)?.hero, all = W.conflictsOf(this.rows).filter(({ c }) => c.stage === 'abierta' || Date.now() - c.ended < 2 * 864e5);
@@ -152,6 +192,7 @@ export class Wars {
     });
     if (input.op === 'orden') return this.order(input, player, id);
     if (input.op === 'duelo') return this.duel(input, player, id);
+    if (input.op === 'bestia') return this.beast(input, player, id);
     if (input.op === 'soltar') return this.change(player, id, rows => W.warFree(rows, { player, hero: input.hero, name: this.host.rows.get(player).name || 'El narrador' }));
     const found = id && this.open(id);
     R.ensurePlayer(found && found.c.supervisor?.player === player, 'Ya no narras esa guerra.');

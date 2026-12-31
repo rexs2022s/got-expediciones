@@ -107,7 +107,7 @@ export class Duels {
     const row = player && this.host.rows.get(player), op = input.op;
     const mine = player ? [...this.live.values()].find(room => room.players.includes(player) && room.phase !== 'fin') : null;
     if (op === 'lista') return { body: { now, mine: mine?.id || null, duels: [...this.live.values()].filter(room => ['lobby', 'guerra'].includes(room.kind) && ['narra', 'elige'].includes(room.phase)).map(room => ({
-      id: room.id, mode: room.mode, turn: room.duel.turn, watching: this.watching(room, now), sides: room.duel.sides.map(s => ({ hero: s.hero, hp: s.hp })) })) } };
+      id: room.id, mode: room.mode, turn: room.duel.turn, watching: this.watching(room, now), sides: room.duel.sides.map(s => ({ hero: s.hero, hp: s.hp })) })), beasts: this.host.beasts.list(now) } };
     if (op === 'mio') return { body: { now, mine: mine?.id || null } };
     if (op === 'cronicas') return { body: { now, tales: [...this.sql.exec('SELECT state FROM duel_tales ORDER BY at DESC LIMIT 60')].map(({ state }) => { const { log, intro, ...tale } = JSON.parse(state); return tale; }) } };
     if (op === 'cronica') {

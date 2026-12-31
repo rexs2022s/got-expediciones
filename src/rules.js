@@ -154,7 +154,7 @@ const missions = [
   {id:'muro',type:'Rescate',name:'Más allá del Muro',region:'Poniente',x:223,y:147,art:0,
    title:'El cuerno en la ventisca',
    intro:'Una patrulla hizo sonar el cuerno dos veces y luego calló. Sigue las huellas de mamut hasta el paso helado y encuentra a los exploradores antes de que caiga la noche.',
-   beasts:['Mamut','Gigante norteño','Hijo del Bosque','Lobo huargo','Ciervo gigante'],rare:'Vidriagón'},
+   beasts:['Mamut','Gigante norteño','Hijo del Bosque','Lobo huargo','Ciervo gigante'],rare:'Vidriagón',amount:[3,5]},
   {id:'norte',type:'Rastreo y rescate',name:'El Norte',region:'Poniente',x:222,y:347,art:0,
    title:'El rastro del Bosque de Lobos',
    intro:'Una carreta yace volcada junto al río. Sigue el rastro de los lobos huargos hasta la costa y rescata a los viajeros que han oído cantar a las sirenas.',
@@ -191,7 +191,7 @@ const missions = [
   {id:'skagos',type:'Rescate',ship:true,wild:true,late:true,name:'Skagos',region:'Poniente',x:411,y:180,art:3,
    title:'Las hogueras falsas',
    intro:'Los skagosi encendieron hogueras en el acantilado y un barco de la Guardia encalló en las rocas. Desembarca de noche y saca a los marineros antes de que bajen los jinetes de unicornio.',
-   beasts:['Jinete de unicornio','Lobo huargo'],rare:'Vidriagón',landing:true},
+   beasts:['Jinete de unicornio','Lobo huargo'],rare:'Vidriagón',amount:[3,5],landing:true},
   {id:'paramo',type:'Recuperación',name:'Páramo Blanco',region:'Essos y más allá',x:294,y:58,art:5,
    title:'El corazón del glaciar',
    intro:'Un dragón de hielo duerme sobre las tiendas de una expedición perdida. Cruza las grietas, recupera el diario del capitán y escapa antes de que despierte.',
@@ -716,6 +716,11 @@ function gearPercent(name,traits){
   if(quality)return gearBoost.quality[Number(quality[1])-1]||0;
   return gearBoost[/^(?:Arma|Armadura) (.+)$/.exec(name)?.[1]]||0;
 }
+// Cada 5 de vidriagón y 7,500 de oro le suman un 10 % al arma que lleva puesta, hasta 5 veces. Si pierde el arma, pierde el filo.
+const edgeRules={stone:'Vidriagón',need:5,gold:7500,step:10,max:5,...settings.edge};
+const edgeOn=(game,item)=>Math.min(edgeRules.max,(item && game?.edge?.[item])||0), edgeOf=game=>edgeOn(game,game?.equipped?.arma);
+const dullEdge=(game,item)=>{if(!game.edge?.[item])return;const edge={...game.edge};delete edge[item];if(Object.keys(edge).length)game.edge=edge;else delete game.edge;};
+const wornPercent=(game,slot,traits)=>gearPercent(game?.equipped?.[slot],traits)+(slot==='arma'?edgeRules.step*edgeOf(game):0);
 const gearSlot=name=>typeof name!=='string'?null:name===relicName?'reliquia':name.startsWith('Armadura ')?'armadura':name.startsWith('Arma ')?'arma':null;
 // Todos los héroes valen 100 en el nivel 1 y suman 5 por cada nivel.
 const heroPower={base:100,level:5,...settings.heroPower};
@@ -895,7 +900,7 @@ function settleAmbush(rows,raid,actor,revolts,now=Date.now()){
   receipt.items=used;
   if(outcome==='caida' && !fx.squire){
     receipt.lost=['arma','armadura'].map(slot=>me.game.equipped?.[slot]).filter(item=>item && takeFromHouse(book,edit,me.hero,'gear',item,1));
-    copy.game.equipped={};
+    dullEdge(copy.game,copy.game.equipped?.arma);copy.game.equipped={};
   }
   let rate=outcome==='tarde'?0:won?roll()*victoryLossCap(raid.power.total,sealed.guard)*pfx.victoryLoss:
     outcome==='derrota' && pfx.defeatLoss!=null?ambushRules.losses.derrota*pfx.defeatLoss/lossRates.derrota:ambushRules.losses[outcome]??.5;
@@ -948,8 +953,8 @@ function raidTrip(target,kits={},leader=Object.keys(kits)[0],origins={}){
   }
   const groups=[...bands].map(([realm,team])=>{
     const origin=seatOf(realm), share=origin?distanceShare(origin,target,missions.filter(site=>!site.late)):.5;
-    const speed=Math.min(tripRules.maxSpeed,Math.max(0,...team.map(id=>
-      kitEffects(kits[id]?.items).speed+passiveEffects(heroHouseOf(id),target).speed+dragonSpeed(id,kits[id])+allySpeed(id,target))));
+    const all=[...bands.values()].flat(), speed=Math.min(tripRules.maxSpeed,Math.max(0,...team.map(id=>
+      kitEffects(kits[id]?.items).speed+passiveEffects(heroHouseOf(id),target).speed+dragonSpeed(id,kits[id])+Math.max(allySpeed(id,target),all.some(other=>wedded(id,other))?bondRules.wedSpeed:0))));
     const usual=Math.round((tripRules.near+(tripRules.far-tripRules.near)*share)*12)/12;
     return {realm,heroes:team,speed,back:Math.max(1/12,Math.round(usual*(1-speed/100)*12)/12)};
   });
@@ -1121,7 +1126,7 @@ function memberPower(row,kit,target,days,ctx={}){
   const resonance=ctx.resonance ?? resonanceCount(row?.hero,[],{[row?.hero]:kit});
   const morale=moraleOf(row,kit,resonance);
   const base=captain?0:heroBase(row?.hero,game);
-  const gear=captain?0:Math.round(base*gearSlots.reduce((sum,slot)=>sum+gearPercent(equipped[slot],traits),0)/100);
+  const gear=captain?0:Math.round(base*gearSlots.reduce((sum,slot)=>sum+wornPercent(game,slot,traits),0)/100);
   const hero=(base+gear)*(1+(fx.hero+pfx.hero+(captain?0:alborOf(row?.hero,equipped)))/100);
   const stable=stableOf(row?.hero,game);
   let mount=0, mountName='';
@@ -1253,6 +1258,7 @@ function readBeasts(actor,kit,rider){
   for(const id of ids){
     const beast=stable.find(entry=>entry.id===id && !isRecruit(entry.species));
     ensurePlayer(beast,'Una de esas bestias no está en tu establo.');
+    ensurePlayer(!(beast.hurt>Date.now()),beast.name+' está herida. Podrá salir en '+Math.max(1,Math.ceil((beast.hurt-Date.now())/36e5))+' h.');
     ensurePlayer(rider || !isRidden(beast.species),beast.name+' es una montura: solo sale si tu héroe va con ella.');
     ensurePlayer(!beastMarching(actor,id),beast.name+' está en otra marcha.');
     ensurePlayer(!kitBeasts(actor.game.raid?.kits?.[actor.hero]).includes(id),beast.name+' ya salió en tu partida actual.');
@@ -1393,7 +1399,7 @@ const staleMessage = 'Tu cuenta cambió en otra pestaña o dispositivo. Revisa l
 // Las invitaciones se leen desde la partida del creador y no reservan al invitado.
 const mapActions=['guard','unguard','savePlan','post','unpost','armTrap','checkPost','saveRoute','dropRoute','fleetMode','spy','askTribute','answerTribute','dropTribute'];
 const bondActions=['askPact','answerPact','dropPact','askWedding','answerWedding','dropWedding','holdWedding'];
-const partyActions=['ritual','declareWar','warInvite','warAnswer','warMove','warSplit','warMerge','warLead','warBack','warYield','freeHostage','sack','repair','startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','turnRaid','quitRaid','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','dismissTroops','giveBeast','takeGift','dropGift','nameBeast','sellGear','ambush',
+const partyActions=['ritual','sharpen','declareWar','warInvite','warAnswer','warMove','warSplit','warMerge','warLead','warBack','warYield','freeHostage','sack','repair','startTournament','start','acceptInvite','declineInvite','leaveParty','disbandParty','turnRaid','quitRaid','depart','finish','equip','trainBeast','feedBeast','adoptBeast','releaseBeast','dismissTroops','giveBeast','takeGift','dropGift','nameBeast','sellGear','ambush',
   'travel','travelBack','raven','readRavens','sendAid','recallAid','invade','joinInvasion','declineInvasion','leaveInvasion','launchInvasion','cancelInvasion','endWar','declareLosses',...bondActions,...mapActions];
 const raidLeader=raid=>raid?.leader||raid?.heroes?.[0];
 const raidHouse=(raid,id)=>raid?.houses?.[id] || (id===raidLeader(raid) && raid?.house) || findHero(id)?.house;
@@ -1455,6 +1461,18 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     checkEquipped(equipped,actor.hero,actor.id,rows);
     return [change(actor,{equipped})];
   }
+  if(action==='sharpen'){
+    const arm=actor.game.equipped?.arma, n=edgeOf(actor.game), edits=new Map(), edit=row=>{if(!edits.has(row.id))edits.set(row.id,{...row,revision:row.revision+1,game:{...row.game,bag:openBag(row.game.bag)}});return edits.get(row.id);};
+    ensurePlayer(!actor.game.raid,'No puedes mejorar el arma durante una partida.');
+    ensurePlayer(arm,'Ponte primero el arma que quieres mejorar.');
+    ensurePlayer(input.item===arm,'Tu arma cambió. Vuelve a abrir el Herrero.');
+    ensurePlayer(n<edgeRules.max,'Esa arma ya tiene las '+edgeRules.max+' mejoras.');
+    const copy=edit(actor);
+    ensurePlayer(copy.game.bag.gold>=edgeRules.gold,'Cuesta '+number.format(edgeRules.gold)+' de oro.');
+    ensurePlayer(takeFromHouse(rows,edit,actor.hero,'materials',edgeRules.stone,edgeRules.need)===edgeRules.need,'Hacen falta '+edgeRules.need+' de vidriagón en el inventario de tu casa.');
+    copy.game.bag.gold-=edgeRules.gold;copy.game.edge={...copy.game.edge,[arm]:n+1};
+    return [...edits.values()];
+  }
   // El equipo es de la casa: lo vende cualquiera y el oro es para quien vende.
   if(action==='sellGear'){
     const price=sellPrice(input.item), count=Number(input.count), stock=houseStock(actor.hero,rows);
@@ -1471,7 +1489,7 @@ function partyChanges(rows,input,asStaff=false,revolts=[]){
     ensurePlayer(takeFromHouse(rows,edit,actor.hero,'gear',input.item,count)===count,'La casa no tiene tantas piezas libres.');
     copy.game.bag.gold+=price*count;
     // Si vendes la que llevas, te la quitas.
-    if(count>loose)copy.game.equipped={...copy.game.equipped,[slot]:null};
+    if(count>loose){copy.game.equipped={...copy.game.equipped,[slot]:null};dullEdge(copy.game,input.item);}
     return [...edits.values()];
   }
   if(action==='trainBeast'){
@@ -1986,7 +2004,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now(),
         const item=p.game.equipped?.[slot];
         if(item && takeFromHouse(rows,edit,p.hero,'gear',item,1))lost.push(item);
       }
-      copy.game.equipped={};
+      dullEdge(copy.game,copy.game.equipped?.arma);copy.game.equipped={};
       receipt.lost=lost;
     }
     // Pérdidas de lo declarado, para que el staff las descuente en Discord.
@@ -2176,7 +2194,7 @@ const tournamentRules={maxBonus:100,healing:50,hours:1,travelHours:3,restHours:4
 // En la justa solo cuenta el héroe con lo que lleva puesto.
 function duelPower(heroId,game){
   const base=heroBase(heroId,game), worn=game?.equipped||{};
-  const gear=Math.round(base*gearSlots.reduce((sum,slot)=>sum+gearPercent(worn[slot]),0)/100);
+  const gear=Math.round(base*gearSlots.reduce((sum,slot)=>sum+wornPercent(game,slot),0)/100);
   return Math.round((base+gear)*(1+(alborOf(heroId,worn)+(passivesOf(heroHouseOf(heroId)).own.hero||0))/100));
 }
 function duelOdds(heroId,game,difficulty){
@@ -2337,15 +2355,57 @@ const castles=[
   ["darry","Castillo Darry","rey-harrenhal","Hoare",306,473,"torre","Darry"],
   ["pinkmaiden","Pinkmaiden","rey-harrenhal","Hoare",268,514,"torre","Piper"],
   ["acorn-hall","Acorn Hall","rey-harrenhal","Hoare",279,546,"torre","Smallwood"],
-  ["lychester","Lychester","rey-harrenhal","Hoare",327,532,"torre","Lychester"]
-].map(([id,name,realm,house,x,y,kind,holder])=>{
+  ["lychester","Lychester","rey-harrenhal","Hoare",327,532,"torre","Lychester"],
+  // La península de Valyria: cada señor dragón tiene sus vasallos y sus pueblos. Los Velaryon ya están arriba.
+  ["ormaryon","Ormaryon","rey-valyria","Targaryen",714,665,"torre","Qoherys"],
+  ["vaelyr","Vaelyr","rey-valyria","Targaryen",726,687,"puerto","Vaelaros"],
+  ["maegaria","Maegaria","rey-valyria","Targaryen",735,722,"puerto","Maegyr"],
+  ["stegaros","Stegaros","rey-valyria","Targaryen",705,720,"puerto","Staegone"],
+  ["puerto-brasa","Puerto Brasa","rey-valyria","Targaryen",707,686,"pueblo"],
+  ["pozo-humeante","Pozo Humeante","rey-valyria","Targaryen",720,676,"pueblo"],
+  ["vado-rojo","Vado Rojo","rey-valyria","Targaryen",721,718,"pueblo"],
+  ["colina-huevo","Colina del Huevo","rey-valyria","Targaryen",712,708,"pueblo"],
+  ["las-sombras","Las Sombras","rey-valyria","Targaryen",733,736,"pueblo"],
+  ["zarpa","Zarpa de Valyria","rey-valyria","Belaerys",755,740,"puerto","Celtigar"],
+  ["vhassaria","Vhassaria","rey-valyria","Belaerys",718,748,"torre","Vhassar"],
+  ["qhaedon","Qhaedon","rey-valyria","Belaerys",702,762,"puerto","Qhaedar"],
+  ["paenys","Paenys","rey-valyria","Belaerys",753,759,"puerto","Paenymion"],
+  ["rogaria","Rogaria","rey-valyria","Belaerys",724,770,"puerto","Rogare"],
+  ["puerto-obsidiana","Puerto Obsidiana","rey-valyria","Belaerys",761,749,"pueblo"],
+  ["vidrio-negro","Vidrio Negro","rey-valyria","Belaerys",719,762,"pueblo"],
+  ["bahia-humo","Bahía del Humo","rey-valyria","Belaerys",732,750,"pueblo"],
+  ["las-salinas","Las Salinas","rey-valyria","Belaerys",711,755,"pueblo"],
+  ["faro-sur","Faro del Sur","rey-valyria","Belaerys",713,770,"pueblo"],
+  ["perzion","Perzion","rey-valyria","Blackfyre",747,666,"torre","Perzarys"],
+  ["anogar","Anogar","rey-valyria","Blackfyre",738,640,"torre","Anogaryon"],
+  ["morghar","Morghar","rey-valyria","Blackfyre",771,654,"puerto","Morghaerys"],
+  ["vezos","Vezos","rey-valyria","Blackfyre",766,685,"puerto","Vezoryn"],
+  ["nuqir","Ñuqir","rey-valyria","Blackfyre",731,656,"torre","Nuqiros"],
+  ["ceniza-alta","Ceniza Alta","rey-valyria","Blackfyre",751,651,"pueblo"],
+  ["mina-honda","Mina Honda","rey-valyria","Blackfyre",744,681,"pueblo"],
+  ["las-forjas","Las Forjas","rey-valyria","Blackfyre",746,696,"pueblo"],
+  ["puente-basalto","Puente de Basalto","rey-valyria","Blackfyre",775,670,"pueblo"],
+  ["costa-negra","Costa Negra","rey-valyria","Blackfyre",765,700,"pueblo"],
+  // Los castillos extra de los valyrios, en la costa de Essos. Su líder les pone nombre.
+  ["eglion","Eglion","rey-valyria","Belaerys",507,627,"puerto",null,true],
+  ["essos-targaryen","Fuerte Targaryen","rey-valyria","Targaryen",546,549,"puerto",null,true],
+  ["essos-blackfyre","Fuerte Blackfyre","rey-valyria","Blackfyre",487,556,"puerto",null,true],
+  ["essos-velaryon","Fuerte Velaryon","rey-valyria","Velaryon",483,595,"puerto",null,true]
+].map(([id,name,realm,house,x,y,kind,holder,extra])=>{
   const keeper=holder||minorHolders[id], minor=kind!=='sede' || !heroes.some(h=>h.house===house);
-  return {id:'cas-'+id,name,realm,house,x,y,kind,...(minor?{minor}:{}),...(keeper?{holder:keeper}:{})};
+  return {id:'cas-'+id,name,realm,house,x,y,kind,...(minor?{minor}:{}),...(keeper?{holder:keeper}:{}),...(extra?{extra,first:name}:{})};
 });
 // Hombres propios de cada castillo menor: de 200 a 400, siempre los mismos.
-const ownGuards=castle=>castle?.minor?200+10*([...castle.id].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,7)%21):sackRules.guards;
+const ownGuards=castle=>castle?.extra?400:castle?.minor?200+10*([...castle.id].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,7)%(castle.kind==='pueblo'?10:21)):sackRules.guards;
+// Un pueblo gasta de 10,000 a 20,000 de oro en su defensa: los más ricos tienen más gente y escorpiones. Un cuarto lo guarda en su almacén.
+const worthOf=castle=>castle?.minor?10000+50*(ownGuards(castle)-200):0, storeOf=castle=>Math.round(worthOf(castle)*sackRules.store);
+const townBolts=castle=>worthOf(castle)>=sackRules.rich?sackRules.bolts:0, isTown=castle=>!!castle?.minor && (!!castle.holder || castle.kind==='pueblo');
 const keeperOf=castle=>castle.holder||castle.house;
 const castleById=id=>castles.find(c=>c.id===id)||null;
+// El líder de la casa le pone nombre a su castillo extra. Sin nombre, vuelve al primero.
+const castleName=text=>cleanText(typeof text==='string'?text:'',32).replace(/\s+/g,' ');
+function nameCastle(id,name){const castle=castleById(id);if(castle?.extra)castle.name=castleName(name)||castle.first;return castle;}
+const marksCastle=(hero,castle)=>!!castle && !!hero && heroHouseOf(hero)===castle.house && (houseLeaders[castle.house]===hero || !heroes.some(h=>h.id===houseLeaders[castle.house])), hasPhoto=castle=>!!castle && (castle.extra || (castle.kind==='sede' && !castle.minor));
 // Un héroe creado en la página entra en la misma lista. La sede de una casa que no tenía a nadie deja de ser un castillo menor.
 function addHero(hero){
   const at=heroes.findIndex(h=>h.id===hero.id);
@@ -2464,7 +2524,7 @@ function castlesOf(heroId){
 }
 // ===== Alianzas, vasallos y matrimonios =====
 // Cada casa tiene hasta 3 aliados: 2 por acuerdo y 1 por boda. No se pueden romper.
-const bondRules={pacts:2,ally:20,vassal:10,stranger:20,speed:10,weddingHours:5,...settings.bonds};
+const bondRules={pacts:2,ally:20,wed:30,wedSpeed:15,vassal:10,stranger:20,speed:10,weddingHours:5,...settings.bonds};
 const vassalsOf={Arryn:['Royce'],Reyne:['Lannister','Serrett'],Martell:['Dayne'],Tully:['Greyjoy'],Targaryen:['Velaryon'],...settings.vassals};
 const houseLeaders={Stark:'ovidia-stark',Targaryen:'samael-i-targaryen',Belaerys:'arion-belaerys',Reyne:'rylandd-reyne',Gardener:'gareth-gardener',Durrandon:'boros-durrandon',Tully:'brandon-i-tully',
   Arryn:'august-arryn',Martell:'tyene-nymeros-martell',Lannister:'nartex-lannister',Hightower:'lucian-hightower',Greyjoy:'garrell-greyjoy',Dayne:'aella-dayne',Bolton:'vaegon-bolton',
@@ -2492,6 +2552,8 @@ function readBonds(rows){
 const setBonds=book=>{bondBook={allies:book?.allies||{},couples:book?.couples||{}};};
 const alliesOf=house=>Object.keys(bondBook.allies[house]||{});
 const areAllies=(a,b)=>!!bondBook.allies[a]?.[b];
+// Dos casas unidas por una boda, o dos esposos de la misma casa.
+const wedHouses=(a,b)=>bondBook.allies[a]?.[b]==='boda', wedded=(a,b)=>a!==b && (heroHouseOf(a)===heroHouseOf(b)?spouseOf(a)===b:wedHouses(heroHouseOf(a),heroHouseOf(b)));
 const isVassal=(a,b)=>!!vassalsOf[a]?.includes(b) || !!vassalsOf[b]?.includes(a);
 const spouseOf=id=>bondBook.couples[id]||null;
 const alliedLand=(house,realm)=>landOfHouse(house)!==realm && alliesOf(house).some(other=>landOfHouse(other)===realm);
@@ -2499,8 +2561,10 @@ const alliedLand=(house,realm)=>landOfHouse(house)!==realm && alliesOf(house).so
 function companyOf(heroId,crew){
   const own=heroHouseOf(heroId), others=[...new Set(crew.map(heroHouseOf))].filter(house=>house && house!==own), notes=[];
   let percent=0, strangers=[];
+  if(crew.some(id=>heroHouseOf(id)===own && wedded(heroId,id))){percent+=bondRules.wed;notes.push('Va con su pareja: +'+bondRules.wed+' %');}
   for(const house of others){
-    if(areAllies(own,house)){percent+=bondRules.ally;notes.push('Casa '+house+', aliada: +'+bondRules.ally+' %');}
+    if(wedHouses(own,house)){percent+=bondRules.wed;notes.push('Casa '+house+', unida por matrimonio: +'+bondRules.wed+' %');}
+    else if(areAllies(own,house)){percent+=bondRules.ally;notes.push('Casa '+house+', aliada: +'+bondRules.ally+' %');}
     else if(isVassal(own,house)){percent+=bondRules.vassal;notes.push('Casa '+house+', '+(vassalsOf[own]?.includes(house)?'vasalla':'tu señor')+': +'+bondRules.vassal+' %');}
     else strangers.push(house);
   }
@@ -3089,7 +3153,7 @@ const duelist=(heroId,game,mode)=>{
   if(song)for(const key of stats.breaks)attrs[key]++;
   // En Parejo todos son nivel 1 con el mismo equipo.
   const worn=game?.equipped||{};
-  return {hero:heroId,name:hero.name,house:hero.house,attrs,level:song?stats.level:1,weapon:song?worn.arma||'':'',armor:song?worn.armadura||'':'',
+  return {hero:heroId,name:hero.name,house:hero.house,attrs,level:song?stats.level:1,weapon:song?worn.arma||'':'',armor:song?worn.armadura||'':'',keen:song?edgeRules.step*edgeOf(game):0,
     hp:100,fx:[],wait:0,uses:0,shown:false,missed:0,last:null,streak:0,pick:null,edge:0,force:1,par:duelPar[heroId]||1};
 };
 function duelNpc(level){
@@ -3100,7 +3164,7 @@ function duelNpc(level){
 function weighSides([a,b]){
   for(const [me,foe] of [[a,b],[b,a]]){
     if(me.npc || foe.npc)continue;
-    const level=(20+me.level)/(20+foe.level), steel=(100+gearPercent(me.weapon))/(100+gearPercent(foe.armor)), base=(100+gearPercent(foe.weapon))/(100+gearPercent(me.armor));
+    const level=(20+me.level)/(20+foe.level), steel=(100+gearPercent(me.weapon)+(me.keen||0))/(100+gearPercent(foe.armor)), base=(100+gearPercent(foe.weapon)+(foe.keen||0))/(100+gearPercent(me.armor));
     me.edge=between(Math.round((me.level-foe.level)/6),-5,5);
     me.force=between(Math.sqrt(level)*Math.sqrt(steel/base),.7,1.45);
   }
@@ -4586,7 +4650,7 @@ const skyTravel=(from,to,now=Date.now())=>between(1-skyRules.travel*[...new Set(
 // ===== Saqueos =====
 // Solo juega el atacante. El castillo responde con lo que su casa dejó puesto: guarnición, defensa escrita y puestos en el camino.
 const sackRules={free:50,step:50,max:300,price:2000,near:4,far:10,choose:12,watch:24,idle:24,peace:72,rest:24,alarm:5,warned:2,cleared:2,clue:2,loaded:1,guards:100,captain:72,cap:8,context:3,
-  gold:{exito:.15,critico:.3},treasury:20000,income:2000,stock:100,wild:{exito:.25,critico:.5},goods:{exito:.15,critico:.3},supplies:{exito:.1,critico:.2},log:80,...settings.sack};
+  gold:{exito:.15,critico:.3},store:.25,refill:3,rich:17000,bolts:10,town:{exito:.5,critico:1},stock:100,wild:{exito:.25,critico:.5},goods:{exito:.15,critico:.3},supplies:{exito:.1,critico:.2},log:80,...settings.sack};
 const sackSteps=[25,50,75,100,125];
 // Pérdidas de cada tirada de combate, del 0 al 20: las propias y las del enemigo, en %.
 const sackLosses=[[100,0],[90,0],[80,0],[70,5],[60,5],[50,5],[40,5],[35,5],[30,10],[25,10],[20,10],[10,20],[10,25],[10,30],[5,40],[5,50],[5,60],[5,70],[0,80],[0,90],[0,100]];
@@ -4647,10 +4711,11 @@ const peaceOf=(rows,castle)=>Math.max(0,...rows.map(p=>p.game?.peace?.[castle]||
 const damageOf=(rows,castle)=>Object.assign({},...rows.filter(p=>p.hero && p.game?.damage?.[castle]).map(p=>p.game.damage[castle]));
 const brokenFor=(rows,hero,part)=>{const seat=castleOfHouse(heroHouseOf(hero));return !!seat && !!damageOf(rows,seat.id)[part];};
 const sackHost=(rows,castle)=>rows.filter(p=>p.hero && (heroHouseOf(p.hero)===castleById(castle).house || (castleById(castle).minor && kingOver(p.hero,castleById(castle).house))));
-// Cada castillo menor tiene su propio tesoro: gana oro cada día hasta un tope. Lo robado se anota en la cuenta de quien se lo llevó.
+// Cada castillo menor guarda un cuarto de lo que vale. Después de un robo se repone solo en 3 días. Lo robado se anota en la cuenta de quien se lo llevó.
 function coffersOf(rows,castle,now=Date.now()){
   const last=rows.map(p=>p.game?.coffers?.[castle]).filter(Boolean).sort((a,b)=>b.at-a.at)[0];
-  return last?Math.min(sackRules.treasury,Math.floor(last.left+sackRules.income*(now-last.at)/dayMs)):sackRules.treasury;
+  const full=storeOf(castleById(castle));
+  return last?Math.min(full,Math.floor(Math.min(full,last.left)+full*(now-last.at)/(sackRules.refill*dayMs))):full;
 }
 // Cuánta gente nombra una línea de la defensa. «2 mil» son 2,000, y «cada 2 horas» o «a 30 metros» no es gente.
 const menIn=text=>[...String(text).matchAll(/(\d[\d.,]*)\s*(mil(?!\p{L}))?\s*(?:(horas?|h|minutos?|min|d[ií]as?|noches?|metros?|m|pasos?|turnos?|veces|rondas?)(?!\p{L}))?/giu)]
@@ -4797,7 +4862,7 @@ function endSack(rows,book,row,s,now,how){
     if(seat && players.length)for(const p of players){const other=book.edit(p), n=Math.floor(other.game.bag.gold*rate);if(n>0){other.game.bag={...other.game.bag,gold:other.game.bag.gold-n};gain.gold=(gain.gold||0)+n;}}
     else{
       const chest=coffersOf(rows.map(p=>book.row(p.id)),s.castle,now);
-      gain.gold=Math.floor(chest*rate/sackRules.gold.critico*sackRules.wild.critico);
+      gain.gold=Math.floor(chest*(rate>=sackRules.gold.critico?sackRules.town.critico:sackRules.town.exito));
       copy.game.coffers={...copy.game.coffers,[s.castle]:{at:now,left:chest-gain.gold}};
     }
     if(gain.gold)took.push(number.format(gain.gold)+' de oro');
@@ -5191,7 +5256,7 @@ function sackLeave(rows,player,now=Date.now()){
 }
 // ===== Guerra =====
 // Empieza con cada héroe y cada tropa donde está en el mapa. Se acaba al tomar el castillo principal o cuando un bando se rinde.
-const warRules={price:25000,choose:12,crew:6,helpers:8,away:.5,local:.25,idle:10,peace:72,garrison:400,stay:50,half:.5,near:2,vassals:4,spread:60,need:2,edge:2,cap:12,context:3,cut:.6,kill:1.5,rout:.08,person:1.25,hole:.3,chest:.5,loot:.3,barrels:10,log:120,rounds:16,fear:2,fall:3,drop:6,squads:5,tire:3,...settings.war};
+const warRules={price:25000,choose:12,crew:6,helpers:8,away:.5,local:.25,idle:10,peace:72,garrison:400,stay:50,half:.5,near:2,vassals:4,spread:60,need:2,edge:2,cap:12,context:3,cut:.6,kill:1.5,rout:.08,person:1.25,hole:.3,chest:1,loot:.3,barrels:10,log:120,rounds:16,fear:2,fall:3,drop:6,squads:5,tire:3,...settings.war};
 const warSteps=[1.25,1.5,1.75,2,2.25,3,4,5,7,10];
 const warForce=(mine,theirs)=>theirs<=0?10:mine<=0?-10:mine>=theirs?warSteps.filter(n=>mine/theirs>=n).length:-warSteps.filter(n=>theirs/mine>=n).length;
 const warFronts={
@@ -5236,8 +5301,8 @@ const warFor=(rows,hero)=>openWars(rows).find(({c})=>warSide(c,hero))||null;
 const farFrom=(a,b)=>Math.hypot(castleById(a).x-castleById(b).x,castleById(a).y-castleById(b).y);
 // Los pueblos y castillos pequeños que defienden ese castillo principal. A un rey lo ayudan todos los que le sirven, aunque estén en otro reino; a las demás casas, los más cercanos.
 function warZone(c){
-  const seat=castleById(c.seat), list=castles.filter(x=>x.minor && (x.house==='Bolton'?'rey-rojas':x.realm)===seat.realm && x.house!==c.house && !crownOver(c.house,x.house)).sort((x,y)=>farFrom(x.id,seat.id)-farFrom(y.id,seat.id));
-  return (heroHouseOf(realmKings[seat.realm])===c.foe?list:list.slice(0,warRules.vassals)).map(x=>x.id);
+  const seat=castleById(c.seat), dragon=seat.realm==='rey-valyria' && (vassalsOf[c.foe] || !Object.values(vassalsOf).flat().includes(c.foe)?c.foe:Object.keys(vassalsOf).find(lord=>vassalsOf[lord].includes(c.foe))), list=castles.filter(x=>x.minor && !x.extra && (!dragon || x.house===dragon) && (x.house==='Bolton'?'rey-rojas':x.realm)===seat.realm && x.house!==c.house && !crownOver(c.house,x.house)).sort((x,y)=>farFrom(x.id,seat.id)-farFrom(y.id,seat.id));
+  return (heroHouseOf(realmKings[seat.realm])===c.foe || dragon===c.foe?list:list.slice(0,warRules.vassals)).concat(castles.filter(x=>x.extra && x.house===c.foe)).map(x=>x.id);
 }
 const warMen=(c,id)=>c.held[id]?0:c.npc[id]??(id===c.seat?warRules.garrison:ownGuards(castleById(id)));
 const occupied=(rows,id)=>openWars(rows).some(({c})=>c.held[id] || c.battles[id]);
@@ -5347,21 +5412,23 @@ function hostsAt(rows,c,id,side){
   }
   const list=[...all.values()].sort((a,b)=>a.id===b.id?a.squad-b.squad:0);
   for(const h of list)if(freeAt(h.row,id) && !list.some(x=>x.id===h.id && x.person))h.person=true;
+  for(const h of list)if(h.person && list.some(x=>x.person && wedded(h.id,x.id)))h.wed=true;
   return list.filter(h=>h.moves.some(loadedMove) || h.person);
 }
 const hostName=(h,list)=>(list.filter(x=>x.id===h.id).length>1?h.squad?'El escuadrón '+h.squad+' de ':'La guarnición de ':'')+findHero(h.id).name;
 const hostMen=h=>h.npc?h.men:h.moves.reduce((n,m)=>n+sackMen(m)+(m.beasts||[]).length,0)+(h.person?1:0);
 const siegeAt=(h,front)=>h.npc?0:h.moves.reduce((sum,m)=>sum+armyUnits.siege.reduce((n,u)=>n+(u.id==='barril'?0:(m.units?.[u.id]||0)*u.power*(front==='puerta' && u.id==='ariete'?2:front==='muralla' && ['catapulta','trebuquete'].includes(u.id)?1.5:1)),0),0);
 const barrelsOf=h=>h.npc?0:h.moves.reduce((n,m)=>n+(m.units?.barril||0),0);
-function hostForce(h,front){
+const hostForce=(h,front)=>hostPower(h,front)*(h.wed?1+bondRules.wed/100:1);
+function hostPower(h,front){
   if(h.npc)return ['mar','cielo'].includes(front)?0:h.men;
   // Sin barcos se pelea desde balsas y cubiertas ajenas.
-  if(front==='bocana')return hostForce(h,'mar')||.4*hostForce(h,'plaza');
+  if(front==='bocana')return hostPower(h,'mar')||.4*hostPower(h,'plaza');
   if(front==='mar')return h.moves.reduce((sum,m)=>sum+(armyUnits.ships.some(u=>m.units?.[u.id]>0)?seaForce(h.row,m):0),0);
   if(front==='cielo')return h.moves.reduce((sum,m)=>sum+landForce(h.row,{units:{},recruits:[],beasts:(m.beasts||[]).filter(id=>isFlyer(h.row,id))}),0);
   return h.moves.reduce((sum,m)=>sum+landForce(h.row,m),0)*(h.person?warRules.person:1)+(h.person?10:0);
 }
-const bySea=castle=>castle.kind==='puerto' || seaPoints.some(p=>p.near===castle.id && Math.hypot(p.x-castle.x,p.y-castle.y)<34);
+const bySea=castle=>castle.kind==='puerto' || seaPoints.some(p=>(p.near===castle.id || castle.kind==='pueblo') && Math.hypot(p.x-castle.x,p.y-castle.y)<(castle.kind==='pueblo'?14:34));
 function frontsOf(rows,c,b){
   const castle=fieldOf(c,b.castle), list=[...warStages(castle)[b.phase]], all=[...hostsAt(rows,c,b.castle,'a'),...hostsAt(rows,c,b.castle,'d')];
   if(!castle.trap && !b.phase && bySea(castle) && all.some(h=>hostForce(h,'mar')>0))list.push('mar');
@@ -5371,7 +5438,7 @@ function frontsOf(rows,c,b){
 }
 // Quién manda gente a la batalla y en qué ronda llega. Los más cercanos, primero.
 function reliefFor(c,id){
-  const seat=id===c.seat, list=warZone(c).filter(x=>x!==id && !c.held[x] && !c.battles[x] && warMen(c,x)>warRules.stay).sort((x,y)=>farFrom(x,id)-farFrom(y,id)).slice(0,seat?99:warRules.near);
+  const seat=id===c.seat, list=warZone(c).filter(x=>x!==id && !(castleById(x).extra && farFrom(x,id)>120) && !c.held[x] && !c.battles[x] && warMen(c,x)>warRules.stay).sort((x,y)=>farFrom(x,id)-farFrom(y,id)).slice(0,seat?99:warRules.near);
   return list.map(x=>{const men=seat?warMen(c,x)-warRules.stay:Math.floor(warMen(c,x)*warRules.half);c.npc={...c.npc,[x]:warMen(c,x)-men};return {castle:x,men,from:men,due:between(1+Math.round(farFrom(x,id)/warRules.spread),2,4)};});
 }
 // Un héroe solo no sostiene una batalla: cuentan las tropas.
@@ -5609,11 +5676,460 @@ function duelAlone(d,roll){
   return d;
 }
 const warDuelPlace=(castle,phase)=>castle.trap?castle.sea?'la cubierta de un barco, en '+inField(castle):'el camino, en plena emboscada, en '+inField(castle):phase?'el patio de '+castle.name+', entre los dos ejércitos':'el barro, frente a la puerta de '+castle.name;
+// ===== Pelea de bestias =====
+// Monturas con su jinete, hasta 6 por bando. Todos eligen a la vez, tiran un d20 y la página decide; la IA solo lo cuenta.
+// Hay dos distancias: cerca se muerde y lejos solo llegan los poderes. Las que vuelan empiezan arriba.
+const beastRules={choose:60,turns:40,crew:6,recharge:3,high:2,run:2,base:19,misses:3,hurt:3,tired:1,left:4,leftRounds:2,win:2,refuse:2,
+  group:10,groups:5,each:3,smash:[2,4],smashTop:[5,8],smashNeed:12,hours:12,
+  passes:3,alone:2,rest:24,shot:5,luck:15,slip:10,free:5,need:2,gate:3,wall:2,kill:.05,cap:.2,hide:.3,...settings.beastDuel};
+const beastMoves={
+  atacar:{name:'Atacar',stat:'fuerza',aim:true,hint:'Garras, colmillos, cuernos o pinzas. Solo de cerca.'},
+  esquivar:{name:'Esquivar',stat:'rapidez',hint:'Evita todo el golpe o lo recibe entero.'},
+  aguantar:{name:'Aguantar',stat:'dureza',hint:'Recibe menos de la mitad. Contra el fuego protege poco.'},
+  esperar:{name:'Esperar y morder',stat:'fuerza',hint:'Si vienen a morderte o se acercan, muerdes primero. Si nadie viene, pierdes el turno.'},
+  acercarse:{name:'Acercarse',stat:'rapidez',aim:true,hint:'Bajas o alcanzas al que se aleja. El turno siguiente atacas mejor.'},
+  alejarse:{name:'Alejarse',stat:'rapidez',hint:'De cerca ya no te alcanzan. El fuego sí, y duele más.'},
+  rugir:{name:'Rugir',stat:'porte',aim:true,hint:'El rival tira peor el turno siguiente.'},
+  poder:{name:'Poder',stat:'porte',aim:true,hint:'El de su especie. Se recarga en 3 turnos.'},
+  destruir:{name:'Romper escorpiones',stat:'fuerza',hint:'Atacas las máquinas del castillo en vez de a otra bestia.'}
+};
+// Qué hace el poder de cada especie. «lejos» alcanza a cualquiera; los demás piden estar cerca.
+const beastPowers={
+  'Dragón':{par:0.89,name:'Fuego',far:true,mult:1.3,cover:.75,hit:[['quema',4,3]],hint:'Llega lejos y quema varios turnos. Cubrirse no basta.',verb:'lanza una llamarada'},
+  'Dragón valyrio':{par:0.89,name:'Fuego',far:true,mult:1.3,cover:.75,hit:[['quema',4,3]],hint:'Llega lejos y quema varios turnos. Cubrirse no basta.',verb:'lanza una llamarada'},
+  'Dragón de hielo':{par:1.01,name:'Aliento helado',far:true,mult:1.2,cover:.7,hit:[['lento',5,2],['torpe',2,2]],hint:'Llega lejos y deja lento al rival.',verb:'suelta un aliento helado'},
+  Grifo:{par:1.05,name:'Aliento gélido',far:true,mult:1.15,cover:.7,hit:[['lento',5,2],['torpe',2,2]],hint:'Llega lejos y deja lento al rival.',verb:'suelta un aliento gélido'},
+  'Drake valyrio':{par:0.86,name:'Ascuas',far:true,mult:1.15,near:1.45,cover:.75,hit:[['quema',3,2]],hint:'Ráfaga corta de fuego. De cerca pega mucho más.',verb:'escupe una ráfaga de ascuas'},
+  'Cocatriz valyria':{par:0.97,name:'Veneno',far:true,mult:.8,cover:.6,hit:[['veneno',5,3]],hint:'Escupe una ponzoña que hace daño varios turnos.',verb:'escupe su veneno'},
+  Hipocampo:{par:1.01,name:'Chorro de agua',far:true,mult:1,cover:.6,push:true,hit:[['expuesto',25,2]],hint:'Lo saca de equilibrio: recibe más daño. A quien está arriba lo hace bajar.',verb:'lanza un chorro de agua'},
+  Mamut:{par:1.04,name:'Embestida',mult:1.75,cover:.8,miss:[['expuesto',25,2]],hint:'Muy fuerte, y aguantar casi no sirve. Si la esquivan, queda abierto.',verb:'embiste con todo su peso'},
+  'Escorpión gigante':{par:0.96,name:'Aguijón',mult:1,cover:.7,bonus:2,hit:[['veneno',5,3],['lento',4,2]],hint:'Sujeta con las pinzas y envenena.',verb:'sujeta con las pinzas y clava el aguijón'},
+  'Ciervo gigante':{par:0.90,name:'Astas',guard:true,bonus:6,mult:1.8,hint:'Baja la cabeza: a quien venga a morderlo le devuelve el golpe. Si nadie viene, embiste al que eligió.',verb:'baja las astas'},
+  'Tortuga gigante':{par:1.21,name:'Caparazón',shell:.15,heal:9,self:true,hint:'Casi nada le hace daño este turno, y se repone un poco.',verb:'se mete en el caparazón'},
+  'Kirin valyrio':{par:1.15,name:'Presencia',awe:3,heal:12,self:true,hint:'Intimida a todos los rivales, se repone y se quita los males.',verb:'se planta y mira a los suyos y a los otros'}
+};
+const beastStates={quema:'Se quema',veneno:'Envenenada',lento:'Lenta',torpe:'Asustada',expuesto:'Abierta',impulso:'Con impulso',furia:'Con rabia'};
+const isWinged=species=>['Dragón','Grifo'].includes(kindOf(species)?.name), isSwimmer=species=>['Montura marina','Coloso marino'].includes(kindOf(species)?.name);
+const beastFit=(entry,now=Date.now())=>!!entry && isRidden(entry.species) && !(entry.hurt>now);
+const beastFx=(f,id)=>f.fx.filter(x=>x.id===id).reduce((n,x)=>n+x.n,0);
+// Los puntos que le subió su jinete, comparados con los que tendría repartidos por igual. De 0 a 5.
+function beastAttrs(view){
+  const {kind}=view, avg=Math.max(1,kind.points(view.level)/kind.stats.length), top=Math.min(5,1+Math.floor(view.level/8)), part=(...names)=>{const name=names.find(n=>kind.stats.includes(n));return name?between(Math.round(2*(view.stats?.[name]||0)/avg),0,top):0;};
+  return {fuerza:part('Fuerza'),rapidez:part('Agilidad','Velocidad'),dureza:part('Resistencia','Durabilidad'),piel:part('Vitalidad','Durabilidad'),porte:part('Poder','Tamaño')};
+}
+function beastFighter(row,id,side,{hp=100,auto=false}={}){
+  const entry=stableOf(row.hero,row.game).find(e=>e.id===id), view=beastView(entry,Date.now(),growthRate(row.hero,entry.species)), hero=findHero(row.hero), attrs={...hero.attrs}, fly=isWinged(entry.species);
+  for(const key of progressAt(row.game||{xp:0}).breaks||[])attrs[key]++;
+  return {id,hero:row.hero,rider:hero.name,house:hero.house,side,name:view.name,species:view.species,level:view.level,stats:beastAttrs(view),lead:between(Math.floor(duelMod(Math.max(attrs.sabiduria,attrs.carisma))/2),0,3),
+    fly,hp,far:fly,high:0,run:0,wait:0,fx:[],pick:null,aim:null,last:null,streak:0,missed:0,auto,out:null};
+}
+// Bestias salvajes para practicar y para las pruebas: mismas reglas, sin dueño.
+const beastEdge=(a,b)=>between(Math.round((a.level-b.level)/6),-5,5), beastForce=(a,b)=>between(Math.sqrt((20+a.level)/(20+b.level)),.7,1.45);
+const beastPower=f=>beastPowers[f.species]||beastPowers.Mamut, inPlay=f=>!f.out, beastFoes=(d,i)=>d.fighters.map((f,j)=>({f,j})).filter(({f})=>inPlay(f) && f.side!==d.fighters[i].side).map(({j})=>j);
+const newBeastFight=({fighters,castle=null,place=''})=>({fighters,castle,place,turn:0,log:[],over:null});
+const castleGroups=k=>k?Math.min(beastRules.groups,Math.floor(k.bolts/beastRules.group)):0;
+// Reparte los grupos de escorpiones: juntos, hasta 3 al primero y el resto al siguiente; repartidos, uno a cada uno.
+function aimGroups(groups,list,aim){
+  const order=[...list].sort((a,b)=>(b.id===aim?.first)-(a.id===aim?.first) || b.level-a.level), out={};
+  if(!order.length)return out;
+  for(let g=0;g<groups;g++){
+    const next=aim?.mode==='repartir'?order.filter(f=>(out[f.id]||0)<beastRules.each).sort((a,b)=>(out[a.id]||0)-(out[b.id]||0))[0]:order.find(f=>(out[f.id]||0)<beastRules.each);
+    if(!next)break;out[next.id]=(out[next.id]||0)+1;
+  }
+  return out;
+}
+const tough=f=>f.level>100?.5:1;
+// Por qué no se puede usar un movimiento. Vacío si se puede.
+function beastBlock(d,i,move,aim=null){
+  const me=d.fighters[i], foes=beastFoes(d,i), foe=aim===null?null:d.fighters[aim], valid=aim===null || foes.includes(aim), p=beastPower(me);
+  if(typeof move!=='string' || !Object.hasOwn(beastMoves,move))return 'Elige qué hace tu bestia.';
+  if(!valid)return 'Elige a un rival que siga en pie.';
+  if(me.far && me.high>=beastRules.high && !['acercarse','alejarse'].includes(move))return me.fly?'Ya llevas '+beastRules.high+' turnos arriba: baja o escapa.':'Ya llevas '+beastRules.high+' turnos lejos: acércate o escapa.';
+  const near=j=>!d.fighters[j].far, some=find=>aim===null?foes.some(find):find(aim);
+  if(move==='atacar'){if(me.far)return me.fly?'Desde arriba no llegas. Acércate primero.':'Estás lejos. Acércate primero.';if(!some(near))return foe?.fly || aim===null?'Está en el aire. Espera a que baje.':'Está lejos. Acércate primero.';}
+  if(move==='esperar' && me.far)return 'Hay que estar cerca para morder.';
+  if(move==='acercarse' && !me.far && !some(j=>d.fighters[j].far && (me.fly || !d.fighters[j].fly)))return some(near)?'Ya están cerca.':'Está en el aire y no puedes subir.';
+  if(move==='poder'){
+    if(me.wait>0)return me.wait===1?'Vuelve en 1 turno.':'Vuelve en '+me.wait+' turnos.';
+    if(!p.far && !p.self && (me.far || (!p.guard && !some(near))))return me.far?'Tienes que estar cerca.':'Está fuera de tu alcance.';
+  }
+  if(move==='destruir'){
+    if(!d.castle || d.castle.side===me.side)return 'Aquí no hay máquinas que romper.';
+    if(!me.fly)return 'Solo llegan las que vuelan.';
+    if(d.castle.bolts<=0)return 'Ya no quedan escorpiones.';
+  }
+  return '';
+}
+const needsAim=(f,move)=>!!beastMoves[move]?.aim && !(move==='poder' && beastPower(f).self) && !(move==='acercarse' && f.far);
+const beastAims=(d,i,move)=>beastFoes(d,i).filter(j=>!beastBlock(d,i,move,j));
+function beastTurn(d,roll){
+  const F=d.fighters, die=()=>1+Math.min(19,Math.floor(roll()*20)), R={}, beats=[], gain=(j,id,n,t)=>{R[j].gain.push({id,n,t});}, start=F.map(f=>({hp:f.hp,far:f.far})), live=F.map((f,i)=>i).filter(i=>inPlay(F[i]));
+  d.turn++;
+  for(const i of live){
+    const f=F[i];
+    if(beastBlock(d,i,f.pick))f.pick=!beastBlock(d,i,'aguantar')?'aguantar':'acercarse';
+    if(needsAim(f,f.pick)){const list=beastAims(d,i,f.pick);if(!list.includes(f.aim))f.aim=list[0]??beastFoes(d,i)[0]??null;}else f.aim=null;
+    const repeat=f.last===f.pick && !['acercarse','alejarse','poder'].includes(f.pick)?Math.min(6,2*f.streak):0, n=die();
+    R[i]={die:n,mod:f.stats[beastMoves[f.pick].stat]+f.lead-beastFx(f,'torpe')-repeat+(['atacar','poder','rugir'].includes(f.pick)?beastFx(f,'impulso'):0)-(['esquivar','alejarse','acercarse'].includes(f.pick)?beastFx(f,'lento'):0),hurt:0,heal:0,gain:[],how:'',met:null};
+    R[i].total=R[i].die+R[i].mod;
+  }
+  const pick=i=>F[i].pick, power=i=>pick(i)==='poder'?beastPower(F[i]):null, guards=i=>pick(i)==='esperar' || !!power(i)?.guard;
+  // 1. Quién se aleja, quién alcanza y quién llega.
+  const fled=new Set(), caught=new Set(), landed=new Set();
+  // Desde lejos no se elige a quién: acercarse persigue a cualquiera que intente irse.
+  const after=(j,i)=>pick(j)==='acercarse' && F[j].side!==F[i].side && (F[j].aim===i || (F[j].aim===null && start[j].far));
+  for(const i of live)if(pick(i)==='alejarse'){
+    const chase=live.filter(j=>!R[j].how && after(j,i) && (F[j].fly || !F[i].fly)).map(j=>({j,n:R[j].total+beastEdge(F[j],F[i])})).sort((a,b)=>b.n-a.n)[0], mine=R[i].total+(chase?beastEdge(F[i],F[chase.j]):0);
+    if(chase && chase.n>=mine){caught.add(i);F[i].far=false;F[i].run=0;R[i].how='alcanzada';R[i].met=chase.j;R[chase.j].how='alcanza';R[chase.j].met=i;F[chase.j].far=false;landed.add(chase.j);}
+    else{F[i].far=true;F[i].run++;R[i].how=F[i].run>=beastRules.run?'escapa':'lejos';if(chase){R[i].met=chase.j;for(const j of live)if(!R[j].how && after(j,i) && (F[j].fly || !F[i].fly)){R[j].how='sin alcanzar';R[j].met=i;}}if(F[i].run>=beastRules.run)fled.add(i);}
+  }
+  for(const i of live)if(pick(i)==='acercarse' && !R[i].how){
+    const to=F[i].aim, rise=to!==null && F[to].far && inPlay(F[to]);
+    if(F[i].far){F[i].far=false;landed.add(i);}
+    if(rise && (F[i].fly || !F[to].fly)){F[to].far=false;landed.add(i);R[i].met=to;}
+    R[i].how='llega';
+  }
+  // 2. Golpes. Quien espera muerde al primero que venga.
+  const passive=(i,plus=0)=>10+Math.max(F[i].stats.rapidez,F[i].stats.dureza)+plus-(beastFx(F[i],'expuesto')?2:0), bitten=new Set();
+  const wound=(from,to,mult,margin,crit)=>(beastRules.base+between(margin,0,10)*.8)*mult*(beastPower(F[from]).par||1)*beastForce(F[from],F[to])*(1-.03*F[to].stats.piel)*(1+beastFx(F[from],'furia')/100)*(1+beastFx(F[to],'expuesto')/100)*(crit?1.5:1);
+  const harm=(from,to,n,how,more={})=>{n=Math.max(1,n);R[to].hurt+=n;beats.push({who:from,to,how,hurt:Math.round(n),...more});};
+  const bite=(i,j,mult,how)=>{if(bitten.has(i))return;bitten.add(i);R[i].how='muerde primero';R[i].met=j;harm(i,j,wound(i,j,mult,6,R[i].die===20),how);};
+  const readied=i=>R[i].total+(power(i)?.bonus??3);
+  for(const i of [...live].sort((a,b)=>R[b].total-R[a].total)){
+    const move=pick(i), p=power(i), to=F[i].aim, strike=move==='atacar' || (p && !p.self && !p.guard);
+    if(landed.has(i) && move==='acercarse'){
+      // Llegar encima de quien espera es caer en la trampa.
+      const trap=live.find(j=>F[j].side!==F[i].side && guards(j) && !start[j].far && !bitten.has(j) && (F[i].aim===null || F[i].aim===j));
+      if(trap!==undefined && readied(trap)+beastEdge(F[trap],F[i])>=R[i].total){bite(trap,i,power(trap)?.mult||1.4,'al llegar');R[i].how='mordida al llegar';}
+      else gain(i,'impulso',3,2);
+      continue;
+    }
+    if(!strike || to===null || !inPlay(F[to]))continue;
+    const far=!!p?.far, t=pick(to), foe=R[to], edge=beastEdge(F[i],F[to]), crit=R[i].die===20, flop=R[i].die===1, total=R[i].total+(p?.bonus||0)+edge;
+    let mult=p?(p.near && !F[to].far && !F[i].far?p.near:p.mult):1, need=passive(to), cover=1, how='acierta';
+    R[i].met=to;
+    const miss=(why)=>{R[i].how=why;beats.push({who:i,to,how:why,hurt:0});for(const [id,n,tt] of p?.miss||[])gain(i,id,n,tt);};
+    if(t==='alejarse' && !caught.has(to)){if(!far){miss('se escapa');continue;}need=passive(to,-5);mult*=1.3;how='por la espalda';}
+    else if(t==='acercarse' && far){need=passive(to,-3);how='de frente';}
+    else if(t==='esquivar'){need=foe.total+5-edge;if(foe.die===20 && !crit){miss('la esquiva');gain(to,'impulso',3,2);continue;}}
+    else if(t==='aguantar'){cover=p?.cover??.42;how='aguantada';gain(to,'furia',25,2);}
+    else if(power(to)?.shell){cover=power(to).shell;how='en el caparazón';}
+    else if(guards(to) && !far && !bitten.has(to)){
+      need=readied(to)-edge;
+      if(!crit && (flop || total<=need)){miss('la esperaban');bite(to,i,power(to)?.mult||1.4,'al venir');continue;}
+      mult*=1.1;
+    }
+    if(!crit && (flop || total<need)){miss(t==='esquivar'?'la esquiva':'falla');if(t==='esquivar')gain(to,'impulso',3,2);continue;}
+    R[i].how=how;
+    harm(i,to,wound(i,to,mult,total-need,crit)*cover,p?'poder':'golpe',{crit,far,how2:how});
+    if(!power(to)?.shell)for(const [id,n,tt] of p?.hit||[])gain(to,id,n,tt);
+    if(p?.push && F[to].far && !fled.has(to)){F[to].far=false;F[to].run=0;}
+  }
+  // 3. Lo que no es un golpe.
+  for(const i of live){
+    const f=F[i], p=power(i), to=f.aim;
+    if(p?.self){R[i].how='poder';R[i].heal+=p.heal||0;if(p.awe){R[i].clean=true;for(const j of beastFoes(d,i))gain(j,'torpe',p.awe,2);}}
+    // Las astas también embisten si nadie vino.
+    if(p?.guard && !bitten.has(i)){if(to!==null && inPlay(F[to]) && !F[to].far && pick(to)!=='alejarse'){const total=R[i].total+beastEdge(f,F[to]);if(R[i].die===20 || (R[i].die>1 && total>=passive(to))){R[i].how='acierta';R[i].met=to;harm(i,to,wound(i,to,1.15,total-passive(to),R[i].die===20)*(pick(to)==='aguantar'?.42:power(to)?.shell||1),'golpe',{});}else R[i].how='falla';}else R[i].how='nadie viene';}
+    if(pick(i)==='esperar' && !bitten.has(i) && !R[i].how)R[i].how='nadie viene';
+    if(pick(i)==='rugir' && to!==null){const ok=R[i].die===20 || (R[i].die>1 && R[i].total+beastEdge(f,F[to])>=10+Math.max(F[to].stats.porte,F[to].lead));R[i].how=ok?'asusta':'no asusta';R[i].met=to;if(ok)gain(to,'torpe',4,2);}
+    if(pick(i)==='destruir'){
+      const ok=R[i].die===20 || (R[i].die>1 && R[i].total+Math.min(5,Math.floor(f.level/20))>=beastRules.smashNeed);
+      if(ok){const [low,high]=R[i].die===20?beastRules.smashTop:beastRules.smash, n=Math.min(d.castle.bolts,low+Math.floor(roll()*(high-low+1)));d.castle.bolts-=n;d.castle.broken+=n;R[i].how='rompe';R[i].broke=n;}else R[i].how='no rompe';
+    }
+    if(['esquivar','aguantar'].includes(pick(i)) && !R[i].how)R[i].how=beats.some(b=>b.to===i && b.hurt)?'recibe':beats.some(b=>b.to===i)?'a salvo':'tranquila';
+  }
+  // 4. El castillo dispara a las que vuelan del otro bando, si están arriba y no esquivan.
+  const shots=[], groups=castleGroups(d.castle);
+  if(groups){
+    const list=live.filter(i=>F[i].side!==d.castle.side && F[i].fly && F[i].far && !fled.has(i) && pick(i)!=='esquivar'), given=aimGroups(groups,list.map(i=>F[i]),d.castle.aim);
+    for(const i of list)if(given[F[i].id]){const n=given[F[i].id]*tough(F[i]);R[i].hurt+=n;shots.push({to:i,n});}
+  }
+  // 5. Heridas, males y descansos.
+  for(const i of live){
+    const f=F[i], r=R[i], sick=beastFx(f,'quema')+beastFx(f,'veneno');
+    if(sick && !fled.has(i)){const n=power(i)?.shell?sick/2:sick;r.hurt+=n;r.sick=n;}
+    f.hp=Math.max(0,Math.min(100,f.hp-r.hurt+(f.hp-r.hurt>0?r.heal:0)));
+    f.fx=(r.clean?f.fx.filter(x=>['impulso','furia'].includes(x.id)):f.fx).map(x=>({...x,t:x.t-1})).filter(x=>x.t>0 && !(x.id==='impulso' && ['atacar','poder','rugir'].includes(f.pick)) && !(x.id==='furia' && ['atacar','poder'].includes(f.pick)));
+    for(const g of r.gain){const same=f.fx.find(x=>x.id===g.id);if(same){same.n=Math.max(same.n,g.n);same.t=Math.max(same.t,g.t);}else f.fx.push({...g});}
+    f.wait=f.pick==='poder'?beastRules.recharge:Math.max(0,f.wait-1);
+    f.streak=f.last===f.pick?f.streak+1:1;f.last=f.pick;
+    if(f.pick!=='alejarse')f.run=0;
+    f.high=f.far?f.high+1:0;
+    if(f.hp<=0){f.out='cae';f.far=false;}else if(fled.has(i))f.out='huye';
+  }
+  const entry={n:d.turn,acts:live.map(i=>({i,move:F[i].pick,aim:F[i].aim,met:R[i].met,die:R[i].die,mod:R[i].mod,how:R[i].how,...(R[i].broke?{broke:R[i].broke}:{}),...(R[i].sick?{sick:R[i].sick}:{}),lost:Math.round(10*Math.max(0,start[i].hp-F[i].hp))/10,won:Math.round(Math.max(0,F[i].hp-start[i].hp)),hp:Math.ceil(F[i].hp),far:F[i].far,out:F[i].out})),beats,shots,text:null,author:''};
+  d.log.push(entry);
+  for(const f of F){f.pick=null;f.aim=null;}
+  const left=['a','d'].map(side=>F.filter(f=>f.side===side && inPlay(f)));
+  if(!left[0].length || !left[1].length)d.over={winner:left[0].length?'a':left[1].length?'d':null,why:'fin'};
+  else if(d.turn>=beastRules.turns){const [x,y]=left.map(list=>list.reduce((n,f)=>n+f.hp,0));d.over={winner:Math.abs(x-y)<5?null:x>y?'a':'d',why:'cansancio'};}
+  return entry;
+}
+// Lo que elige la IA cuando su jinete no está: mira cómo va la pelea, sin saber qué hará el otro.
+function beastPick(d,i,roll){
+  const me=d.fighters[i], foes=beastFoes(d,i), p=beastPower(me), w=[], add=(move,n,aim=null)=>{if(n>0 && !beastBlock(d,i,move,aim))w.push({move,aim,n});}, weak=[...foes].sort((a,b)=>d.fighters[a].hp-d.fighters[b].hp), many=foes.length-d.fighters.filter(f=>f.side===me.side && inPlay(f)).length;
+  for(const j of weak){
+    const foe=d.fighters[j], k=j===weak[0]?1.6:1;
+    add('atacar',5*k,j);
+    if(!p.self)add('poder',(p.guard?4:7)*k,j);
+    add('rugir',beastFx(foe,'torpe')?.2:1.1*k,j);
+    if(foe.far && !me.far)add('acercarse',foe.run?14:2*k,j);
+  }
+  if(p.self)add('poder',me.hp<75?6:2);
+  if(me.far)add('acercarse',foes.some(j=>d.fighters[j].run)?14:me.high>=beastRules.high?9:3);
+  const reach=foes.some(j=>!d.fighters[j].far) && !me.far;
+  add('esquivar',reach || me.hp<40?2.2:1.2);add('aguantar',reach?1.6:.8);
+  add('esperar',me.far?0:foes.every(j=>d.fighters[j].far)?4:2.4);
+  if(me.run>=1 && many<=0)add('alejarse',me.hp<20?3:0);else add('alejarse',me.far?(me.hp<18 && many>0?4:0):me.fly?1.3:me.hp<25?1:.3);
+  if(d.castle && d.castle.side!==me.side)add('destruir',castleGroups(d.castle)?1.2+castleGroups(d.castle)*.5:0);
+  const all=w.reduce((n,x)=>n+x.n,0);let at=roll()*all;
+  const got=w.find(x=>(at-=x.n)<=0)||w[0]||{move:'aguantar',aim:null};
+  return {move:got.move,aim:got.aim};
+}
+const beastAlone=(d,roll)=>{while(!d.over){d.fighters.forEach((f,i)=>{if(inPlay(f) && !f.pick){const {move,aim}=beastPick(d,i,roll);f.pick=move;f.aim=aim;}});beastTurn(d,roll);}return d;};
+const beastHealth=hp=>hp>=88?'casi sin un rasguño':hp>=62?'con algunas heridas':hp>=38?'herida y cansada':hp>=16?'muy mal':hp>0?'a punto de caer':'fuera de combate';
+// Una frase por bestia, para leer sin IA y para contarle los hechos.
+function beastSay(d,entry,a){
+  const f=d.fighters[a.i], who=f.name, foe=a.met!==null && a.met!==undefined?d.fighters[a.met]:a.aim!==null?d.fighters[a.aim]:null, to=foe?.name||'su rival', p=beastPower(f), blow=entry.beats.find(b=>b.who===a.i && b.hurt), hard=blow?blow.hurt>=24?' Es un golpe tremendo.':blow.hurt>=14?' Es una herida seria.':blow.hurt>=7?' Es una herida.':' Apenas lo siente.':'';
+  const act={
+    atacar:{acierta:who+' muerde a '+to+'.',aguantada:who+' muerde a '+to+', que aguanta firme.','en el caparazón':who+' muerde el caparazón de '+to+'.','se escapa':who+' se lanza, pero '+to+' ya se fue.','la esquiva':to+' esquiva a '+who+'.','la esperaban':who+' se lanza contra '+to+', que la esperaba.',falla:who+' ataca a '+to+' y falla.'},
+    poder:p.self?{poder:who+' '+p.verb+'.'}:p.guard?{'muerde primero':who+' '+p.verb+' y recibe a '+to+' con todo.',acierta:who+' '+p.verb+' y embiste a '+to+'.',falla:who+' embiste a '+to+' y falla.','nadie viene':who+' '+p.verb+', pero nadie se acerca.'}:
+      {acierta:who+' '+p.verb+' y alcanza a '+to+'.','por la espalda':who+' '+p.verb+' y alcanza a '+to+' por la espalda.','de frente':who+' '+p.verb+' y le da de frente a '+to+'.',aguantada:who+' '+p.verb+'; '+to+' se cubre, pero algo le llega.','en el caparazón':who+' '+p.verb+', y '+to+' aguanta dentro del caparazón.','se escapa':who+' '+p.verb+', pero '+to+' ya se fue.','la esquiva':who+' '+p.verb+' y '+to+' lo esquiva.','la esperaban':who+' '+p.verb+', y '+to+' la esperaba.',falla:who+' '+p.verb+' y no acierta.'},
+    esquivar:{recibe:who+' intenta esquivar y no llega a tiempo.','a salvo':who+' esquiva y queda bien colocada.',tranquila:who+' se mueve sin parar, atenta.'},
+    aguantar:{recibe:who+' aguanta el golpe y se enfurece.','a salvo':who+' aguanta firme y nada la toca.',tranquila:who+' se planta y se prepara.'},
+    esperar:{'muerde primero':who+' espera quieta y muerde a '+to+' cuando la tiene encima.','nadie viene':who+' espera, pero nadie se acerca.'},
+    acercarse:{llega:foe?who+' va por '+to+' y la tiene cerca.':f.fly?who+' baja y queda cerca de los demás.':who+' se acerca.',alcanza:who+' persigue a '+to+' y la alcanza.','sin alcanzar':who+' persigue a '+to+', que es más rápida.','mordida al llegar':who+' se acerca y '+to+' la muerde al llegar.'},
+    alejarse:{lejos:f.fly?who+' sube y se aleja.':who+' se aleja.',alcanzada:who+' intenta irse, pero '+to+' la alcanza.',escapa:who+' escapa con '+f.rider.split(' ')[0]+' y deja atrás a los suyos.'},
+    rugir:{asusta:who+' ruge y '+to+' se asusta.','no asusta':who+' ruge, pero '+to+' no se inmuta.'},
+    destruir:{rompe:who+' cae sobre las máquinas del castillo y rompe '+(a.broke===1?'1 escorpión':(a.broke||0)+' escorpiones')+'.','no rompe':who+' busca las máquinas del castillo y no logra romper ninguna.'}
+  }[a.move]?.[a.how]||who+' '+(a.move==='esperar'?'espera.':'se mueve.');
+  return act+hard;
+}
+function beastFacts(d,entry){
+  const lines=entry.acts.map(a=>beastSay(d,entry,a));
+  for(const s of entry.shots)lines.push('Los escorpiones del castillo alcanzan a '+d.fighters[s.to].name+'.');
+  for(const a of entry.acts)if(a.sick && a.out!=='huye')lines.push(d.fighters[a.i].name+' sigue sufriendo '+(d.fighters[a.i].fx.some(x=>x.id==='veneno')?'el veneno.':'las quemaduras.'));
+  for(const a of entry.acts)if(a.out==='cae')lines.push(d.fighters[a.i].name+' ya no puede más: queda herida y '+d.fighters[a.i].rider+' la saca de la pelea.');
+  return lines;
+}
+const beastText=(d,entry)=>!entry?'Las bestias se miden, cada una con su jinete.':beastFacts(d,entry).join(' ');
+function beastEnd(d){
+  const names=side=>new Intl.ListFormat('es').format(d.fighters.filter(f=>f.side===side).map(f=>f.name)), {winner}=d.over;
+  return !winner?'Las bestias se separan agotadas. No gana nadie.':(d.fighters.filter(f=>f.side===winner).length>1?'Ganan ':'Gana ')+names(winner)+'.'+(d.fighters.some(f=>f.out==='huye')?' '+d.fighters.filter(f=>f.out==='huye').map(f=>f.rider+' huyó y dejó a su gente.').join(' '):'');
+}
+// ----- Las bestias dentro de la batalla
+const holderSide=b=>otherSide(b.by), fightSea=(c,b)=>{const f=fieldOf(c,b.castle);return f.trap?!!f.sea:'costa';};
+const suits=(species,sea)=>isWinged(species) || (isSwimmer(species)?!!sea:sea!==true);
+// Quién puede sacar una montura en esa batalla: va en persona y la bestia está sana y cabe en ese terreno.
+function mountRiders(rows,c,b,side,now=Date.now()){
+  const field=fieldOf(c,b.castle), sea=field.trap?!!field.sea:bySea(field)?'costa':false, out=new Map();
+  for(const h of hostsAt(rows,c,b.castle,side))if(h.person && !h.row.game.captive && !inDuel(c,h.id)){
+    const with_=new Set(hostsAt(rows,c,b.castle,side).filter(x=>x.id===h.id).flatMap(x=>x.moves.flatMap(m=>m.beasts||[]))), stable=stableOf(h.id,h.row.game), home=castleOfHouse(heroHouseOf(h.id)).id===b.castle;
+    const list=stable.filter(e=>beastFit(e,now) && suits(e.species,sea) && (with_.has(e.id) || (home && !beastTaken(h.row,e.id)))).map(e=>({entry:e,view:beastView(e,now,growthRate(h.id,e.species))})).sort((x,y)=>y.view.level-x.view.level || y.view.power-x.view.power);
+    if(list.length)out.set(h.id,{hero:h.id,row:h.row,beasts:list.map(x=>x.entry.id),views:list.map(x=>x.view)});
+  }
+  return [...out.values()];
+}
+const boltsAt=(rows,c,b)=>{const castle=fieldOf(c,b.castle), side=holderSide(b);return castle.trap?0:hostsAt(rows,c,b.castle,side).reduce((n,h)=>n+h.moves.reduce((k,m)=>k+(m.units?.escorpion||0),0),0)+(b.by==='a'?Math.max(0,townBolts(castle)-(c.bolts?.[b.castle]||0)):0);};
+function breakBolts(rows,book,c,b,n){
+  const castle=fieldOf(c,b.castle), side=holderSide(b);
+  if(b.by==='a'){const own=Math.min(n,Math.max(0,townBolts(castle)-(c.bolts?.[b.castle]||0)));if(own){c.bolts={...c.bolts,[b.castle]:(c.bolts?.[b.castle]||0)+own};n-=own;}}
+  for(const h of hostsAt(rows.map(r=>book.row(r.id)),c,b.castle,side))for(const m of h.moves){
+    const have=Math.min(n,m.units?.escorpion||0);if(!have)continue;
+    const copy=book.edit(h.row), cur=copy.game.moves.find(x=>x.id===m.id), units={...cur.units,escorpion:cur.units.escorpion-have};if(!units.escorpion)delete units.escorpion;
+    setMove(copy,m.id,{units});copy.game=ledgerOf(copy.game,{escorpion:have},-1);noteLost(c,side,{units:{escorpion:have},recruits:{}});n-=have;
+  }
+}
+const setBeast=(copy,id,change)=>{copy.game.stable=stableOf(copy.hero,copy.game).map(e=>e.id===id?{...e,...change}:e);};
+// La bestia herida deja la batalla y vuelve sola a su establo.
+function pullBeast(copy,id){for(const m of copy.game.moves||[])if((m.beasts||[]).includes(id))setMove(copy,m.id,{beasts:m.beasts.filter(x=>x!==id)});}
+const beastTitle=(row,id)=>stableOf(row.hero,row.game).find(e=>e.id===id)?.name||'Su bestia';
+function openFight(b,now){b.fight={...b.fight,state:'pelea',until:now+beastRules.hours*36e5};}
+function warBeast(rows,{war,castle,player,act,beast},now=Date.now()){
+  const {book,c}=warOpenCopy(rows,war), me=rows.find(p=>p.id===player), b=typeof castle==='string' && Object.hasOwn(c.battles,castle)?c.battles[castle]:null, side=b && warSide(c,me?.hero);
+  ensurePlayer(side,'Esa batalla ya terminó.');
+  const mine=mountRiders(rows,c,b,side,now).find(r=>r.hero===me.hero), rivals=mountRiders(rows,c,b,otherSide(side),now), name=findHero(me.hero).name, place=inField(fieldOf(c,castle)), tell=(heroes,text)=>{for(const hero of heroes){const other=book.quiet(rows.find(p=>p.hero===hero));other.game=ravenTo(other.game,text);}}, pick=()=>{ensurePlayer(mine,'Necesitas estar allí con una montura sana.');const id=beast??mine.beasts[0];ensurePlayer(mine.beasts.includes(id),'Esa montura no puede pelear aquí.');return id;};
+  if(act==='llamar'){
+    const id=pick();
+    ensurePlayer(!b.fight,'Ya hay una pelea de bestias en esta batalla.');
+    ensurePlayer(!(b.called||[]).includes(me.hero),'Ya retaste con tu bestia en esta batalla.');
+    ensurePlayer(rivals.length,'El otro bando no tiene monturas que puedan pelear.');
+    b.called=[...(b.called||[]),me.hero];
+    b.fight={id:crypto.randomUUID(),at:now,by:me.hero,side,until:b.until,state:'llamada',in:{[me.hero]:id},no:[],ai:[]};
+    warSay(c,now,name+' lanza a '+beastTitle(me,id)+' y reta a las bestias del otro bando.',castle,'duelo');
+    tell(rivals.map(r=>r.hero),name+' reta a tu montura en '+place+'. Si no contestas antes de que acabe la ronda, la IA peleará con ella.');
+    tell(mountRiders(rows,c,b,side,now).filter(r=>r.hero!==me.hero).map(r=>r.hero),name+' reta a las bestias enemigas en '+place+'. Puedes unirte con la tuya en la guerra.');
+    return book.out();
+  }
+  const f=b.fight;
+  ensurePlayer(f?.state==='llamada' && !f.in[me.hero] && !f.no.includes(me.hero),'Ese reto ya no está en pie.');
+  if(act==='entrar'){
+    const id=pick();
+    ensurePlayer(Object.keys(f.in).filter(h=>warSide(c,h)===side).length<beastRules.crew,'Ya van '+beastRules.crew+' de tu bando.');
+    b.fight={...f,in:{...f.in,[me.hero]:id}};
+    warSay(c,now,name+' entra a la pelea con '+beastTitle(me,id)+'.',castle,'duelo');
+  }else{
+    ensurePlayer(act==='negarse','No entiendo esa petición.');
+    b.fight={...f,no:[...f.no,me.hero]};
+    if(side!==f.side)warSay(c,now,name+' se niega a sacar a su bestia.',castle,'duelo');
+  }
+  // Cuando ya contestó todo el otro bando, empieza o se cae.
+  const vs=otherSide(f.side), all=mountRiders(rows,c,b,vs,now).map(r=>r.hero), now2=b.fight;
+  if(all.every(h=>now2.in[h] || now2.no.includes(h))){
+    if(Object.keys(now2.in).some(h=>warSide(c,h)===vs)){openFight(b,now);tell(Object.keys(now2.in),'La pelea de bestias en '+place+' ya puede empezar. Entra antes de '+beastRules.hours+' horas: si no, la IA pelea con la tuya.');}
+    else{
+      b.shy=[...new Set([...(b.shy||[]),...all])];b.fear={...b.fear,[vs]:{n:b.n+1,text:'Sus jinetes se negaron a pelear'}};delete b.fight;
+      warSay(c,now,'Nadie acepta el reto de '+findHero(f.by).name+'. Las tropas lo vieron y pierden ánimo.',castle,'duelo');
+    }
+  }
+  return book.out();
+}
+// Se cierra la ronda sin respuesta: las bestias retadas pelean igual, y las lleva la IA.
+function beastCall(rows,book,c,id,now){
+  const b=c.battles[id], f=b.fight;
+  if(f?.state!=='llamada')return;
+  const live=rows.map(r=>book.row(r.id)), vs=otherSide(f.side), extra=mountRiders(live,c,b,vs,now).filter(r=>!f.in[r.hero] && !f.no.includes(r.hero)), ours=Object.keys(f.in).filter(h=>warSide(c,h)===vs).length;
+  const add=extra.slice(0,beastRules.crew-ours);
+  if(!ours && !add.length){delete b.fight;return;}
+  b.fight={...f,in:{...f.in,...Object.fromEntries(add.map(r=>[r.hero,r.beasts[0]]))},ai:add.map(r=>r.hero)};
+  openFight(b,now);
+  warSay(c,now,'Empieza la pelea de bestias en '+inField(fieldOf(c,id))+'.',id,'duelo');
+  for(const hero of Object.keys(b.fight.in)){const copy=book.quiet(rows.find(p=>p.hero===hero));copy.game=ravenTo(copy.game,add.some(r=>r.hero===hero)?'No contestaste el reto. La IA pelea con tu bestia, pero todavía puedes entrar.':'Empieza la pelea de bestias. Entra antes de '+beastRules.hours+' horas: si no, la IA pelea con la tuya.');}
+}
+function beastSetup(rows,c,b){
+  const f=b.fight, castle=fieldOf(c,b.castle), bolts=boltsAt(rows,c,b);
+  const fighters=Object.entries(f.in).map(([hero,id])=>({row:rows.find(p=>p.hero===hero),id})).filter(({row,id})=>row && stableOf(row.hero,row.game).some(e=>e.id===id)).map(({row,id})=>beastFighter(row,id,warSide(c,row.hero),{hp:b.life?.[id]??100,auto:f.ai.includes(row.hero)}));
+  return newBeastFight({fighters,castle:castle.trap || !bolts?null:{name:castle.name,side:holderSide(b),bolts,broken:0,aim:b.aim||null},place:castle.trap?castle.sea?'el mar abierto, sobre los barcos':'el camino de la emboscada, en '+inField(castle):b.phase?'el cielo y los patios de '+castle.name:'el campo frente a '+castle.name});
+}
+// Una bestia que cae en la pelea o contra el castillo: herida 3 días y fuera de la batalla.
+function woundBeast(rows,book,hero,id,days,now){const copy=book.edit(rows.find(p=>p.hero===hero));setBeast(copy,id,{hurt:now+days*dayMs});pullBeast(copy,id);return copy;}
+function warBeastEnd(rows,{war,castle,fight,result},now=Date.now()){
+  const found=conflictsOf(rows).find(({c})=>c.id===war), old=found?.c.battles?.[castle]?.fight;
+  if(!old || old.id!==fight)return [];
+  const book=ledgerBook(rows), copyOf=book.quiet(found.row), c=copyOf.game.conflict=structuredClone(copyOf.game.conflict), b=c.battles[castle], place=inField(fieldOf(c,castle)), {winner}=result, live=()=>rows.map(r=>book.row(r.id));
+  delete b.fight;b.life={...b.life};
+  for(const f of result.fighters){
+    const row=rows.find(p=>p.hero===f.hero);if(!row)continue;
+    b.life[f.id]=Math.max(1,Math.round(f.hp));
+    const entry=stableOf(row.hero,book.row(row.id).game).find(e=>e.id===f.id);if(!entry)continue;
+    const kind=kindOf(entry.species), won=winner && f.side===winner && f.out!=='huye', gain=Math.round(kind.battle*(won?1:.5)*growthRate(f.hero,entry.species));
+    let copy=book.edit(row);
+    copy.game.stable=stableOf(copy.hero,copy.game).map(e=>{if(e.id!==f.id)return e;const g=growBeast(e,now,growthRate(f.hero,e.species));return growBeast({...g,xp:g.xp+gain},now,growthRate(f.hero,e.species));});
+    if(f.out==='cae'){copy=woundBeast(rows,book,f.hero,f.id,beastRules.hurt,now);delete b.life[f.id];copy.game=ravenTo(copy.game,f.name+' cayó herida en '+place+'. Vuelve al establo y descansa '+beastRules.hurt+' días. Ganó '+gain+' de experiencia.');}
+    else if(f.out==='huye'){
+      copy=woundBeast(rows,book,f.hero,f.id,beastRules.tired,now);
+      b.left={...b.left,[f.hero]:{to:b.n+beastRules.leftRounds,n:beastRules.left}};
+      // Se va con su bestia; la gente se queda.
+      const move=copy.game.moves.find(m=>m.kind==='front' && m.war===c.id && m.person && m.castle===castle && m.status==='there');
+      if(move){
+        const gone={...structuredClone(move),id:crypto.randomUUID(),units:{},recruits:[],beasts:[],person:true};
+        if(loadedMove(move))setMove(copy,move.id,{person:false});else copy.game.moves=copy.game.moves.filter(m=>m.id!==move.id);
+        copy.game.moves=[...copy.game.moves,gone];carryHero(copy,move.id,gone.id);warHome(copy,gone,now);
+      }
+      copy.game=ravenTo(copy.game,'Huiste de '+place+' con '+f.name+'. Tu gente se quedó sola y pelea peor. '+f.name+' descansa '+beastRules.tired+' día.');
+      warSay(c,now,findHero(f.hero).name+' huye con '+f.name+' y deja a su ejército.',castle,'duelo');
+    }else copy.game=ravenTo(copy.game,(won?f.name+' ganó la pelea de bestias en '+place+'.':'La pelea de bestias en '+place+' terminó.')+' '+f.name+' ganó '+gain+' de experiencia.');
+  }
+  if(result.broken)breakBolts(rows,book,c,b,result.broken);
+  if(winner){
+    const lost=otherSide(winner);
+    b.fear={...b.fear,[lost]:{n:b.n+1,text:'Vieron caer a sus bestias'}};
+    b.shy=[...new Set([...(b.shy||[]),...result.fighters.filter(f=>f.side===lost).map(f=>f.hero)])];
+  }
+  warSay(c,now,'Pelea de bestias: '+result.text,castle,'duelo');
+  return book.out();
+}
+// ----- Pasadas contra el castillo
+const passKinds={
+  puerta:{name:'La puerta',who:'Mamut, drake y dragón.',can:s=>['Dragón','Rompedora de formación'].includes(kindOf(s)?.name),walls:true,hint:'Dos golpes la rompen: tus tropas entran con +'+beastRules.gate+'.'},
+  muralla:{name:'La muralla',who:'Mamut, drake y dragón.',can:s=>['Dragón','Rompedora de formación'].includes(kindOf(s)?.name),walls:true,hint:'Dos golpes abren una brecha: +'+beastRules.wall+' en la muralla.'},
+  escorpiones:{name:'Los escorpiones',who:'Los que vuelan.',can:isWinged,hint:'Rompes de 2 a 4, y hasta 8 con un 20.'},
+  tropas:{name:'Las tropas',who:'Todas.',can:()=>true,hint:'Mueren algunas. Entre todas las bestias, hasta un 20 % por ronda.'}
+};
+const castleAnswers={disparar:{name:'Disparar',hint:'Si ganas la tirada, hieres a la bestia. Con 1 escorpión y un 20 también.'},reforzar:{name:'Reforzar',hint:'La puerta y la muralla reciben la mitad.'},esconder:{name:'Esconder a la gente',hint:'Mueren muchas menos tropas.'}};
+const hasMen=(rows,c,b,side)=>(side==='d' && b.by==='a' && b.npc>0) || hostsAt(rows,c,b.castle,side).some(h=>h.moves.some(m=>sackMen(m)>0));
+const passLevel=level=>Math.min(5,Math.floor(level/20));
+// Por qué ese héroe no puede atacar el castillo con su bestia. Vacío si puede.
+function passBlock(rows,c,b,hero,now=Date.now()){
+  if(b.trap || b.by!=='a' || warSide(c,hero)!=='a')return 'Aquí no hay un castillo que atacar.';
+  if(!mountRiders(rows,c,b,'a',now).some(r=>r.hero===hero))return 'Necesitas estar allí con una montura sana.';
+  if(b.fight)return 'Primero termina la pelea de bestias.';
+  const guard=mountRiders(rows,c,b,'d',now).filter(r=>!(b.shy||[]).includes(r.hero));
+  if(guard.length)return 'Lo defiende '+new Intl.ListFormat('es').format(guard.map(r=>r.views[0].name))+'. Primero rétala a pelear.';
+  const mine=b.raids?.[hero];
+  if(mine?.rest>now)return 'Tu bestia descansa. Podrá volver a atacar en '+Math.max(1,Math.ceil((mine.rest-now)/36e5))+' h.';
+  if(mine?.n===b.n+1 && mine.used>=beastRules.passes)return 'Ya hiciste las '+beastRules.passes+' pasadas de esta ronda.';
+  return '';
+}
+function warPass(rows,{war,castle,player,beast,target},now=Date.now(),roll=sackRandom){
+  const {book,c}=warOpenCopy(rows,war), me=rows.find(p=>p.id===player), b=typeof castle==='string' && Object.hasOwn(c.battles,castle)?c.battles[castle]:null;
+  ensurePlayer(b && me?.hero,'Esa batalla ya terminó.');
+  const block=passBlock(rows,c,b,me.hero,now);ensurePlayer(!block,block);
+  const mine=mountRiders(rows,c,b,'a',now).find(r=>r.hero===me.hero), id=beast??mine.beasts[0], view=mine.views[mine.beasts.indexOf(id)], kind=typeof target==='string' && Object.hasOwn(passKinds,target)?passKinds[target]:null, field=fieldOf(c,castle);
+  ensurePlayer(view,'Esa montura no puede pelear aquí.');
+  ensurePlayer(kind,'Elige qué atacas.');ensurePlayer(kind.can(view.species),view.name+' no puede atacar eso. '+kind.who);
+  ensurePlayer(!kind.walls || !b.phase,'Ya están dentro. La puerta y la muralla quedaron atrás.');
+  ensurePlayer(!kind.walls || (b.dents?.[target]||0)<beastRules.need,target==='puerta'?'La puerta ya está rota.':'La muralla ya tiene una brecha.');
+  const bolts=boltsAt(rows,c,b);ensurePlayer(target!=='escorpiones' || bolts>0,'No quedan escorpiones.');
+  // Cuenta de pasadas. Sin tropas se cansa tras 2 rondas.
+  const old=b.raids?.[me.hero], fresh=old?.n===b.n+1?{...old}:{n:b.n+1,used:0,rounds:(old && !(old.rest && old.rest<=now)?old.rounds:0)+1};
+  delete fresh.rest;fresh.used++;
+  if(!hasMen(rows,c,b,'a') && fresh.rounds>=beastRules.alone && fresh.used>=beastRules.passes)fresh.rest=now+beastRules.rest*36e5;
+  b.raids={...b.raids,[me.hero]:fresh};
+  const groups=Math.min(beastRules.groups,Math.floor(bolts/beastRules.group)), riders=mountRiders(rows,c,b,'a',now), given=aimGroups(groups,riders.map(r=>({id:r.beasts[0],level:r.views[0].level})),b.aim), aimed=given[id]||given[mine.beasts[0]]||0, focus=groups?aimed>0:(b.aim?.first && riders.some(r=>r.beasts.includes(b.aim.first))?mine.beasts.includes(b.aim.first):riders.every(r=>r.views[0].level<=view.level));
+  const auto=!b.answer, r0=roll(), how=b.answer||(groups?(r0<.6?'disparar':r0<.85?'reforzar':'esconder'):kind.walls?(r0<.75?'reforzar':'disparar'):r0<.6?'esconder':'disparar');
+  const die=()=>1+Math.min(19,Math.floor(roll()*20)), nat=die(), plus=passLevel(view.level), foe=die(), guard=aimed, ok=nat===20 || (nat!==1 && (focus?nat+plus>foe+guard && !(foe===20):nat>beastRules.free));
+  let hurt=0, text='', done='';
+  if(nat===1)hurt+=beastRules.slip;
+  if(how==='disparar' && focus && bolts>0){if(foe===20)hurt+=Math.max(beastRules.luck,aimed*beastRules.shot);else if(!ok && aimed)hurt+=Math.ceil(aimed*beastRules.shot*tough(view));}
+  if(ok){
+    const twice=nat===20?2:1;
+    if(kind.walls){const n=twice*(how==='reforzar'?.5:1);b.dents={...b.dents,[target]:Math.min(beastRules.need,(b.dents?.[target]||0)+n)};const broke=b.dents[target]>=beastRules.need;done=target==='puerta'?broke?'rompe la puerta':'deja la puerta dañada':broke?'abre una brecha en la muralla':'agrieta la muralla';}
+    else if(target==='escorpiones'){const [low,high]=nat===20?beastRules.smashTop:beastRules.smash, n=Math.min(bolts,low+Math.floor(roll()*(high-low+1)));breakBolts(rows,book,c,b,n);done='rompe '+(n===1?'1 escorpión':n+' escorpiones');}
+    else{
+      const live=rows.map(r=>book.row(r.id)), hosts=hostsAt(live,c,castle,'d'), men=b.npc+hosts.reduce((n,h)=>n+h.moves.reduce((k,m)=>k+sackMen(m),0),0), burn=b.burn?.n===b.n+1?b.burn:{n:b.n+1,base:men,dead:0}, room=Math.max(0,Math.floor(burn.base*beastRules.cap)-burn.dead);
+      const rate=beastRules.kill*Math.min(1,.4+view.level/100*.6)*twice*(how==='esconder'?beastRules.hide:1), want=Math.min(room,Math.round(men*rate)), share=men?want/men:0;
+      let dead=0;const npc=Math.min(b.npc,Math.round(b.npc*share));b.npc-=npc;dead+=npc;c.lost.npc+=npc;
+      for(const h of hosts){const copy=book.edit(h.row);for(const m of h.moves){const lost=bleed(copy,m.id,share,['troops']);noteLost(c,'d',lost);dead+=menGone(lost);}}
+      b.burn={...burn,dead:burn.dead+dead};done=dead?'mata a '+number.format(dead)+(dead===1?' hombre':' hombres'):room?'no encuentra a casi nadie':'ya no encuentra a nadie a la vista';
+    }
+  }
+  const before=b.life?.[id]??100, left=Math.max(0,before-hurt), fell=left<=0;
+  text=view.name+' '+(ok?done:kind.walls?'golpea '+(target==='puerta'?'la puerta':'la muralla')+' y no logra nada':target==='escorpiones'?'busca los escorpiones y no llega':'se lanza sobre la gente y no logra nada')+'.'+(hurt?nat===1 && hurt===beastRules.slip?' Además se hace daño al pasar.':foe===20 && how==='disparar' && focus?' Un virote le da en un punto débil.':' Los virotes la alcanzan.':'');
+  b.life={...b.life,[id]:left};
+  if(fell){delete b.life[id];const copy=woundBeast(rows,book,me.hero,id,beastRules.hurt,now);copy.game=ravenTo(copy.game,view.name+' cayó herida contra '+field.name+'. Descansa '+beastRules.hurt+' días.');text+=' '+view.name+' cae herida y su jinete la saca de allí.';}
+  b.passes=[...(b.passes||[]),{at:now,n:b.n+1,hero:me.hero,beast:view.name,target,nat,plus,foe:focus?foe:null,guard,how,auto,ok,hurt,left,text}].slice(-12);
+  warSay(c,now,text,castle,'duelo');
+  return book.out();
+}
+// Cómo responde el castillo y a quién le apuntan sus escorpiones. Solo lo ve quien defiende.
+function warAnswer(rows,{war,castle,player,how,mode,first},now=Date.now()){
+  const {book,c}=warOpenCopy(rows,war), me=rows.find(p=>p.id===player), b=typeof castle==='string' && Object.hasOwn(c.battles,castle)?c.battles[castle]:null;
+  ensurePlayer(b && !b.trap && warSide(c,me?.hero)===holderSide(b),'Solo decide quien defiende ese castillo.');
+  ensurePlayer(hostsAt(rows,c,castle,holderSide(b)).some(h=>h.id===me.hero) || speakerOf(c.foe,rows)===me.hero || c.leader===me.hero,'No tienes a nadie en esa batalla.');
+  if(how!==undefined){ensurePlayer(how===null || (typeof how==='string' && Object.hasOwn(castleAnswers,how)),'Elige cómo responde el castillo.');if(how)b.answer=how;else delete b.answer;}
+  if(mode!==undefined || first!==undefined)b.aim={mode:mode==='repartir'?'repartir':mode==='juntar'?'juntar':b.aim?.mode||'juntar',first:first===undefined?b.aim?.first||null:typeof first==='string'?first.slice(0,80):null};
+  return book.out();
+}
+// Lo que cada uno ve de las bestias en esa batalla.
+function beastSight(rows,c,b,hero,side,sees,now=Date.now()){
+  const line=s=>mountRiders(rows,c,b,s,now).map(r=>({hero:r.hero,beasts:r.views.map(v=>({id:v.id,name:v.name,species:v.species,level:v.level,hp:Math.ceil(b.life?.[v.id]??100),fly:isWinged(v.species),can:Object.keys(passKinds).filter(k=>passKinds[k].can(v.species))}))})), a=line('a'), d=line('d'), mine=side?(side==='a'?a:d).find(r=>r.hero===hero):null, foes=side?(side==='a'?d:a):[], f=b.fight, bolts=boltsAt(rows,c,b), holder=holderSide(b), raid=b.raids?.[hero];
+  const known=s=>(s==='a'?a:d).map(r=>sees(s)?r:{...r,beasts:r.beasts.slice(0,1)});
+  return {riders:{a:known('a'),d:known('d')},mine:mine||null,
+    fight:f?{id:f.id,state:f.state,by:f.by,side:f.side,until:f.until,in:Object.entries(f.in).map(([h,id])=>({hero:h,name:beastTitle(rows.find(p=>p.hero===h)||{hero:h,game:{}},id),side:warSide(c,h),ai:f.ai.includes(h)})),no:f.no,wait:f.state==='llamada' && !!mine && !f.in[hero] && !f.no.includes(hero)}:null,
+    call:!!mine && !f && foes.length>0 && !(b.called||[]).includes(hero),
+    pass:side==='a' && b.by==='a' && !b.trap && !!mine?{block:passBlock(rows,c,b,hero,now),left:raid?.n===b.n+1?beastRules.passes-raid.used:beastRules.passes,alone:!hasMen(rows,c,b,'a')}:null,
+    dents:b.dents||{},passes:(b.passes||[]).slice(-6),
+    castle:b.trap?null:{side:holder,...(sees(holder)?{bolts,groups:Math.min(beastRules.groups,Math.floor(bolts/beastRules.group)),answer:b.answer||null,aim:b.aim||null}:{})}};
+}
 // ----- Una ronda
 function warOdds(rows,c,b,front,a,d,now){
   const castle=fieldOf(c,b.castle), parts=[], add=(text,n)=>{n=Math.round(n);if(n)parts.push({text,n});}, force=list=>list.reduce((n,x)=>n+x.force,0), fa=force(a), fd=force(d), walls=!b.phase && ['puerta','muralla'].includes(front);
   add('Su fuerza contra la del otro',warForce(b.trap && front!=='cielo'?Math.min(fa,trapRules.width*fd):fa,fd));
-  if(walls){add('Los muros de '+castle.name,castle.minor?-3:-4);if(damageOf(rows,b.castle).murallas)add('La muralla está dañada',2);}
+  if(walls){add('Los muros de '+castle.name,castle.minor?-3:-4);if(damageOf(rows,b.castle).murallas)add('La muralla está dañada',2);if(front==='puerta' && b.dents?.puerta>=beastRules.need)add('Las bestias rompieron la puerta',beastRules.gate);if(front==='muralla' && b.dents?.muralla>=beastRules.need)add('Las bestias abrieron una brecha',beastRules.wall);}
+  const gone=list=>{const all=list.reduce((n,x)=>n+x.force,0)||1;return list.reduce((n,x)=>n+(b.left?.[x.host.id]?.to>=b.n?b.left[x.host.id].n*x.force/all:0),0);};
+  add('Su jefe huyó y los dejó',-gone(a));add('El jefe de los otros huyó',gone(d));
   if(b.trap)for(const m of trapMods(b,front,a.some(x=>(x.host.moves||[]).some(k=>k.units?.caballeria>0))))add(m.text,m.n);
   const plan=a.reduce((sum,x)=>sum+x.force/fa*d.reduce((n,y)=>n+y.force/fd*(warClash[x.tactic]?.[y.tactic]||0),0),0);
   if(!['mar','cielo'].includes(front))add('Sus órdenes contra las del otro',plan);
@@ -5645,7 +6161,7 @@ function npcShares(rows,b,fronts,attack){
 }
 function warRound(rows,book,c,id,now,roll=sackRandom){
   const b=c.battles[id], by=b.by, vs=otherSide(by), castle=fieldOf(c,id), live=()=>rows.map(r=>book.row(r.id)), out=[], heroName=h=>findHero(h).name;
-  b.n++;dareCall(rows,book,c,id,now);
+  b.n++;dareCall(rows,book,c,id,now);beastCall(rows,book,c,id,now);
   // Si el defensor no contesta, juega su plan. Desde ahí la batalla ya no lo espera, aunque puede entrar cuando quiera.
   if(b.trap)for(const h of hostsAt(live(),c,id,'d'))if(!b.orders[h.key]){b.auto={...b.auto,[h.key]:true};b.orders={...b.orders,[h.key]:trapOrder(live(),c,b,h)};}
   const downed=[];
@@ -5748,7 +6264,9 @@ function warRound(rows,book,c,id,now,roll=sackRandom){
     if(b.tire[side]<warRules.tire)return false;
     out.push({front:null,text:'Sin soldados que las acompañen, las bestias de los '+warSides[side].toLowerCase()+' se agotan y se marchan.'});return true;
   };
+  const alone=!b.trap && !hasMen(all,c,b,by);
   if(tired(by) || left[by]<=Math.max(2,b.peak[by]*warRules.rout))result=vs;
+  else if(alone && (left[vs]<=Math.max(2,b.peak[vs]*warRules.rout) || broke)){for(const f of land)b.progress[f]=Math.min(b.progress[f]||0,warRules.need-1);out.push({front:null,text:'Las bestias abren camino, pero sin soldados nadie puede quedarse con '+castle.name+'.'});}
   else if(left[vs]<=Math.max(2,b.peak[vs]*warRules.rout) || (broke && b.phase===warStages(castle).length-1))result=by;
   else if(broke){
     b.phase++;b.progress=b.progress.retaguardia?{retaguardia:b.progress.retaguardia}:{};
@@ -5956,7 +6474,7 @@ function warChanges(rows,input,book,now,{open}){
   }
   ensurePlayer(from!==goal.id || input.source==='sede','Ya están ahí.');
   ensurePlayer(input.mode!=='barco' || armyUnits.ships.some(u=>load.units[u.id]>0),'Para ir por mar, manda al menos un barco.');
-  const mode=input.mode==='barco'?'barco':'caballo', way=warHours(from,goal.id,{mode},now), id=move?.id||crypto.randomUUID(), squad=move?.kind==='front' && move.squad || squadFree(me,c);
+  const mode=input.mode==='barco'?'barco':'caballo', way=warHours(from,goal.id,{mode},now)*(c.sides[side].some(x=>wedded(me.hero,x))?1-bondRules.wedSpeed/100:1), id=move?.id||crypto.randomUUID(), squad=move?.kind==='front' && move.squad || squadFree(me,c);
   ensurePlayer(squad,squadFull);
   const next={id,kind:'front',war:c.id,side,squad,status:'going',...load,gold:0,gift:false,house:own,realm:goal.realm,from,castle:goal.id,start:now,arrive:now+way*36e5,way,...(mode==='barco'?{sea:true}:{}),...(move?.hit?{hit:move.hit}:{})};
   me.game.moves=[...me.game.moves,next];
@@ -5981,6 +6499,7 @@ function warOrder(rows,{war,castle,player,front,tactic,squad,text='',bonus=0,why
   ensurePlayer(pick && mine.some(h=>tacticOff(b,pick,h)!=='no'),'Elige una orden.');
   ensurePlayer(!pick.trap || mine.some(h=>!tacticOff(b,pick,h)),'Ya no puedes usar eso.');
   const dare=mine.some(h=>h.person)?inDuel(c,me.hero):null, some=find=>mine.some(find);
+  if(pick.leave && b.fight?.in?.[me.hero] && mine.some(h=>h.person)){ensurePlayer(b.fight.state==='llamada','Tu bestia está peleando. Termina esa pelea antes de retirarte.');const rest={...b.fight.in};delete rest[me.hero];if(b.fight.by===me.hero || !Object.keys(rest).length)delete b.fight;else b.fight={...b.fight,in:rest};}
   if(pick.leave && dare){
     ensurePlayer(dare.state==='reto','Tienes un duelo pendiente. Termínalo antes de retirarte.');
     c.duels=c.duels.filter(d=>d.id!==dare.id);warSay(c,now,'El duelo entre '+findHero(dare.from).name+' y '+findHero(dare.to).name+' no llega a pelearse.',castle,'duelo');
@@ -6103,7 +6622,7 @@ function warView(rows,c,hero,boss=false,now=Date.now()){
       ...(s==='d' && b.npc>0?[{id:'npc',name:'La guarnición de '+castle.name,npc:true,ready:true,men:sees(s)?number.format(b.npc):aboutMen(b.npc)}]:[])];
     const own=side?hostsAt(rows,c,b.castle,side).filter(h=>h.id===hero):[], host=own.length?{...own[0],moves:own.flatMap(h=>h.moves),person:own.some(h=>h.person)}:null, role=side===b.by?'a':'d';
     const offOf=(h,t)=>tacticOff(b,t,h), mineOf=h=>{const o=b.orders[h.key];return {key:h.key,squad:h.squad,person:h.person,men:number.format(hostMen(h)),load:h.moves.map(m=>loadList(m,h.row)).filter(Boolean).join(', '),order:o?{front:o.front,tactic:o.tactic,text:o.text}:null,can:fronts.filter(f=>(f!=='retaguardia' || side===b.by) && hostForce(h,f)>0),off:Object.fromEntries(Object.entries(warTactics[role]).map(([id,t])=>[id,offOf(h,t)]).filter(([,why])=>why && why!=='no'))};};
-    return {dares:side && open?dareTargets(rows,c,b,hero):[],duels:(c.duels||[]).filter(d=>d.castle===b.castle).map(({id,from,to,side,until,state,ai})=>({id,from,to,side,until,state,ai})),castle:b.castle,name:castle.name,...(b.trap?{trap:true,sea:castle.sea,house:b.house,traps:b.traps.filter(k=>sees('d') || trapKinds[k].n).map(k=>trapKinds[k].name),known:b.known,...(sees('d')?{auto:Object.keys(b.auto||{}).length>0}:{})}:{}),by:b.by,n:b.n,until:b.until,phase:b.phase,stages:warStages(castle).length,edge:b.edge,hosts:{a:hosts('a'),d:hosts('d')},relief:b.relief.filter(r=>r.men>0).map(r=>({castle:r.castle,men:sees('d')?number.format(r.men):aboutMen(r.men),here:!!r.here,rounds:Math.max(1,r.due-b.n)})),
+    return {beasts:open?beastSight(rows,c,b,hero,side,sees,now):null,dares:side && open?dareTargets(rows,c,b,hero):[],duels:(c.duels||[]).filter(d=>d.castle===b.castle).map(({id,from,to,side,until,state,ai})=>({id,from,to,side,until,state,ai})),castle:b.castle,name:castle.name,...(b.trap?{trap:true,sea:castle.sea,house:b.house,traps:b.traps.filter(k=>sees('d') || trapKinds[k].n).map(k=>trapKinds[k].name),known:b.known,...(sees('d')?{auto:Object.keys(b.auto||{}).length>0}:{})}:{}),by:b.by,n:b.n,until:b.until,phase:b.phase,stages:warStages(castle).length,edge:b.edge,hosts:{a:hosts('a'),d:hosts('d')},relief:b.relief.filter(r=>r.men>0).map(r=>({castle:r.castle,men:sees('d')?number.format(r.men):aboutMen(r.men),here:!!r.here,rounds:Math.max(1,r.due-b.n)})),
       fronts:fronts.map(f=>({id:f,name:warFronts[f].name,text:warFronts[f].text,progress:b.progress[f]||0,need:warRules.need,mods:[...(!b.phase && ['puerta','muralla'].includes(f)?[{text:'Muros',n:castle.minor?-3:-4}]:[]),...trapMods({...b,n:b.n+1},f,hostsAt(rows,c,b.castle,'a').some(h=>h.moves.some(m=>m.units?.caballeria>0))),...skyMods(castle.realm,warFronts[f].sky,now)],can:!!host && (f!=='retaguardia' || side===b.by) && hostForce(host,f)>0})),
       ...(host?{role,mine:own.map(mineOf),tactics:Object.entries(warTactics[role]).filter(([,t])=>offOf(host,t)!=='no').map(([id,t])=>({id,name:t.name,hint:b.trap?({retirarse:role==='a'?'Dejas a los que cubren la huida y vuelves a casa.':'Sacas a los tuyos de allí.',fuego:'Gasta barriles. Muy fuerte contra quien aguanta.'}[id]||t.hint):t.hint,leave:!!t.leave,off:offOf(host,t),...(t.walls?{fronts:['puerta','muralla']}:t.fronts?{fronts:t.fronts}:{})}))}:{}),
       waiting:warWait(rows,c,b),rounds:b.rounds.slice(-8)};
@@ -6122,12 +6641,12 @@ function warView(rows,c,hero,boss=false,now=Date.now()){
     columns:rows.flatMap(p=>p.hero && warSide(c,p.hero) && sees(warSide(c,p.hero))?frontMoves(p,c).map((m,_,list)=>({id:m.id,...(m.status!=='back' && list.filter(x=>x.status!=='back').length>1?{squad:m.squad||1}:{}),hero:p.hero,side:m.side,status:m.status,from:m.from,castle:m.castle,arrive:m.arrive,home:m.home||null,person:!!m.person,load:loadList(m,p),mine:p.hero===hero,busy:m.status==='there' && !!c.battles[m.castle]})):[]),
     battles:Object.values(c.battles).map(battle),past:c.past||[],sources,invited:lead || boss?c.invited.filter(i=>boss || i.side===side).map(i=>i.hero):[],log:c.log.slice(-60),...(boss?{notes:c.notes,extra:c.extra,sent:(c.sent||[]).filter(e=>now<e.until)}:{})};
 }
-return { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, postsOf, knowsPost, trapRules, trapKinds, trapFire, trapTitle, trapCover, trapPass, fieldOf, inField, addHero, dropHero, heroSheet, sheetRules, riteRules, thinGold, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
+return { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, postsOf, knowsPost, trapRules, trapKinds, trapFire, trapTitle, trapCover, trapPass, fieldOf, inField, beastRules, beastMoves, beastPowers, beastStates, beastPower, beastFit, beastFighter, newBeastFight, beastBlock, beastAims, needsAim, beastTurn, beastPick, beastAlone, beastHealth, beastSay, beastFacts, beastText, beastEnd, mountRiders, beastSetup, warBeast, warBeastEnd, warPass, passBlock, warAnswer, passKinds, castleAnswers, castleGroups, isWinged, boltsAt, edgeRules, edgeOf, edgeOn, wornPercent, wedded, wedHouses, worthOf, storeOf, townBolts, isTown, castleName, nameCastle, marksCastle, hasPhoto, addHero, dropHero, heroSheet, sheetRules, riteRules, thinGold, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, };
 }
 
 const realmData=globalThis.__ExpeditionRules || {revision:0,settings:{}};
 const world=createWorld(realmData.settings);
-const { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, postsOf, knowsPost, trapRules, trapKinds, trapFire, trapTitle, trapCover, trapPass, fieldOf, inField, addHero, dropHero, heroSheet, sheetRules, riteRules, thinGold, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
+const { climates, canCourt, skyEvents, skyKinds, skyHarm, skyHabits, setSky, climateAt, eventsAt, skyMods, skyTravel, warRules, warFronts, warTactics, warStages, warSides, conflictsOf, openWars, warSide, warFor, warZone, warHours, warView, warJoin, warOrder, warTune, warSkip, warAtName, squadsOf, campFor, postsOf, knowsPost, trapRules, trapKinds, trapFire, trapTitle, trapCover, trapPass, fieldOf, inField, beastRules, beastMoves, beastPowers, beastStates, beastPower, beastFit, beastFighter, newBeastFight, beastBlock, beastAims, needsAim, beastTurn, beastPick, beastAlone, beastHealth, beastSay, beastFacts, beastText, beastEnd, mountRiders, beastSetup, warBeast, warBeastEnd, warPass, passBlock, warAnswer, passKinds, castleAnswers, castleGroups, isWinged, boltsAt, edgeRules, edgeOf, edgeOn, wornPercent, wedded, wedHouses, worthOf, storeOf, townBolts, isTown, castleName, nameCastle, marksCastle, hasPhoto, addHero, dropHero, heroSheet, sheetRules, riteRules, thinGold, recruitTotal, recruitRoom, takeRecruits, recruitKind, recruitKinds, thinRules, thinOf, materialChance, warFree, wardsOf, warDare, warReply, warDuelEnd, warDuelPlace, duelAlone, hostagesOf, loLa, warRound, warOdds, warForce, warsBrief, frontMoves, ownGuards, keeperOf, coffersOf, quietGame, roadVia, legRoad, routeRules, routesOf, routeFor, routeStretch, stretched, stopFits, pathMode, headingOf, realmAt, skiesOf, newsHours, newsRules, ofLand, sackRules, sackVerbs, sackZones, sackKinds, sackHarm, sackTopics, sackPrice, sackMen, sackCrowd, sackHours, sackZone, sackForce, sackView, sackDo, sackFix, sackJoin, sackTune, sackSkip, sackLeave, sackHost, sackChoices, sackMods, sackLayout, peaceOf, campModes, toLand, beastTaken, raidBreak, restText, houseMax, housesIn, nativeOdds, questPay, questXp, questGold, goldRange, promisedGold, otherHouses, canQuit, questRules, bossWindow, bossClosed, bossById, bossPlace, raidTarget, villageRules, raiderSites, raiderHome, tournaments, tournamentById, heroOrigin, tournamentRules, tournamentRest, tournamentEnd, tournamentOffer, tournamentOutcome, partyActions, partyView, raidLeader, raidHouse, partyChanges, raidHouses, heroes, maxLevel, breakLevels, attributes, hitDie, levelXp, dayXp, difficulties, defeatShare, levelAt, number, daysText, isAttribute, progressAt, attributesAt, raidXp, modifier, signed, missions, missionById, missionPoint, beastOdds, rareOdds, rareBeasts, zoneOdds, materialOdds, recruits, isKingdom, zoneBeasts, beastChance, shopGroups, shopItems, shopItem, steel, alphaHeart, tiers, emptyBag, openBag, gearNames, victoryLoot, addLoot, houseStock, houseBags, changedBags, forge, marketDayMs, marketDay, marketActions, dailyRoll, personalRoll, drawOffers, marketFor, marketOrder, loseGear, newJourney, findHero, usedMessage, sessionMessage, staleMessage, movePlayer, houseMembers, bosses, realms, supplies, dayMs, armyUnits, flyingBeasts, recruitTiers, recruitRules, recruitTier, isRecruit, beastKinds, kindOf, signatureBeasts, growBeast, beastView, stableOf, gearValue, gearSlot, heroBase, houseWorn, readKit, settleBattle, itemFits, itemKind, kitEffects, emptyKit, missionTraits, raidDays, memberPower, powerNeed, winChance, partyPower, fallChance, lossRates, levelCost, topLevel, tierIndex, missionPower, powerScale, missionNeed, powerRange, victoryLossCap, heroHouseOf, passivesOf, passiveEffects, kingdomPassives, housePassives, houseKingdom, kingdomMissions, resonanceCount, resonanceScale, moraleOf, raidTrip, tripRules, missionRest, hoursText, gearPercent, gearBoost, heroPower, foodXp, kingdomCrafts, growthRate, ambushRoute, ambushTarget, returning, beastAway, lands, landName, landOfHouse, homeRealm, marchHours, marchRules, marchActions, marchChanges, marchTick, withMarches, kingdomView, committedUnits, unitList, tripModes, placeOf, travelHours, travelBlock, bossRules, crewMax, bossBeaten, goldOf, duelOdds, tournamentBreak, dragonSpeed, recruitNames, beastXp, beastShare, fightShare, recruitCounts, isRidden, kitBeasts, beastMarching, loadList, tripFor, roadMates, roadKey, raidHome, baseOf, castles, castleById, castleOfHouse, castleOf, castlesOf, capitalOf, seatFor, spotName, realmOf, isKing, duelRules, duelMoves, duelStates, duelSkills, duelNpcs, duelModes, duelPlaces, newDuel, duelist, duelNpc, duelBlock, duelTurn, npcPick, skillName, adultDuel, duelFacts, duelSentence, duelText, duelSummary, duelEnd, duelHealth, theLand, seaPoints, fleetModes, placeName, canTurn, catchRisk, headCount, crowdText, moversOf, passesBy, passOf, seaForce, knownShip, legPoint, watchTick, terrain, cellOf, roadPath, alongRoad, waypoints, pointById, spotById, governs, lordOver, postRules, spyRules, planRules, postNames, guardHours, spyHours, garrisonOf, garrisonText, cleanPlan, plainPlan, planWarnings, planOf, besieged, wishText, kitUnits, bondRules, vassalsOf, houseLeaders, speakerOf, grownUp, setBonds, alliesOf, areAllies, isVassal, spouseOf, companyOf, aidHours, alliedLand, bondActions, weddingReady, duelPower, relicName, relicRules, gearSlots, sellPrice, horseRoom, recruitWorth, recruitWord, beastWorth, bossShut, neverFalls, seaRecruits, villageRecruits, stableRecruits, starterGear, }=world;
 
 // Los desenlaces quedan en el servidor. El HTML local lleva su propia copia.
 const courtHouses={
