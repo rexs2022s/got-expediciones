@@ -14,6 +14,7 @@ import { Raids } from './saqueos.js';
 import { Wars } from './guerras.js';
 import { Duels } from './duelos.js';
 import { Beasts } from './bestias.js';
+import { Hunts } from './eventos.js';
 import { Gallery } from './heroes.js';
 
 const SESSION_COOKIE = 'sid';
@@ -266,6 +267,7 @@ export class Realm extends DurableObject {
       this.sql.exec('CREATE TABLE IF NOT EXISTS chronicle_notes (key TEXT PRIMARY KEY, value TEXT)');
       this.duels = new Duels(this);
       this.beasts = new Beasts(this);
+      this.hunts = new Hunts(this);
       this.raids = new Raids(this);
       this.wars = new Wars(this);
       this.heroes = new Gallery(this);
@@ -374,6 +376,8 @@ export class Realm extends DurableObject {
     if (due.length) this.commit(due, 'marcha');
     this.wars.settle();
     this.wars.follow();
+    this.hunts.settle();
+    this.hunts.follow();
     if (id) await this.syncRecruits(this.rows.get(id), false);
     const body = this.state(id);
     if (input.gallery !== this.heroes.version) body.gallery = this.heroes.view();

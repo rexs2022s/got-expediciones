@@ -117,7 +117,7 @@ export class Wars {
       } catch (e) { console.error('Bestias de guerra', e?.stack || e); }
     }
     // La batalla se acabó antes: la pelea se corta y no pasa nada.
-    for (const room of [...beasts.live.values()]) if (room.phase !== 'fin' && !alive.has(room.id)) beasts.drop(room);
+    for (const room of [...beasts.live.values()]) if (room.war && room.phase !== 'fin' && !alive.has(room.id)) beasts.drop(room);
   }
   beastsDone(room) {
     if (room.done) return;
@@ -158,7 +158,7 @@ export class Wars {
     });
   }
   // Pone al día la partida y manda a contar lo que haya pasado.
-  tick() { this.commit(R.marchTick(this.copy())); this.settle(); this.settleBeasts(Date.now()); this.follow(); }
+  tick() { this.commit(R.marchTick(this.copy())); this.settle(); this.host.hunts.settle(); this.settleBeasts(Date.now()); this.follow(); }
 
   pick(player, id) {
     const hero = this.host.rows.get(player)?.hero, all = W.conflictsOf(this.rows).filter(({ c }) => c.stage === 'abierta' || Date.now() - c.ended < 2 * 864e5);
@@ -193,6 +193,8 @@ export class Wars {
     if (input.op === 'orden') return this.order(input, player, id);
     if (input.op === 'duelo') return this.duel(input, player, id);
     if (input.op === 'bestia') return this.beast(input, player, id);
+    if (input.op === 'atacar') return this.change(player, id, rows => W.warStrike(rows, { war: id, castle: input.castle, player, side: input.side, house: input.house }));
+    if (input.op === 'huevo') return this.host.hunts.enter(input, player);
     if (input.op === 'soltar') return this.change(player, id, rows => W.warFree(rows, { player, hero: input.hero, name: this.host.rows.get(player).name || 'El narrador' }));
     const found = id && this.open(id);
     R.ensurePlayer(found && found.c.supervisor?.player === player, 'Ya no narras esa guerra.');
@@ -217,9 +219,9 @@ export class Wars {
     } finally { this.busy.delete(key); }
   }
   async judge(c, b, hero, input, text) {
-    const castle = W.fieldOf(c, b.castle), role = W.warSide(c, hero) === b.by ? 'a' : 'd', tactic = W.warTactics[role][input.tactic]?.name || '', front = W.warFronts[input.front]?.name || '';
+    const castle = W.fieldOf(c, b.castle), role = W.fightSide(c, b, hero) === b.by ? 'a' : 'd', tactic = W.warTactics[role][input.tactic]?.name || '', front = W.warFronts[input.front]?.name || '';
     const plan = this.rows.flatMap(p => p.game?.plans?.[b.castle] && W.governs(p.hero, b.castle) ? [p.game.plans[b.castle]] : []).sort((x, y) => y.at - x.at)[0], sky = [W.climates[W.climateAt(castle.realm).id].name, ...W.eventsAt().filter(e => e.realm === castle.realm).map(e => W.skyEvents[e.kind].name)];
-    const user = [b.trap ? this.ambush(b, castle, role) : 'CASTILLO: ' + castle.name + '.', 'EL TIEMPO: ' + sky.join(', ') + '.', 'EL JUGADOR ' + (role === 'a' ? 'ATACA' : 'DEFIENDE') + ' EN: ' + front + '. Su orden: ' + tactic + '.',
+    const user = [b.trap ? this.ambush(b, castle, role) : b.field ? 'EL LUGAR: campo abierto frente a ' + W.castleById(b.spot).name + '. Pelean dos ejércitos, sin murallas ni trampas.' : 'CASTILLO: ' + castle.name + '.', 'EL TIEMPO: ' + sky.join(', ') + '.', 'EL JUGADOR ' + (role === 'a' ? 'ATACA' : 'DEFIENDE') + ' EN: ' + front + '. Su orden: ' + tactic + '.',
       plan ? (b.trap ? 'CÓMO ES EL LUGAR, SEGÚN SU DUEÑO:\n' : 'CÓMO ES EL CASTILLO, SEGÚN SU DUEÑO:\n') + quoted(plan.layout) + (b.trap && role === 'a' ? '' : (b.trap ? '\nSU PLAN:\n' : '\nSU DEFENSA:\n') + quoted(plan.orders)) : '',
       c.notes?.length && 'EL NARRADOR TE RECUERDA:\n' + c.notes.map(n => '- ' + n).join('\n'),
       b.rounds.length && 'LO ÚLTIMO QUE PASÓ:\n' + b.rounds.at(-1).fronts.map(f => '- ' + f.text).join('\n'), 'LO QUE ESCRIBE EL JUGADOR:\n' + quoted(text), 'Responde con las dos líneas.'].filter(Boolean).join('\n\n');
@@ -264,8 +266,8 @@ export class Wars {
     }
   }
   async tell(owner, c, b, round) {
-    const castle = W.fieldOf(c, b.castle), who = side => c.sides[side].map(h => R.findHero(h).name).join(', ');
-    const user = [b.trap ? 'LUGAR: una emboscada en ' + W.inField(castle) + ', preparada por la Casa ' + b.house + '.' : 'LUGAR: ' + castle.name + ', de la Casa ' + W.keeperOf(castle) + '.', 'ATACAN: ' + (b.by === 'a' ? 'la Casa ' + c.house : 'la Casa ' + c.foe) + '. Héroes de cada bando: ' + who(b.by) + ' contra ' + who(b.by === 'a' ? 'd' : 'a') + '.',
+    const castle = W.fieldOf(c, b.castle), who = side => (b.field ? c.sides[b.teams[side].side].filter(h => b.teams[side].side !== 't' || W.heroHouseOf(h) === b.teams[side].house) : c.sides[side]).map(h => R.findHero(h).name).join(', ') || 'ninguno';
+    const user = [b.trap ? 'LUGAR: una emboscada en ' + W.inField(castle) + ', preparada por la Casa ' + b.house + '.' : b.field ? 'LUGAR: ' + W.inField(castle) + ', a campo abierto.' : 'LUGAR: ' + castle.name + ', de la Casa ' + W.keeperOf(castle) + '.', 'ATACAN: ' + (b.field ? 'la Casa ' + W.teamHouse(c, b.teams.a) + '. Los otros son de la Casa ' + W.teamHouse(c, b.teams.d) : b.by === 'a' ? 'la Casa ' + c.house : 'la Casa ' + c.foe) + '. Héroes de cada bando: ' + who(b.by) + ' contra ' + who(b.by === 'a' ? 'd' : 'a') + '.',
       'EL TIEMPO: ' + W.climates[W.climateAt(castle.realm).id].name + '.', b.rounds.length > 1 && 'ANTES\n' + (b.rounds.at(-2).story || b.rounds.at(-2).fronts.map(f => f.text).join(' ')),
       'HECHOS\n' + round.fronts.map(f => '- ' + (f.front ? W.warFronts[f.front].name + ': ' : '') + (f.orders ? 'unos hacen ' + f.orders.a.join(' y ').toLowerCase() + ', los otros ' + f.orders.d.join(' y ').toLowerCase() + '. ' : '') + f.text).join('\n'),
       round.fronts.some(f => f.ideas?.length) && 'LO QUE INTENTARON\n' + round.fronts.flatMap(f => f.ideas || []).map(i => '- ' + R.findHero(i.hero).name + ': ' + quoted(i.text)).join('\n'), 'Cuenta esa parte de la batalla.'].filter(Boolean).join('\n\n');
