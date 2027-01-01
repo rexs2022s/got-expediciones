@@ -1,4 +1,7 @@
 // Generado por tools/build_rules.py desde public/index.html. No editar a mano.
+// Expediciones que vuelven con victoria por el regalo de antes del reinicio. La lista la pone el servidor.
+let giftRaids=new Set();
+const setGift=ids=>{giftRaids=new Set(ids);};
 
 'use strict';
 // Las mismas reglas se aplican en el servidor y en la edición sin conexión.
@@ -1860,7 +1863,7 @@ function settleBattle(rows,raid,members,input,asStaff,revolts=[],now=Date.now(),
   const home=raidHome({...raid,power:snapshot},batch[0].hero);
   if(!forced)ensurePlayer(now>=home,'La incursión todavía no ha vuelto.');
   const roll=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
-  const won=past?past.won:forced?input.won:roll()*100<snapshot.chance;
+  const won=past?past.won:forced?input.won:giftRaids.has(raid.id) || roll()*100<snapshot.chance;
   const victoryRate=past?past.rate:won && !snapshot.sure?roll()*victoryLossCap(snapshot.total,snapshot.need):0;
   const kits=Object.fromEntries(members.map(p=>[p.hero,{...emptyKit(),...raid.kits?.[p.hero]}]));
   const effects=Object.fromEntries(members.map(p=>[p.hero,kitEffects(kits[p.hero].items)]));
@@ -7905,4 +7908,4 @@ function chronicleTime(game){
 
 // La edición descargable mantiene su propio registro. La web nunca toma una reserva local.
 
-export { PlayerError, ensurePlayer, newJourney, marketActions, partyActions, civicChanges, world, partyChanges, civicRevolts, forge, marketOrder, movePlayer, houseStock, partyView, civicView, marketFor, sessionMessage, staleMessage, usedMessage, armyUnits, recruitNames, withMarches, marchTick, committedUnits, findHero, realmData, chroniclesOf, chronicleTime, stableRecruits, recruitRoom };
+export { setGift, missionById, PlayerError, ensurePlayer, newJourney, marketActions, partyActions, civicChanges, world, partyChanges, civicRevolts, forge, marketOrder, movePlayer, houseStock, partyView, civicView, marketFor, sessionMessage, staleMessage, usedMessage, armyUnits, recruitNames, withMarches, marchTick, committedUnits, findHero, realmData, chroniclesOf, chronicleTime, stableRecruits, recruitRoom };

@@ -282,7 +282,19 @@ export class Realm extends DurableObject {
           if ([...this.sql.exec('SELECT id FROM chronicles WHERE next IS NOT NULL LIMIT 1')].length) await this.wake(Date.now() + 2000);
         }
       } catch (e) { console.error('Crónicas anteriores', e?.stack || e); }
+      try { this.gift(); } catch (e) { console.error('Regalo', e?.stack || e); }
     });
+  }
+  // Regalo de antes del reinicio: las expediciones que ya iban en marcha al subir esta versión.
+  // Se anotan una sola vez; las que salgan después siguen la tirada normal. Sin jefes, torneos, saqueos ni defensas.
+  gift() {
+    let list = this.note('regalo');
+    if (list == null) {
+      const out = this.roster().map(row => row.game.raid).filter(raid => raid?.id && !raid.kind && !raid.waiting && !raid.turned && R.missionById(raid.mission));
+      list = JSON.stringify([...new Set(out.map(raid => raid.id))]);
+      this.setNote('regalo', list);
+    }
+    R.setGift(JSON.parse(list));
   }
 
   // Una acción a la vez: las respuestas de UnbelievaBoat no deben mezclarse entre jugadores.
