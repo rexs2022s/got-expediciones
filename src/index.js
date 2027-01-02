@@ -16,7 +16,7 @@ import { Duels } from './duelos.js';
 import { Beasts } from './bestias.js';
 import { Hunts } from './eventos.js';
 import { Gallery } from './heroes.js';
-import { closeTrips } from './cierre.js';
+import { cleanAll, hadTaken } from './reinicio.js';
 
 const SESSION_COOKIE = 'sid';
 const STATE_COOKIE = 'oauth_state';
@@ -180,6 +180,8 @@ async function testHook(request, env, url) {
   return json(await realmOf(env).testShift(days));
 }
 
+// Lo único que se puede hacer con el juego cerrado: leer y escribir cuervos, ponerle nombre a una bestia y escribir la defensa.
+const WHILE_CLOSED = new Set(['readRavens', 'raven', 'takeGift', 'nameBeast', 'savePlan', 'saveRoute', 'dropRoute']);
 // Especies que ya comparten cuenta con Discord. «true» es de cuando solo había cinco.
 const firstRecruits = ['Centauro', 'Sátiro guerrero', 'Minotauro', 'Orco', 'Gigante norteño'];
 const linkedRecruits = game => game?.recruitsLinked === true ? firstRecruits : game?.recruitsLinked || [];
@@ -283,27 +285,68 @@ export class Realm extends DurableObject {
           if ([...this.sql.exec('SELECT id FROM chronicles WHERE next IS NOT NULL LIMIT 1')].length) await this.wake(Date.now() + 2000);
         }
       } catch (e) { console.error('Crónicas anteriores', e?.stack || e); }
-      try { this.closing(); } catch (e) { console.error('Cierre', e?.stack || e); }
+      // Si algo falla, queda cerrado y se vuelve a intentar en el siguiente arranque.
+      try { this.reset(); } catch (e) { console.error('Reinicio', e?.stack || e); }
     });
   }
-  // Cierre antes del reinicio. La primera vez que arranca esta versión terminan, con victoria, las expediciones y torneos en marcha.
-  // «regalo» guarda las que ya la tenían prometida; «cierre», las que terminan ahora. Después nadie puede salir.
-  // Una base sin jugadores no tiene nada que cerrar y queda abierta.
-  closing() {
-    let list = this.note('cierre');
-    if (list == null) {
-      const rows = this.roster();
-      if (rows.length) {
-        const { changes, wins } = closeTrips(rows);
-        if (changes.length) this.save(changes);
-        list = JSON.stringify(wins);
-        console.log('Cierre:', changes.length, 'cuentas,', wins.length, 'partidas con victoria');
-      } else list = 'abierto';
-      this.setNote('cierre', list);
+  // ---------- El reinicio ----------
+  // La primera vez que arranca esta versión se guarda una copia de todo y se limpia cada cuenta.
+  // Después el juego queda cerrado («cerrado») hasta que el staff lo abre («abierto»). Una base sin jugadores nace abierta.
+  reset() {
+    let state = this.note('reinicio');
+    if (state == null) {
+      this.closed = true;
+      R.world.shutTrips(true);
+      if (!this.rows.size) { state = 'abierto'; this.setNote('reinicio', state); }
+      else {
+        this.sql.exec('CREATE TABLE IF NOT EXISTS copias (id TEXT PRIMARY KEY, at INTEGER NOT NULL, data TEXT NOT NULL)');
+        this.transaction(() => { for (const row of this.rows.values()) this.sql.exec('INSERT OR IGNORE INTO copias (id, at, data) VALUES (?, ?, ?)', row.id, Date.now(), JSON.stringify(row)); });
+        for (const row of this.rows.values()) if (hadTaken(row)) console.log('Reinicio: Cuerno ancestral retirado a', row.hero);
+        const clean = cleanAll([...this.rows.values()]);
+        this.transaction(() => {
+          this.writeRows(clean);
+          // Lo que faltaba por llevar a Discord ya no vale: allí también se reinicia.
+          this.sql.exec('DELETE FROM outbox');
+          this.setNote('reinicio', 'cerrado');
+        });
+        for (const row of clean) this.rows.set(row.id, row);
+        for (const live of [this.duels, this.beasts]) for (const room of [...live.live.values()]) if (room.war) live.drop(room);
+        state = 'cerrado';
+        console.log('Reinicio:', clean.length, 'cuentas limpias');
+      }
     }
-    const shut = list !== 'abierto';
-    R.world.shutTrips(shut);
-    R.setGift([...JSON.parse(this.note('regalo') || '[]'), ...(shut ? JSON.parse(list) : [])]);
+    this.closed = state !== 'abierto';
+    R.world.shutTrips(this.closed);
+  }
+
+  // El staff lo abre cuando Discord ya está limpio. Las bestias empiezan a contar sus días desde aquí.
+  openGame() {
+    if (!this.closed) return false;
+    const now = Date.now(), rows = [...this.rows.values()].filter(row => row.hero).map(row => ({ ...row, revision: row.revision + 1, game: { ...row.game,
+      ...(Array.isArray(row.game.stable) ? { stable: row.game.stable.map(beast => beast.clock ? { ...beast, clock: now } : beast) } : {}) } }));
+    this.transaction(() => { this.writeRows(rows); this.setNote('reinicio', 'abierto'); });
+    for (const row of rows) this.rows.set(row.id, row);
+    this.closed = false;
+    R.world.shutTrips(false);
+    this.goldAt.clear();
+    this.armories.clear();
+    this.ctx.waitUntil(this.wake(now + 1000));
+    return true;
+  }
+
+  // Devuelve a Discord los reclutas de cada uno, de pocos en pocos. Manda lo que dice la página.
+  // Quien no conteste tras varios intentos se queda para cuando entre a la página.
+  async relink() {
+    if (this.closed || !this.unb) return;
+    const tries = this.relinkTries ||= new Map(), now = Date.now();
+    const left = () => this.roster().filter(row => row.discord && row.game.recruitsPage && (tries.get(row.id)?.n || 0) < 5);
+    const ready = left().filter(row => now >= (tries.get(row.id)?.next || 0)).slice(0, 4);
+    for (const row of ready) {
+      tries.set(row.id, { n: (tries.get(row.id)?.n || 0) + 1, next: now + RETRY_MS });
+      await this.syncRecruits(row, true);
+    }
+    const rest = left();
+    if (rest.length) await this.wake(Math.max(Date.now() + 2000, Math.min(...rest.map(row => tries.get(row.id)?.next || 0))));
   }
 
   // Una acción a la vez: las respuestas de UnbelievaBoat no deben mezclarse entre jugadores.
@@ -372,6 +415,7 @@ export class Realm extends DurableObject {
     } else if (action === 'civic' || action === 'forge' || R.marketActions.includes(action) || R.partyActions.includes(action)) {
       R.ensurePlayer(id, R.sessionMessage);
       R.ensurePlayer(input.player === id, R.sessionMessage);
+      R.ensurePlayer(!this.closed || WHILE_CLOSED.has(action), R.world.shutText);
       const actor = this.rows.get(id);
       await this.syncGold(actor, true);
       if (input.kit && typeof input.kit === 'object') await this.checkKit(this.rows.get(id), input.kit);
@@ -748,7 +792,8 @@ export class Realm extends DurableObject {
   // Los reclutas de la página y los del inventario de Discord son los mismos.
   // La primera vez se entregan en Discord los que ya se habían ganado; después manda Discord.
   async syncRecruits(row, fresh) {
-    if (!this.unb || !row?.discord || !row.hero) return;
+    // Con el juego cerrado Discord se está limpiando: no se mira, para no borrar aquí los reclutas de nadie.
+    if (!this.unb || !row?.discord || !row.hero || this.closed) return;
     const raid = row.game?.raid;
     if (raid && Object.keys(raid.kits?.[row.hero]?.recruits || {}).length) return;
     let armory;
@@ -758,11 +803,12 @@ export class Realm extends DurableObject {
     // Una especie nueva empieza igual: primero se entrega en Discord lo que ya se tenía aquí.
     const linked = linkedRecruits(current.game), fresher = R.recruitNames.filter(unit => !linked.includes(unit));
     if (fresher.length) {
-      const next = { ...current, game: { ...current.game, recruitsLinked: [...R.recruitNames] } };
+      const { recruitsPage, ...rest } = current.game, next = { ...current, game: { ...rest, recruitsLinked: [...R.recruitNames] } };
       this.transaction(() => {
         for (const unit of fresher) {
           const missing = (mine[unit] || 0) - (armory.counts[unit] || 0);
-          if (missing > 0) this.sql.exec('INSERT INTO outbox (discord, kind, unit, amount, reason, created) VALUES (?, ?, ?, ?, ?, ?)', current.discord, 'give', unit, missing, 'Reclutas', now);
+          // Tras el reinicio manda la página: también se quita en Discord lo que sobre.
+          if (missing > 0 || (missing < 0 && recruitsPage)) this.sql.exec('INSERT INTO outbox (discord, kind, unit, amount, reason, created) VALUES (?, ?, ?, ?, ?, ?)', current.discord, missing > 0 ? 'give' : 'item', unit, Math.abs(missing), 'Reclutas', now);
         }
         this.writeRows([next]);
       });
@@ -902,7 +948,7 @@ export class Realm extends DurableObject {
   }
 
   async alarm() {
-    await this.serial(() => this.flush());
+    await this.serial(async () => { await this.relink(); await this.flush(); });
     try { await this.narrate(); } catch (e) { console.error('Crónicas', e?.stack || e); await this.wake(Date.now() + RETRY_MS); }
   }
 

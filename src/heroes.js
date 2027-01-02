@@ -180,6 +180,8 @@ export class Gallery {
       if (!staff) return fail('Escribe otra vez la contraseña del staff.', 403, { locked: true });
       if (input.do === 'zona') return { body: this.room() };
       if (input.do === 'crear') return await this.create(input, player);
+      // Después del reinicio: Discord ya está limpio y se puede jugar.
+      if (input.do === 'abrir') { this.host.openGame(); return { body: this.room() }; }
       if (input.do === 'titulo') {
         const id = typeof input.id === 'string' ? input.id : '', title = typeof input.title === 'string' ? input.title : '';
         if (!R.findHero(id)) return fail('Ese héroe ya no está.');
