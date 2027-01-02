@@ -16,6 +16,7 @@ import { Duels } from './duelos.js';
 import { Beasts } from './bestias.js';
 import { Hunts } from './eventos.js';
 import { Gallery } from './heroes.js';
+import { closeTrips } from './cierre.js';
 
 const SESSION_COOKIE = 'sid';
 const STATE_COOKIE = 'oauth_state';
@@ -282,19 +283,27 @@ export class Realm extends DurableObject {
           if ([...this.sql.exec('SELECT id FROM chronicles WHERE next IS NOT NULL LIMIT 1')].length) await this.wake(Date.now() + 2000);
         }
       } catch (e) { console.error('Crónicas anteriores', e?.stack || e); }
-      try { this.gift(); } catch (e) { console.error('Regalo', e?.stack || e); }
+      try { this.closing(); } catch (e) { console.error('Cierre', e?.stack || e); }
     });
   }
-  // Regalo de antes del reinicio: las expediciones que ya iban en marcha al subir esta versión.
-  // Se anotan una sola vez; las que salgan después siguen la tirada normal. Sin jefes, torneos, saqueos ni defensas.
-  gift() {
-    let list = this.note('regalo');
+  // Cierre antes del reinicio. La primera vez que arranca esta versión terminan, con victoria, las expediciones y torneos en marcha.
+  // «regalo» guarda las que ya la tenían prometida; «cierre», las que terminan ahora. Después nadie puede salir.
+  // Una base sin jugadores no tiene nada que cerrar y queda abierta.
+  closing() {
+    let list = this.note('cierre');
     if (list == null) {
-      const out = this.roster().map(row => row.game.raid).filter(raid => raid?.id && !raid.kind && !raid.waiting && !raid.turned && R.missionById(raid.mission));
-      list = JSON.stringify([...new Set(out.map(raid => raid.id))]);
-      this.setNote('regalo', list);
+      const rows = this.roster();
+      if (rows.length) {
+        const { changes, wins } = closeTrips(rows);
+        if (changes.length) this.save(changes);
+        list = JSON.stringify(wins);
+        console.log('Cierre:', changes.length, 'cuentas,', wins.length, 'partidas con victoria');
+      } else list = 'abierto';
+      this.setNote('cierre', list);
     }
-    R.setGift(JSON.parse(list));
+    const shut = list !== 'abierto';
+    R.world.shutTrips(shut);
+    R.setGift([...JSON.parse(this.note('regalo') || '[]'), ...(shut ? JSON.parse(list) : [])]);
   }
 
   // Una acción a la vez: las respuestas de UnbelievaBoat no deben mezclarse entre jugadores.

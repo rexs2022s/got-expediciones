@@ -50,7 +50,7 @@ FORMATO: en la primera línea, un título de 3 a 7 palabras, sin comillas ni pun
 function sheet(side) {
   if (side.npc) return `${side.name}: un rival de práctica sin nombre. Espada, escudo y armadura corriente.`;
   const hero = R.findHero(side.hero), sword = (hero.gear || []).slice(0, 3).map(([name, text]) => name + ', ' + text).join(' ');
-  return `${hero.name}, de la Casa ${hero.house}. ${hero.cls}. Armas: ${sword} Cómo pelea: ${(hero.fight || [])[0] || ''} Su movimiento propio, «${hero.skill?.[0] || ''}»: ${hero.skill?.[1] || ''}`;
+  return `${hero.name}, de la Casa ${hero.house}. ${W.classText(hero)}. Armas: ${sword} Cómo pelea: ${(hero.fight || [])[0] || ''} Su movimiento propio, «${hero.skill?.[0] || ''}»: ${hero.skill?.[1] || ''}`;
 }
 
 const tidy = text => String(text || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/\r/g, '').replace(/\*\*|__|`|^#+\s*/gm, '')

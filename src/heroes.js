@@ -40,6 +40,9 @@ export class Gallery {
     this.sql.exec('CREATE TABLE IF NOT EXISTS staff_passes (hash TEXT PRIMARY KEY, player TEXT NOT NULL, expires INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS castle_names (id TEXT PRIMARY KEY, name TEXT NOT NULL, author TEXT, at INTEGER NOT NULL)');
     for (const { id, name } of this.sql.exec('SELECT id, name FROM castle_names')) W.nameCastle(id, name);
+    // Títulos que el staff cambió a héroes de siempre. Los de un héroe creado aquí van en su ficha.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS hero_titles (id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT, at INTEGER NOT NULL)');
+    W.setTitles(this.titles());
     this.sheets = new Map();
     for (const row of this.sql.exec('SELECT id, sheet FROM extra_heroes ORDER BY at')) {
       try { this.put(row.id, JSON.parse(row.sheet)); } catch (e) { console.error('Héroe guardado', row.id, e?.message); }
@@ -52,6 +55,8 @@ export class Gallery {
     this.sheets.set(id, { sheet, hero });
     R.world.addHero({ ...hero });
   }
+
+  titles() { return Object.fromEntries([...this.sql.exec('SELECT id, title FROM hero_titles')].map(({ id, title }) => [id, title])); }
 
   bump() { this.version++; this.host.setNote('galeria', this.version); }
 
@@ -67,7 +72,7 @@ export class Gallery {
       }
       photos[key] = entry;
     }
-    return { v: this.version, heroes: [...this.sheets.values()].map(({ hero }) => hero), photos,
+    return { v: this.version, titles: this.titles(), heroes: [...this.sheets.values()].map(({ hero }) => hero), photos,
       castles: Object.fromEntries([...this.sql.exec('SELECT id, name FROM castle_names')].map(({ id, name }) => [id, name])) };
   }
 
@@ -175,6 +180,21 @@ export class Gallery {
       if (!staff) return fail('Escribe otra vez la contraseña del staff.', 403, { locked: true });
       if (input.do === 'zona') return { body: this.room() };
       if (input.do === 'crear') return await this.create(input, player);
+      if (input.do === 'titulo') {
+        const id = typeof input.id === 'string' ? input.id : '', title = typeof input.title === 'string' ? input.title : '';
+        if (!R.findHero(id)) return fail('Ese héroe ya no está.');
+        if (title && !W.heroTitles.includes(title)) return fail('Elige un título de la lista.');
+        if (this.sheets.has(id)) {
+          const sheet = { ...this.sheets.get(id).sheet, title };
+          this.sql.exec('UPDATE extra_heroes SET sheet = ? WHERE id = ?', JSON.stringify(sheet), id);
+          this.put(id, sheet);
+        } else {
+          this.sql.exec('INSERT OR REPLACE INTO hero_titles (id, title, author, at) VALUES (?, ?, ?, ?)', id, title, player, Date.now());
+          W.setTitles(this.titles());
+        }
+        this.bump();
+        return { body: this.room() };
+      }
       if (input.do === 'borrar') {
         if (!this.sheets.has(input.id)) return fail('Ese héroe ya no está.');
         if (this.host.roster().some(other => other.hero === input.id)) return fail('Ese héroe ya tiene jugador. No se puede borrar.');
@@ -204,9 +224,12 @@ export class Gallery {
     if (editing && !this.sheets.has(editing)) return fail('Ese héroe ya no está.');
     if (!editing && this.sheets.size >= HEROES) return fail('Ya hay ' + HEROES + ' héroes creados aquí. Borra alguno que esté libre.');
     // Solo se guarda lo que pide la ficha.
-    for (const key of ['house', 'cls', ...Object.keys(limits)]) sheet[key] = String(input.sheet?.[key] ?? '').slice(0, limits[key] || 40);
+    for (const key of ['house', 'cls', 'title', 'style', ...Object.keys(limits)]) sheet[key] = String(input.sheet?.[key] ?? '').slice(0, limits[key] || 40);
     sheet.age = Number(input.sheet?.age);
     for (const [key, value] of Object.entries(input.sheet?.attrs || {}).slice(0, 12)) sheet.attrs[String(key).slice(0, 20)] = Number(value);
+    // El arma y el grifo salen del título con el que se creó. Cambiarlo después no da ni quita nada.
+    const dowry = editing ? this.sheets.get(editing).sheet.dowry : W.heroTitles.includes(sheet.title) ? sheet.title : '';
+    if (dowry) sheet.dowry = dowry;
     const hero = W.heroSheet(sheet);
     if (input.photo) readPhoto(input.photo);
     let id = editing;
